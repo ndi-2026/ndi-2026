@@ -4,6 +4,7 @@
 - Node.js LTS (22 ou +) : https://nodejs.org
 - Git : https://git-scm.com/downloads
 - VS Code : https://code.visualstudio.com
+- (Facultatif) GitHub Desktop : https://desktop.github.com → voir `02b-github-desktop.md`
 
 **2. GitHub**
 - Créer un compte, envoyer ton pseudo à Elliott
@@ -15,7 +16,7 @@ git config --global user.name "Prénom Nom"
 git config --global user.email "ton-mail-github"
 ```
 
-**4. Récupérer le projet**
+**4. Récupérer le projet** (ou avec GitHub Desktop : File → Clone repository)
 ```
 git clone https://github.com/ndi-2026/ndi-2026.git
 cd ndi-2026

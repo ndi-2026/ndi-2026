@@ -1,5 +1,7 @@
 # 🌿 Git : le cycle d'une tâche
 
+Tu préfères GitHub Desktop ? Mêmes étapes en clics : `02b-github-desktop.md`
+
 **Les 2 branches**
 - `dev` → site de l'équipe : https://web-dev-e7e61df7.up.railway.app
 - `main` → site du jury : https://web-production-58a57dd3.up.railway.app

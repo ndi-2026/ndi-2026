@@ -1,4 +1,4 @@
-# 🚀 Livraison dev → main (Lohan, secours Theo)
+# 🚀 Livraison dev → main (le responsable Git)
 
 **Horaires** : 19h30 · 21h30 · 23h30 · 1h30 · 3h30 · 5h30 · **7h00 (dernière)**
 

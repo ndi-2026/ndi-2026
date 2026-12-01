@@ -1,4 +1,4 @@
-# 🎓 Programme du cours L1 (Lohan), jeudi sur place
+# 🎓 Programme du cours L1 jeudi sur place
 
 **Bloc 1 : Git et le projet (17h45 – 18h30)**
 1. Le terminal : `cd`, `ls`, ouvrir le projet dans VS Code

@@ -5,9 +5,9 @@ Le détail : **[docs/02-workflow-git.md](docs/02-workflow-git.md)** et **[docs/0
 En bref :
 
 1. **On travaille sur des branches partant de `dev`**, préfixées par le pôle :
-   `national/...` (Elliott, Theo, Sam), `defi-a/...` (Lohan, Evan, Léo), `defi-b/...` (Lenny, Christer, Dimitri).
+   `national/...`, `defi-a/...`, `defi-b/...`.
 2. **Pull request vers `dev`**, relue et testée par une autre personne, CI verte.
-3. **Fusion** par le responsable Git : Lohan (secours : Theo).
+3. **Fusion** par le responsable Git (désigné le jour J).
 4. **`dev` part sur `main` toutes les 2 h** (workflow « Livraison dev → main »). `main` = le site du jury.
 5. **On ne pousse jamais directement sur `dev` ni `main`.** Le dépôt est privé en plan Free :
    GitHub ne peut pas le bloquer techniquement, c'est une règle d'équipe.

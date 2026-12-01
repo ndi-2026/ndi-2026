@@ -28,7 +28,7 @@ La CI rejoue toutes les migrations sur une base vide. Rouge = SQL faux, on ne fu
 
 **4. Ensuite, tout est automatique**
 - Fusion sur `dev` → Railway applique la migration sur la base dev, puis déploie
-- Livraison sur `main` (Lohan, toutes les 2 h) → pareil sur la base prod
+- Livraison sur `main` (toutes les 2 h) → pareil sur la base prod
 - Si la migration plante → rien n'est déployé, l'ancien site reste en ligne
 
 **3 règles**

@@ -20,15 +20,12 @@ git push -u origin defi-b/ma-tache
 ```
 Sur GitHub : **Compare & pull request** vers `dev`, demander un relecteur.
 
-**Préfixes**
-- `national/` : Elliott, Theo, Sam
-- `defi-a/` : Lohan, Evan, Léo
-- `defi-b/` : Lenny, Christer, Dimitri
+**Préfixe de branche** = ton pôle : `national/`, `defi-a/` ou `defi-b/`
 
 **Ensuite**
-- La CI doit être verte ✅ (rouge = Lohan ne fusionne pas)
-- Lohan fusionne → le site de dev se met à jour tout seul
-- Toutes les 2 h, Lohan livre `dev` sur `main` (le site du jury)
+- La CI doit être verte ✅ (rouge = on ne fusionne pas)
+- Le responsable Git fusionne → le site de dev se met à jour tout seul
+- Toutes les 2 h, le responsable Git livre `dev` sur `main` (le site du jury)
 
 **Conflit ?**
 ```

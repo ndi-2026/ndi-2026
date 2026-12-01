@@ -75,7 +75,8 @@ db/seed.sql          données de démo
 scripts/             db.mjs (migrations), verifier.mjs (poste prêt ?)
 docs/                fiches courtes (installation, Git, migrations, livraison, cours, check-lists)
 PROJET.md            le projet en cours + les technos (remplacé par la spec le jour J)
-CONTEXTE.md          à donner à Claude au début de chaque conversation
+CONTEXTE.md          le contexte technique du projet, à donner à l'IA
+instructionia.md     comment l'IA doit répondre (à coller avec CONTEXTE.md)
 CONTRIBUTING.md      règles Git de l'équipe (résumé)
 ```
 

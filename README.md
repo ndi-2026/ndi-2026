@@ -84,6 +84,10 @@ Chaque fusion sur `main` est déployée automatiquement. Railway lit `railway.js
 build `npm run build`, démarrage `npm start`, test de santé sur `/api/health`.
 Variables à définir dans Railway : `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` (Railway fournit `PORT`).
 
+## Accès
+
+Le dépôt est **privé** pendant la nuit (demander une invitation à Elliott). Penser à le rendre public avant le rendu si le jury doit voir le code.
+
 ## Licence
 
 [MIT](LICENSE) : la Nuit de l'Info demande une licence libre.

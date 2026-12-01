@@ -26,7 +26,7 @@ Livrable : une application web en ligne, sous licence libre (MIT).
 - Tests de l'API dans `server/test/` (`npm test`).
 
 ## Git
-- `main` est protégée et toujours déployable. On ne pousse jamais directement dessus.
+- `main` est toujours déployable. On ne pousse jamais directement dessus (règle d'équipe, pas de protection GitHub en privé Free).
 - Une branche par tâche : `national/...`, `defi-a/...`, `defi-b/...` (ex. `defi-b/mode-sombre`).
 - Pull request relue par une autre personne, fusionnée par le responsable Git (Lohan, secours Theo).
 

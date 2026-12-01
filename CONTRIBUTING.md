@@ -1,6 +1,8 @@
 # Règles Git de l'équipe
 
-1. **`main` est protégée** : personne ne pousse directement dessus. Chaque fusion sur `main` part en ligne.
+1. **On ne pousse jamais directement sur `main`.** Chaque fusion sur `main` part en ligne.
+   Le dépôt est privé en plan Free : GitHub ne peut pas bloquer techniquement les pushs sur `main`,
+   c'est donc une règle d'équipe. Un push direct sur `main` casse potentiellement le site de tout le monde.
 2. **Une branche par tâche**, préfixée par le pôle :
    - `national/...` : sujet national (Elliott, Theo, Sam)
    - `defi-a/...` : défis techniques (Lohan, Evan, Léo)

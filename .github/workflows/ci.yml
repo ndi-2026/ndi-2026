@@ -3,7 +3,7 @@ name: CI
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, dev]
 
 jobs:
   test-build:
@@ -17,3 +17,32 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+
+  # Applique toutes les migrations sur une base PostgreSQL vide :
+  # une migration cassée est repérée ici, avant d'arriver sur dev ou main.
+  migrations:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/postgres
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # Imite ce que Supabase fournit déjà (schéma auth et rôles)
+      - run: |
+          psql "$DATABASE_URL" -c "create schema auth; create table auth.users (id uuid primary key);"
+          psql "$DATABASE_URL" -c "create role anon; create role authenticated; create role service_role;"
+      - run: npm run db:migrate
+      - run: npm run db:migrate   # une 2e fois : ne doit rien refaire
+      - run: npm run db:seed

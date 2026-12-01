@@ -1,0 +1,6 @@
+// L'équipe. Premier exercice avant la nuit : ajoute ta ligne, puis ouvre une
+// pull request vers dev (voir docs/formation.md). Elle apparaît sur la page /equipe.
+export const equipe = [
+  { prenom: 'Elliott', niveau: 'M2', role: "Chef d'équipe" },
+  // { prenom: 'Ton prénom', niveau: 'L1', role: 'Défis interface' },
+];

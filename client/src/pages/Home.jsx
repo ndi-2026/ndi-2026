@@ -1,30 +1,28 @@
 // Page exemple : liste les items et permet d'en ajouter.
-import { useEffect, useState } from 'react';
+// Montre le trio à réutiliser : useApi (charger), composants ui (afficher), api.js (envoyer).
+import { useState } from 'react';
 import { api } from '../api.js';
+import { useApi } from '../hooks/useApi.js';
+import { Alert, Button, EmptyState, Field, Loading } from '../components/ui';
 
 export default function Home() {
-  const [items, setItems] = useState([]);
+  const { data: items, setData: setItems, loading, error } = useApi(api.getItems);
   const [title, setTitle] = useState('');
-  const [error, setError] = useState('');
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    api
-      .getItems()
-      .then(setItems)
-      .catch((e) => setError(e.message))
-      .finally(() => setLoading(false));
-  }, []);
+  const [sending, setSending] = useState(false);
+  const [sendError, setSendError] = useState('');
 
   async function handleSubmit(e) {
     e.preventDefault();
-    setError('');
+    setSendError('');
+    setSending(true);
     try {
       const item = await api.addItem(title);
-      setItems((prev) => [item, ...prev]);
+      setItems((prev) => [item, ...(prev ?? [])]);
       setTitle('');
     } catch (e) {
-      setError(e.message);
+      setSendError(e.message);
+    } finally {
+      setSending(false);
     }
   }
 
@@ -32,28 +30,27 @@ export default function Home() {
     <section>
       <h1>Items</h1>
       <form onSubmit={handleSubmit} className="row">
-        <label htmlFor="title" className="sr-only">Nouvel item</label>
-        <input
-          id="title"
+        <Field
+          label="Nouvel item"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
-          placeholder="Nouvel item"
           maxLength={200}
           required
         />
-        <button type="submit">Ajouter</button>
+        <Button type="submit" loading={sending}>Ajouter</Button>
       </form>
 
-      {error && <p className="error" role="alert">{error}</p>}
+      <Alert type="erreur">{error || sendError}</Alert>
       {loading ? (
-        <p>Chargement…</p>
-      ) : (
+        <Loading />
+      ) : items?.length ? (
         <ul className="list">
           {items.map((item) => (
             <li key={item.id} className={item.done ? 'done' : ''}>{item.title}</li>
           ))}
-          {items.length === 0 && <li>Aucun item pour l'instant.</li>}
         </ul>
+      ) : (
+        <EmptyState titre="Aucun item pour l'instant">Ajoute le premier avec le formulaire.</EmptyState>
       )}
     </section>
   );

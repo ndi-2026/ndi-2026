@@ -1,0 +1,48 @@
+# Livraison : fusionne dev dans main, ce qui met le site de production à jour.
+# Se lance à la main : onglet Actions > Livraison dev → main > Run workflow.
+# Prévu toutes les 2 heures pendant la nuit (voir docs/workflow-git.md).
+name: Livraison dev → main
+
+on:
+  workflow_dispatch:
+    inputs:
+      message:
+        description: 'Ce qui part en prod (ex. "page scores + correctifs")'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+concurrency:
+  group: livraison
+  cancel-in-progress: false
+
+jobs:
+  livrer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: dev
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      # On ne livre que si dev est vert
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - name: Fusionner dev dans main
+        env:
+          MESSAGE: ${{ inputs.message }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch main
+          AVANT=$(git rev-parse HEAD)
+          git merge --no-ff origin/dev -m "Livraison $(TZ=Europe/Paris date +'%d/%m %Hh%M') ${MESSAGE}"
+          git push origin main
+          echo "### Livré sur main" >> "$GITHUB_STEP_SUMMARY"
+          git log --oneline --no-merges "$AVANT"..main >> "$GITHUB_STEP_SUMMARY"

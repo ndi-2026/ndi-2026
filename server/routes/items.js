@@ -7,10 +7,15 @@ const router = Router();
 const TABLE = 'items';
 
 // Base en mémoire, utilisée seulement si Supabase n'est pas configuré.
+// Mêmes données de démo que db/seed.sql.
+const now = () => new Date().toISOString();
 const memoire = [
-  { id: 1, title: 'Lire le sujet national', done: true, created_at: new Date().toISOString() },
-  { id: 2, title: 'Choisir les défis', done: false, created_at: new Date().toISOString() },
-];
+  ['Lire le sujet national', true],
+  ['Choisir les défis', true],
+  ['Déployer une première version avant 19 h', false],
+  ["Vérifier l'accessibilité au clavier", false],
+  ['Préparer la démo pour le jury', false],
+].map(([title, done], i) => ({ id: i + 1, title, done, created_at: now() }));
 
 router.get('/', async (req, res, next) => {
   if (!supabase) return res.json([...memoire].reverse());

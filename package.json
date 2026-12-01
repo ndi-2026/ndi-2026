@@ -22,12 +22,10 @@
     "db:seed": "node scripts/db.mjs seed",
     "db:new": "node scripts/db.mjs new",
     "verifier": "node scripts/verifier.mjs",
-    "db:migrate:deploy": "node scripts/db.mjs migrate --deploy"
+    "db:migrate:deploy": "node scripts/db.mjs migrate --deploy",
+    "db:reset": "node scripts/db.mjs reset"
   },
   "devDependencies": {
     "concurrently": "^10.0.7"
-  },
-  "dependencies": {
-    "pg": "^8.23.1"
   }
 }

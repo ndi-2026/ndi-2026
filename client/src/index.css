@@ -1,0 +1,50 @@
+/* Styles de base, volontairement simples. Le pôle Défis B pourra les remplacer. */
+:root {
+  --bg: #f7f7fb;
+  --fg: #1b1d29;
+  --muted: #5d6275;
+  --accent: #3554d1;
+  --ok: #1f7a4d;
+  --ko: #b3261e;
+  --card: #ffffff;
+  --border: #dcdfe8;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color: var(--fg);
+  background: var(--bg);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #12141c;
+    --fg: #e8eaf2;
+    --muted: #a0a5b8;
+    --accent: #8ea2ff;
+    --ok: #6fd39f;
+    --ko: #ff8a80;
+    --card: #1c1f2b;
+    --border: #2e3344;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); }
+.container { max-width: 760px; margin: 0 auto; padding: 0 16px; }
+.header { background: var(--card); border-bottom: 1px solid var(--border); }
+.header-inner { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding-block: 12px; }
+nav { display: flex; gap: 12px; flex: 1; }
+nav a { color: var(--muted); text-decoration: none; }
+nav a.active { color: var(--accent); font-weight: 600; }
+.badge { font-size: 0.8rem; padding: 2px 8px; border-radius: 999px; border: 1px solid currentColor; }
+.badge-ok { color: var(--ok); }
+.badge-ko { color: var(--ko); }
+main { padding-block: 24px; }
+.row { display: flex; gap: 8px; }
+.row input { flex: 1; }
+.stack { display: grid; gap: 12px; max-width: 360px; }
+.stack label { display: grid; gap: 4px; }
+input, button { font: inherit; padding: 8px 12px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); }
+button { background: var(--accent); color: #fff; border-color: var(--accent); cursor: pointer; }
+button.link { background: none; border: none; color: var(--accent); padding: 8px 0; }
+.list { list-style: none; padding: 0; display: grid; gap: 8px; }
+.list li { background: var(--card); border: 1px solid var(--border); border-radius: 6px; padding: 10px 12px; }
+.list li.done { color: var(--muted); text-decoration: line-through; }
+.error { color: var(--ko); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }

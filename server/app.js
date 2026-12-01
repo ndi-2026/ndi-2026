@@ -1,0 +1,39 @@
+// Application Express : l'API sous /api, puis le front compilé (client/dist).
+import express from 'express';
+import path from 'node:path';
+import fs from 'node:fs';
+import { fileURLToPath } from 'node:url';
+
+import healthRouter from './routes/health.js';
+import itemsRouter from './routes/items.js';
+import authRouter from './routes/auth.js';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const clientDist = path.resolve(__dirname, '../client/dist');
+
+export const app = express();
+app.use(express.json());
+
+// --- API --------------------------------------------------------------
+app.use('/api/health', healthRouter);
+app.use('/api/items', itemsRouter);
+app.use('/api/auth', authRouter);
+// Nouvelle ressource : créer routes/xxx.js puis ajouter une ligne ici.
+
+app.use('/api', (req, res) => res.status(404).json({ error: 'Route API inconnue' }));
+
+// --- Front compilé (production) --------------------------------------
+if (fs.existsSync(clientDist)) {
+  app.use(express.static(clientDist));
+  // Toute autre URL renvoie index.html : c'est React qui gère la page.
+  app.use((req, res, next) => {
+    if (req.method !== 'GET') return next();
+    res.sendFile(path.join(clientDist, 'index.html'));
+  });
+}
+
+// --- Erreurs ---------------------------------------------------------
+app.use((err, req, res, next) => {
+  console.error(err);
+  res.status(err.status || 500).json({ error: err.expose ? err.message : 'Erreur serveur' });
+});

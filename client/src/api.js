@@ -1,0 +1,34 @@
+// Tous les appels au back passent par ici. Le front ne parle qu'à /api.
+const TOKEN_KEY = 'ndi-token';
+
+export const getToken = () => localStorage.getItem(TOKEN_KEY);
+export const setToken = (t) => (t ? localStorage.setItem(TOKEN_KEY, t) : localStorage.removeItem(TOKEN_KEY));
+
+async function request(path, { method = 'GET', body } = {}) {
+  const headers = {};
+  if (body !== undefined) headers['Content-Type'] = 'application/json';
+  const token = getToken();
+  if (token) headers.Authorization = `Bearer ${token}`;
+
+  const res = await fetch(`/api${path}`, {
+    method,
+    headers,
+    body: body !== undefined ? JSON.stringify(body) : undefined,
+  });
+  const data = await res.json().catch(() => null);
+  if (!res.ok) throw new Error(data?.error || `Erreur ${res.status}`);
+  return data;
+}
+
+export const api = {
+  health: () => request('/health'),
+
+  // Ressource exemple
+  getItems: () => request('/items'),
+  addItem: (title) => request('/items', { method: 'POST', body: { title } }),
+
+  // Authentification (Supabase)
+  signup: (email, password) => request('/auth/signup', { method: 'POST', body: { email, password } }),
+  login: (email, password) => request('/auth/login', { method: 'POST', body: { email, password } }),
+  me: () => request('/auth/me'),
+};

@@ -1,0 +1,24 @@
+{
+  "name": "ndi-2026",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Base de l'équipe USMB pour la Nuit de l'Info 2026 : React (Vite) + Express + Supabase",
+  "license": "MIT",
+  "type": "module",
+  "workspaces": [
+    "client",
+    "server"
+  ],
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "concurrently -n api,web -c blue,magenta \"npm run dev -w server\" \"npm run dev -w client\"",
+    "build": "npm run build -w client",
+    "start": "npm run start -w server",
+    "test": "npm test -w server"
+  },
+  "devDependencies": {
+    "concurrently": "^10.0.7"
+  }
+}

@@ -5,7 +5,7 @@ front + back + base de données, déployée sur une seule URL.
 
 - **Front :** React + Vite (`client/`)
 - **Back :** Node + Express (`server/`)
-- **Base :** Supabase, PostgreSQL hébergé (migrations dans `db/migrations/`)
+- **Base :** PostgreSQL : Supabase en ligne, PGlite en local (migrations dans `db/migrations/`)
 - **Hébergement :** Railway, un seul service : Express sert l'API **et** le front compilé
 - **Licence :** MIT
 
@@ -68,7 +68,7 @@ server/              Node + Express
   app.js             branche les routes /api/* puis sert client/dist
   routes/            une route par ressource (health, items, auth)
   middleware/        requireAuth : réserver une route aux connectés
-  db.js              client Supabase
+  db.js              la base (db.query en SQL) ; supabase.js : connexion (Auth)
   test/              tests de l'API (node --test)
 db/migrations/       changements de la base, numérotés (0001_items.sql...)
 db/seed.sql          données de démo
@@ -82,7 +82,7 @@ CONTRIBUTING.md      règles Git de l'équipe (résumé)
 ## Ajouter une ressource (ex. « scores »)
 
 1. **Base :** `npm run db:new -- scores`, copier le modèle de `0001_items.sql` ([détails](docs/05-migrations.md)).
-2. **Back :** copier `server/routes/items.js` en `scores.js`, changer `TABLE`, puis dans `server/app.js` ajouter
+2. **Back :** copier `server/routes/items.js` en `scores.js`, adapter les requêtes SQL, puis dans `server/app.js` ajouter
    `app.use('/api/scores', scoresRouter);`
 3. **Front :** ajouter `getScores` / `addScore` dans `client/src/api.js`, créer `client/src/pages/Scores.jsx`
    (modèle : `Home.jsx`, avec `useApi` et les composants `ui`),

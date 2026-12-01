@@ -14,7 +14,7 @@ front + back + base de données, déployée sur une seule URL.
 Prérequis : **Node 22.12 ou plus** (`node -v` pour vérifier, sinon [nodejs.org](https://nodejs.org) version LTS) et Git.
 
 ```bash
-git clone https://github.com/ndi-2026-usmb/ndi-2026.git
+git clone https://github.com/ndi-2026/ndi-2026.git
 cd ndi-2026
 npm install
 npm run dev

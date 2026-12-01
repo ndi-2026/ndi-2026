@@ -1,6 +1,6 @@
 # Règles Git de l'équipe
 
-Le détail (schéma, livraisons, correctifs, conflits) : **[docs/workflow-git.md](docs/workflow-git.md)**.
+Le détail : **[docs/02-workflow-git.md](docs/02-workflow-git.md)** et **[docs/06-livraison.md](docs/06-livraison.md)**.
 
 En bref :
 

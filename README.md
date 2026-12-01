@@ -10,7 +10,8 @@ front + back + base de données, déployée sur une seule URL.
 - **Licence :** MIT
 
 > **Nouveau ?** Lis dans l'ordre : [PROJET.md](PROJET.md) (le projet et les technos),
-> [docs/installation.md](docs/installation.md) (à faire avant la nuit), [docs/workflow-git.md](docs/workflow-git.md).
+> [docs/01-installation.md](docs/01-installation.md) (à faire avant la nuit), [docs/02-workflow-git.md](docs/02-workflow-git.md).
+> Les fichiers de `docs/` sont courts : on peut les coller tels quels sur Discord.
 
 ## Démarrer en 5 minutes
 
@@ -25,8 +26,8 @@ npm run dev
 
 Ouvrir **http://localhost:5173**. Le voyant en haut à droite doit afficher « API ok ».
 
-Ça marche **sans aucune configuration** : sans Supabase, l'API garde les données en mémoire
-(perdues à chaque redémarrage). Pour utiliser la vraie base, voir plus bas.
+Ça marche **sans aucune configuration** : chacun a sa propre base PostgreSQL locale (dossier `.local-db/`),
+créée au premier lancement avec les migrations et les données de démo. `npm run db:reset` pour repartir de zéro.
 
 ## Les commandes
 
@@ -41,16 +42,17 @@ Ouvrir **http://localhost:5173**. Le voyant en haut à droite doit afficher « A
 | `npm run db:migrate` | Applique les migrations manquantes (`DATABASE_URL` requis). Railway le fait seul à chaque déploiement |
 | `npm run db:status` / `db:seed` | État des migrations / données de démo |
 
-## Brancher Supabase
+## La base de données
 
-1. Récupérer auprès d'Elliott (ou dans Supabase > Project Settings > API) l'URL du projet et la clé **service_role**.
-2. Copier `.env.example` en `.env` à la racine et remplir les deux valeurs.
-3. Relancer `npm run dev`. Le voyant doit afficher « base supabase ».
+- **En local** : chacun a sa propre base PostgreSQL (PGlite, dans `.local-db/`, ignoré par Git).
+  Rien à installer, les migrations et les données de démo s'appliquent à chaque `npm run dev`.
+- **En ligne** : Supabase, une base pour le site de dev et une pour la prod (variable `DATABASE_URL` dans Railway).
+- Le serveur parle SQL : `const { rows } = await db.query('select * from items where id = $1', [id]);`
+- Modifier la base : [docs/05-migrations.md](docs/05-migrations.md).
 
-Les tables se créent avec les migrations : voir [docs/base-de-donnees.md](docs/base-de-donnees.md).
-
-> La clé `service_role` donne tous les droits sur la base. Elle reste dans `.env` (ignoré par Git)
-> et dans les variables Railway, **jamais** dans `client/` ni dans un commit.
+La connexion des utilisateurs (Supabase Auth) ne marche que si `SUPABASE_URL` et `SUPABASE_SERVICE_ROLE_KEY`
+sont dans `.env` (à demander à Elliott). Ces clés restent dans `.env` (ignoré par Git) et dans Railway,
+**jamais** dans `client/` ni dans un commit.
 
 ## Comment c'est rangé
 
@@ -71,7 +73,7 @@ server/              Node + Express
 db/migrations/       changements de la base, numérotés (0001_items.sql...)
 db/seed.sql          données de démo
 scripts/             db.mjs (migrations), verifier.mjs (poste prêt ?)
-docs/                workflow Git, base de données, installation, formation, check-lists
+docs/                fiches courtes (installation, Git, migrations, livraison, cours, check-lists)
 PROJET.md            le projet en cours + les technos (remplacé par la spec le jour J)
 CONTEXTE.md          à donner à Claude au début de chaque conversation
 CONTRIBUTING.md      règles Git de l'équipe (résumé)
@@ -79,7 +81,7 @@ CONTRIBUTING.md      règles Git de l'équipe (résumé)
 
 ## Ajouter une ressource (ex. « scores »)
 
-1. **Base :** `npm run db:new -- scores`, copier le modèle de `0001_items.sql` ([détails](docs/base-de-donnees.md)).
+1. **Base :** `npm run db:new -- scores`, copier le modèle de `0001_items.sql` ([détails](docs/05-migrations.md)).
 2. **Back :** copier `server/routes/items.js` en `scores.js`, changer `TABLE`, puis dans `server/app.js` ajouter
    `app.use('/api/scores', scoresRouter);`
 3. **Front :** ajouter `getScores` / `addScore` dans `client/src/api.js`, créer `client/src/pages/Scores.jsx`
@@ -99,7 +101,7 @@ Elle ne fonctionne qu'avec Supabase configuré (sinon réponse 503).
 | `dev` | https://web-dev-e7e61df7.up.railway.app | à chaque PR fusionnée |
 | `main` | https://web-production-58a57dd3.up.railway.app | toutes les 2 h (livraison) |
 
-Les PR vont vers `dev`. `dev` part sur `main` par le workflow « Livraison dev → main » : voir [docs/workflow-git.md](docs/workflow-git.md).
+Les PR vont vers `dev`. `dev` part sur `main` par le workflow « Livraison dev → main » : voir [docs/06-livraison.md](docs/06-livraison.md).
 
 ## Déploiement (Railway)
 

@@ -13,8 +13,10 @@ Livrable : une application web en ligne, sous licence libre (MIT).
 ## Stack (ne pas en changer sans l'accord du chef d'équipe)
 - Front : React 19 + Vite, JavaScript (pas TypeScript), react-router-dom, CSS simple dans `client/src/index.css`.
 - Back : Node 22 + Express 5, modules ES (`import`), dans `server/`.
-- Base : Supabase (PostgreSQL). Accès **uniquement côté serveur** via `server/db.js` (clé service_role).
-  Sans `.env`, l'API tourne avec des données en mémoire.
+- Base : PostgreSQL, en SQL via `db.query(sql, params)` de `server/db.js` (paquet `pg`).
+  En ligne : Supabase (variable DATABASE_URL). En local : base PostgreSQL embarquée (PGlite, dossier `.local-db/`),
+  migrations et données de démo appliquées au démarrage. Toujours des requêtes paramétrées (`$1`, `$2`).
+- Authentification : Supabase Auth (`server/supabase.js`), seulement si SUPABASE_URL est défini.
 - Hébergement : Railway, un seul service. `npm run build` compile le front, `npm start` lance Express qui sert tout.
 
 ## Conventions

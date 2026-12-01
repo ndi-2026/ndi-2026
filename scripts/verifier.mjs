@@ -36,7 +36,7 @@ if (existsSync('.env')) {
   check('.env présent', true);
   check('.env sans clé côté client', !/VITE_.*(SERVICE|SECRET)/i.test(env), 'Ne jamais préfixer une clé secrète par VITE_');
 } else {
-  console.log('ℹ️  Pas de .env : l\'API tournera en mémoire (normal pour la plupart d\'entre nous).');
+  console.log('ℹ️  Pas de .env : base locale dans .local-db/ (normal, rien à configurer).');
 }
 
 console.log(ok ? '\nTout est prêt. Lance npm run dev et ouvre http://localhost:5173' : '\nCorrige les ❌ ci-dessus, puis relance npm run verifier.');

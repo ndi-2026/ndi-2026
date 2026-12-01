@@ -37,8 +37,8 @@ Une application web vide mais complète, déjà en ligne, qui sert de point de d
 | Outil front | **Vite** | Démarre en 1 s, recharge à chaque sauvegarde | [vite.dev/guide](https://vite.dev/guide/) |
 | Navigation | **react-router** | Une URL par page | [reactrouter.com](https://reactrouter.com/start/declarative/routing) |
 | Serveur | **Node 22 + Express 5** | Simple : une route = une fonction | [expressjs.com](https://expressjs.com/fr/guide/routing.html) |
-| Base | **Supabase** (PostgreSQL) | Base + authentification hébergées, gratuites | [supabase.com/docs](https://supabase.com/docs) |
-| Migrations | `scripts/db.mjs` (maison) | Chaque changement de base est un fichier SQL numéroté | [docs/base-de-donnees.md](docs/base-de-donnees.md) |
+| Base | **PostgreSQL** : Supabase en ligne, PGlite en local | SQL standard ; chacun a sa base locale sans rien installer | [supabase.com/docs](https://supabase.com/docs) |
+| Migrations | `scripts/db.mjs` (maison) | Chaque changement de base est un fichier SQL numéroté | [docs/05-migrations.md](docs/05-migrations.md) |
 | Hébergement | **Railway** | Un seul service, redéploie à chaque push | [docs.railway.com](https://docs.railway.com) |
 | Tests | `node --test` | Inclus dans Node, rien à installer | [nodejs.org/api/test](https://nodejs.org/api/test.html) |
 | CI | **GitHub Actions** | Tests + build + migrations à chaque PR | `.github/workflows/` |
@@ -52,7 +52,8 @@ Railway : `npm run build` compile client/ ────────────�
 ```
 
 - Le front ne parle **jamais** directement à Supabase : tout passe par `client/src/api.js` → `/api/...`.
-- La clé Supabase reste côté serveur (variables Railway et `.env`).
+- Le serveur parle SQL à la base (`db.query`). En local, chacun a sa propre base dans `.local-db/`.
+- Les accès à la base restent côté serveur (variables Railway et `.env`).
 
 ## Deux sites en ligne
 
@@ -61,4 +62,4 @@ Railway : `npm run build` compile client/ ────────────�
 | `dev` | https://web-dev-e7e61df7.up.railway.app | Pour l'équipe : on y teste tout de suite |
 | `main` | https://web-production-58a57dd3.up.railway.app | Pour le jury : mis à jour toutes les 2 h |
 
-Détails : [docs/workflow-git.md](docs/workflow-git.md).
+Détails : [docs/02-workflow-git.md](docs/02-workflow-git.md) et [docs/06-livraison.md](docs/06-livraison.md).

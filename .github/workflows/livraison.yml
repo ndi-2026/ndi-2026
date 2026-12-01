@@ -1,6 +1,6 @@
 # Livraison : fusionne dev dans main, ce qui met le site de production à jour.
 # Se lance à la main : onglet Actions > Livraison dev → main > Run workflow.
-# Prévu toutes les 2 heures pendant la nuit (voir docs/workflow-git.md).
+# Prévu toutes les 2 heures pendant la nuit (voir docs/06-livraison.md).
 name: Livraison dev → main
 
 on:

@@ -6,7 +6,6 @@
 
 **5h30 – gel**
 - [ ] Plus de nouvelle fonctionnalité, seulement correctifs et textes
-- [ ] Check-list accessibilité passée (`08-checklist-accessibilite.md`)
 
 **6h30 – le site**
 - [ ] S'ouvre sur un téléphone **en 4G**

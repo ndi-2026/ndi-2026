@@ -9,6 +9,8 @@ front + back + base de données, déployée sur une seule URL.
 - **Hébergement :** Railway, un seul service : Express sert l'API **et** le front compilé
 - **Licence :** MIT
 
+![Comment tout est connecté](docs/architecture.svg)
+
 > **Nouveau ?** Lis dans l'ordre : [PROJET.md](PROJET.md) (le projet et les technos),
 > [docs/01-installation.md](docs/01-installation.md) (à faire avant la nuit), [docs/02-workflow-git.md](docs/02-workflow-git.md).
 > Les fichiers de `docs/` sont courts : on peut les coller tels quels sur Discord.
@@ -74,10 +76,8 @@ db/migrations/       changements de la base, numérotés (0001_items.sql...)
 db/seed.sql          données de démo
 scripts/             db.mjs (migrations), verifier.mjs (poste prêt ?)
 docs/                fiches courtes (installation, Git, migrations, livraison, cours, check-lists)
-PROJET.md            le projet en cours + les technos (remplacé par la spec le jour J)
-CONTEXTE.md          le contexte technique du projet, à donner à l'IA
-instructionia.md     comment l'IA doit répondre (à coller avec CONTEXTE.md)
-CONTRIBUTING.md      règles Git de l'équipe (résumé)
+PROJET.md            le projet, la stack, les conventions (spec ajoutée le jour J)
+instructionia.md     comment l'IA doit répondre (à coller avec PROJET.md)
 ```
 
 ## Ajouter une ressource (ex. « scores »)

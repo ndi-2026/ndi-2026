@@ -24,4 +24,4 @@ git merge origin/main
 git push
 ```
 
-**Avant de fusionner une PR sur dev** : CI verte ✅ + relue par quelqu'un d'autre.
+**Avant de fusionner une PR sur dev** : idéalement CI verte ✅ et un coup d'œil de quelqu'un d'autre.

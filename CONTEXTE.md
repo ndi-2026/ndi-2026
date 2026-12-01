@@ -35,4 +35,4 @@ Livrable : une application web en ligne, sous licence libre (MIT).
 ## Git
 - Branches de tâche créées depuis `dev` : `national/...`, `defi-a/...`, `defi-b/...` (ex. `defi-b/mode-sombre`).
 - Pull request vers `dev`, relue par une autre personne, fusionnée par le responsable Git.
-- `dev` est livré sur `main` (le site du jury) toutes les 2 h. On ne pousse jamais directement sur `dev` ni `main`.
+- `dev` est livré sur `main` (le site du jury) toutes les 2 h. Jamais de push direct sur `main` ; sur `dev`, mieux vaut passer par une PR (toléré pour un petit correctif rapide).

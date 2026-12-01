@@ -25,11 +25,12 @@ npm run dev
 
 **Ouvrir la PR**
 Bouton Create Pull Request (ou Preview Pull Request) → GitHub s'ouvre.
-Vérifier **base : dev** → Create pull request → demander un relecteur.
+Vérifier **base : dev** → Create pull request → si possible, demander un relecteur.
 
 **Récupérer le travail des autres**
 Branch → Update from dev. Conflit ? Desktop le signale → Open in Visual Studio Code → choisir les bonnes lignes → Continue merge.
 
-**À ne jamais faire**
-- Commiter sur `dev` ou `main` : vérifier le nom de la branche en haut avant chaque commit
+**À éviter**
+- Commiter sur `main` : jamais. Sur `dev` : préférable de passer par sa branche (petit correctif rapide, ça passe)
+- Vérifier le nom de la branche en haut avant de commiter
 - Force push

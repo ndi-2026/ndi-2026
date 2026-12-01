@@ -24,7 +24,7 @@ Relance `npm run dev` : la migration s'applique sur **ta** base locale (dossier 
 - Données de démo : les ajouter dans `db/seed.sql`
 
 **3. PR vers `dev`**
-La CI rejoue toutes les migrations sur une base vide. Rouge = SQL faux, on ne fusionne pas.
+La CI rejoue toutes les migrations sur une base vide. Rouge = SQL faux : à corriger avant de fusionner, sinon le déploiement de dev bloque.
 
 **4. Ensuite, tout est automatique**
 - Fusion sur `dev` → Railway applique la migration sur la base dev, puis déploie

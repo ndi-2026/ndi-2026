@@ -24,6 +24,6 @@
 
 **Ensuite** : le M2 du pôle explique chaque nouvelle tâche en 5 min.
 
-**Règles** : bloqué 10 min → on demande. On teste avant la PR. Jamais de `push --force`.
+**Règles** : bloqué 10 min → on demande. On teste avant la PR. Pas de `push --force`.
 
 **Hors programme** : TypeScript, Redux, Docker, Next.js.

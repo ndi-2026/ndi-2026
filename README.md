@@ -96,7 +96,7 @@ Elle ne fonctionne qu'avec Supabase configuré (sinon réponse 503).
 
 | Branche | Site | Mis à jour |
 |---|---|---|
-| `dev` | _URL à ajouter (voir [docs/railway-dev.md](docs/railway-dev.md))_ | à chaque PR fusionnée |
+| `dev` | https://web-dev-e7e61df7.up.railway.app | à chaque PR fusionnée |
 | `main` | https://web-production-58a57dd3.up.railway.app | toutes les 2 h (livraison) |
 
 Les PR vont vers `dev`. `dev` part sur `main` par le workflow « Livraison dev → main » : voir [docs/workflow-git.md](docs/workflow-git.md).

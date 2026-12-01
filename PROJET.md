@@ -58,7 +58,7 @@ Railway : `npm run build` compile client/ ────────────�
 
 | Branche | Site | Pour qui |
 |---|---|---|
-| `dev` | site de dev (URL dans le README) | Pour l'équipe : on y teste tout de suite |
+| `dev` | https://web-dev-e7e61df7.up.railway.app | Pour l'équipe : on y teste tout de suite |
 | `main` | https://web-production-58a57dd3.up.railway.app | Pour le jury : mis à jour toutes les 2 h |
 
 Détails : [docs/workflow-git.md](docs/workflow-git.md).

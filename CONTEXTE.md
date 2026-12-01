@@ -7,7 +7,7 @@ Livrable : une application web en ligne, sous licence libre (MIT).
 **Sujet national :** _à remplir à 17h30_
 **Défis retenus :** _à remplir vers 18h (nom du défi, pôle, responsable)_
 **URL prod (jury) :** https://web-production-58a57dd3.up.railway.app
-**URL dev (équipe) :** _à remplir_
+**URL dev (équipe) :** https://web-dev-e7e61df7.up.railway.app
 **Spec détaillée :** voir PROJET.md
 
 ## Stack (ne pas en changer sans l'accord du chef d'équipe)

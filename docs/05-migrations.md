@@ -31,9 +31,8 @@ La CI rejoue toutes les migrations sur une base vide. Rouge = SQL faux : à corr
 - Livraison sur `main` (toutes les 2 h) → pareil sur la base prod
 - Si la migration plante → rien n'est déployé, l'ancien site reste en ligne
 
-**3 règles**
+**2 règles**
 1. Ne **jamais** modifier une migration déjà fusionnée : en créer une nouvelle (`alter table ...`)
 2. Toujours `enable row level security` sur une nouvelle table
-3. Pas de `drop` ni de renommage sans en parler à Elliott
 
 `npm run db:status` : voir quelles migrations sont appliquées.

@@ -19,7 +19,6 @@ Windows : installer Git **avant** d'ouvrir VS Code, et utiliser le terminal « G
 
 - [ ] Compte **GitHub**, pseudo donné à Elliott, **invitation à l'orga `ndi-2026` acceptée**
   (lien dans le mail ou sur https://github.com/orgs/ndi-2026/invitation).
-- [ ] Compte **Claude** (claude.ai) qui marche.
 - [ ] Rejoindre le groupe de discussion de l'équipe.
 
 ## 3. Configurer Git (une seule fois)
@@ -49,10 +48,10 @@ Ouvrir http://localhost:5173 : la page s'affiche et le voyant en haut à droite 
 À l'ouverture du dossier, VS Code propose les **extensions recommandées** : accepter.
 (ES7+ React snippets, Prettier, Error Lens, GitLens, French Language Pack.)
 
-## 6. Le premier exercice
+## 6. Sur place
 
-Faire sa première PR : ajouter sa ligne dans `client/src/data/equipe.js`.
-Mode d'emploi dans [formation.md](formation.md), étape 1. Si ça passe, tu es prêt.
+La formation (Git, le projet, React) se fait **le jour même**, voir [formation.md](formation.md).
+Arriver avec tout ça installé et `npm run verifier` tout vert : c'est le seul prérequis.
 
 ## 7. Dans le sac le jour J
 

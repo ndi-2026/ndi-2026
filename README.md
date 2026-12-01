@@ -5,9 +5,15 @@ front + back + base de données, déployée sur une seule URL.
 
 - **Front :** React + Vite (`client/`)
 - **Back :** Node + Express (`server/`)
-- **Base :** Supabase, PostgreSQL hébergé (`db/schema.sql`)
+- **Base :** PostgreSQL : Supabase en ligne, PGlite en local (migrations dans `db/migrations/`)
 - **Hébergement :** Railway, un seul service : Express sert l'API **et** le front compilé
 - **Licence :** MIT
+
+![Comment tout est connecté](docs/architecture.svg)
+
+> **Nouveau ?** Lis dans l'ordre : [PROJET.md](PROJET.md) (le projet et les technos),
+> [docs/01-installation.md](docs/01-installation.md) (à faire avant la nuit), [docs/02-workflow-git.md](docs/02-workflow-git.md).
+> Les fichiers de `docs/` sont courts : on peut les coller tels quels sur Discord.
 
 ## Démarrer en 5 minutes
 
@@ -22,8 +28,8 @@ npm run dev
 
 Ouvrir **http://localhost:5173**. Le voyant en haut à droite doit afficher « API ok ».
 
-Ça marche **sans aucune configuration** : sans Supabase, l'API garde les données en mémoire
-(perdues à chaque redémarrage). Pour utiliser la vraie base, voir plus bas.
+Ça marche **sans aucune configuration** : chacun a sa propre base PostgreSQL locale (dossier `.local-db/`),
+créée au premier lancement avec les migrations et les données de démo. `npm run db:reset` pour repartir de zéro.
 
 ## Les commandes
 
@@ -33,43 +39,54 @@ Ouvrir **http://localhost:5173**. Le voyant en haut à droite doit afficher « A
 | `npm test` | Lance les tests de l'API |
 | `npm run build` | Compile le front dans `client/dist` |
 | `npm start` | Lance Express, qui sert l'API et le front compilé (c'est ce que fait Railway) |
+| `npm run verifier` | Vérifie que ton poste est prêt (Node, Git, accès GitHub...) |
+| `npm run db:new -- nom` | Crée une migration SQL numérotée |
+| `npm run db:migrate` | Applique les migrations manquantes (`DATABASE_URL` requis). Railway le fait seul à chaque déploiement |
+| `npm run db:status` / `db:seed` | État des migrations / données de démo |
 
-## Brancher Supabase
+## La base de données
 
-1. Récupérer auprès d'Elliott (ou dans Supabase > Project Settings > API) l'URL du projet et la clé **service_role**.
-2. Copier `.env.example` en `.env` à la racine et remplir les deux valeurs.
-3. Relancer `npm run dev`. Le voyant doit afficher « base supabase ».
+- **En local** : chacun a sa propre base PostgreSQL (PGlite, dans `.local-db/`, ignoré par Git).
+  Rien à installer, les migrations et les données de démo s'appliquent à chaque `npm run dev`.
+- **En ligne** : Supabase, une base pour le site de dev et une pour la prod (variable `DATABASE_URL` dans Railway).
+- Le serveur parle SQL : `const { rows } = await db.query('select * from items where id = $1', [id]);`
+- Modifier la base : [docs/05-migrations.md](docs/05-migrations.md).
 
-La première fois seulement, créer les tables : Supabase > SQL Editor > coller `db/schema.sql` > Run.
-
-> La clé `service_role` donne tous les droits sur la base. Elle reste dans `.env` (ignoré par Git)
-> et dans les variables Railway, **jamais** dans `client/` ni dans un commit.
+La connexion des utilisateurs (Supabase Auth) ne marche que si `SUPABASE_URL` et `SUPABASE_SERVICE_ROLE_KEY`
+sont dans `.env` (à demander à Elliott). Ces clés restent dans `.env` (ignoré par Git) et dans Railway,
+**jamais** dans `client/` ni dans un commit.
 
 ## Comment c'est rangé
 
 ```
 client/              React + Vite
-  src/pages/         une page par écran (Home = exemple items, Login = connexion)
-  src/components/    morceaux réutilisables
+  src/pages/         une page par écran (Home = exemple items, Login, Equipe, Composants)
+  src/components/ui/ composants réutilisables : Button, Field, Card, Alert, Loading, EmptyState, Modal
+  src/hooks/useApi.js charger des données avec chargement + erreur
+  src/data/          données statiques (equipe.js)
   src/api.js         TOUS les appels au back (fetch /api/...)
 server/              Node + Express
   index.js           démarrage
   app.js             branche les routes /api/* puis sert client/dist
   routes/            une route par ressource (health, items, auth)
   middleware/        requireAuth : réserver une route aux connectés
-  db.js              client Supabase
+  db.js              la base (db.query en SQL) ; supabase.js : connexion (Auth)
   test/              tests de l'API (node --test)
-db/schema.sql        tables + données de test
-CONTEXTE.md          à donner à Claude au début de chaque conversation
-CONTRIBUTING.md      règles Git de l'équipe
+db/migrations/       changements de la base, numérotés (0001_items.sql...)
+db/seed.sql          données de démo
+scripts/             db.mjs (migrations), verifier.mjs (poste prêt ?)
+docs/                fiches courtes (installation, Git, migrations, livraison, cours, check-lists)
+PROJET.md            le projet, la stack, les conventions (spec ajoutée le jour J)
+instructionia.md     comment l'IA doit répondre (à coller avec PROJET.md)
 ```
 
 ## Ajouter une ressource (ex. « scores »)
 
-1. **Base :** dans `db/schema.sql`, copier le bloc `items`, renommer en `scores`, l'exécuter dans Supabase.
-2. **Back :** copier `server/routes/items.js` en `scores.js`, changer `TABLE`, puis dans `server/app.js` ajouter
+1. **Base :** `npm run db:new -- scores`, copier le modèle de `0001_items.sql` ([détails](docs/05-migrations.md)).
+2. **Back :** copier `server/routes/items.js` en `scores.js`, adapter les requêtes SQL, puis dans `server/app.js` ajouter
    `app.use('/api/scores', scoresRouter);`
-3. **Front :** ajouter `getScores` / `addScore` dans `client/src/api.js`, créer `client/src/pages/Scores.jsx`,
+3. **Front :** ajouter `getScores` / `addScore` dans `client/src/api.js`, créer `client/src/pages/Scores.jsx`
+   (modèle : `Home.jsx`, avec `useApi` et les composants `ui`),
    ajouter la `<Route>` dans `App.jsx` et le lien dans `components/Header.jsx`.
 
 ## Authentification
@@ -78,11 +95,22 @@ Prête mais facultative. Routes : `POST /api/auth/signup`, `POST /api/auth/login
 Page : `/connexion`. Pour protéger une route : `router.post('/', requireAuth, ...)`, l'utilisateur est dans `req.user`.
 Elle ne fonctionne qu'avec Supabase configuré (sinon réponse 503).
 
+## Les deux sites
+
+| Branche | Site | Mis à jour |
+|---|---|---|
+| `dev` | https://web-dev-e7e61df7.up.railway.app | à chaque PR fusionnée |
+| `main` | https://web-production-58a57dd3.up.railway.app | toutes les 2 h (livraison) |
+
+Les PR vont vers `dev`. `dev` part sur `main` par le workflow « Livraison dev → main » : voir [docs/06-livraison.md](docs/06-livraison.md).
+
 ## Déploiement (Railway)
 
-Chaque fusion sur `main` est déployée automatiquement. Railway lit `railway.json` :
+Chaque fusion sur `main` (prod) ou `dev` (site de dev) est déployée automatiquement. Railway lit `railway.json` :
 build `npm run build`, démarrage `npm start`, test de santé sur `/api/health`.
-Variables à définir dans Railway : `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` (Railway fournit `PORT`).
+Avant chaque déploiement, Railway applique les migrations (`npm run db:migrate:deploy`).
+Variables à définir dans Railway : `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `DATABASE_URL` (Railway fournit `PORT`).
+Chaque environnement a sa propre base Supabase.
 
 ## Accès
 

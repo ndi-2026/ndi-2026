@@ -16,7 +16,14 @@
     "dev": "concurrently -n api,web -c blue,magenta \"npm run dev -w server\" \"npm run dev -w client\"",
     "build": "npm run build -w client",
     "start": "npm run start -w server",
-    "test": "npm test -w server"
+    "test": "npm test -w server",
+    "db:status": "node scripts/db.mjs status",
+    "db:migrate": "node scripts/db.mjs migrate",
+    "db:seed": "node scripts/db.mjs seed",
+    "db:new": "node scripts/db.mjs new",
+    "verifier": "node scripts/verifier.mjs",
+    "db:migrate:deploy": "node scripts/db.mjs migrate --deploy",
+    "db:reset": "node scripts/db.mjs reset"
   },
   "devDependencies": {
     "concurrently": "^10.0.7"

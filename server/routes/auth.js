@@ -1,7 +1,7 @@
 // Inscription / connexion via Supabase Auth, exposées sous /api/auth.
 // Prêtes à l'emploi, à brancher seulement si un défi en a besoin.
 import { Router } from 'express';
-import { supabase, newAuthClient } from '../db.js';
+import { supabase, newAuthClient } from '../supabase.js';
 import { requireAuth } from '../middleware/requireAuth.js';
 
 const router = Router();

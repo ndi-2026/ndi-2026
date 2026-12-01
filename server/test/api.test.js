@@ -1,9 +1,12 @@
-// Tests de l'API (sans Supabase : base en mémoire). Lancer : npm test
+// Tests de l'API, sur une base locale neuve en mémoire (migrations + démo appliquées).
+// Lancer : npm test
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 
 delete process.env.SUPABASE_URL;
 delete process.env.SUPABASE_SERVICE_ROLE_KEY;
+delete process.env.DATABASE_URL;
+process.env.LOCAL_DB_PATH = 'memory://';
 const { app } = await import('../app.js');
 
 let server;
@@ -20,7 +23,13 @@ after(() => server.close());
 test('GET /api/health répond ok', async () => {
   const res = await fetch(`${base}/api/health`);
   assert.equal(res.status, 200);
-  assert.deepEqual(await res.json(), { status: 'ok', db: 'memoire' });
+  assert.deepEqual(await res.json(), { status: 'ok', db: 'locale' });
+});
+
+test('GET /api/items renvoie les données de démo', async () => {
+  const list = await (await fetch(`${base}/api/items`)).json();
+  assert.equal(list.length, 5);
+  assert.equal(typeof list[0].id, 'number');
 });
 
 test('POST puis GET /api/items', async () => {

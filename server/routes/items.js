@@ -1,43 +1,25 @@
 // Ressource exemple de bout en bout : GET et POST /api/items.
-// Pour une nouvelle ressource, copier ce fichier et changer le nom de table.
+// Pour une nouvelle ressource : créer la table (npm run db:new -- nom),
+// copier ce fichier et adapter les requêtes SQL.
 import { Router } from 'express';
-import { supabase } from '../db.js';
+import { db } from '../db.js';
 
 const router = Router();
-const TABLE = 'items';
 
-// Base en mémoire, utilisée seulement si Supabase n'est pas configuré.
-const memoire = [
-  { id: 1, title: 'Lire le sujet national', done: true, created_at: new Date().toISOString() },
-  { id: 2, title: 'Choisir les défis', done: false, created_at: new Date().toISOString() },
-];
-
-router.get('/', async (req, res, next) => {
-  if (!supabase) return res.json([...memoire].reverse());
-
-  const { data, error } = await supabase
-    .from(TABLE)
-    .select('*')
-    .order('created_at', { ascending: false });
-  if (error) return next(error);
-  res.json(data);
+// GET /api/items : la liste, la plus récente en premier
+router.get('/', async (req, res) => {
+  const { rows } = await db.query('select * from items order by created_at desc, id desc');
+  res.json(rows);
 });
 
-router.post('/', async (req, res, next) => {
+// POST /api/items { title } : crée un item
+router.post('/', async (req, res) => {
   const title = typeof req.body?.title === 'string' ? req.body.title.trim() : '';
   if (!title || title.length > 200) {
     return res.status(400).json({ error: 'Le titre est obligatoire (200 caractères max).' });
   }
-
-  if (!supabase) {
-    const item = { id: memoire.length + 1, title, done: false, created_at: new Date().toISOString() };
-    memoire.push(item);
-    return res.status(201).json(item);
-  }
-
-  const { data, error } = await supabase.from(TABLE).insert({ title }).select().single();
-  if (error) return next(error);
-  res.status(201).json(data);
+  const { rows } = await db.query('insert into items (title) values ($1) returning *', [title]);
+  res.status(201).json(rows[0]);
 });
 
 export default router;

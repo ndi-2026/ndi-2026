@@ -1,6 +1,6 @@
 // À ajouter devant une route pour la réserver aux utilisateurs connectés :
 //   router.post('/', requireAuth, async (req, res) => { ... req.user.id ... })
-import { supabase } from '../db.js';
+import { supabase } from '../supabase.js';
 
 export async function requireAuth(req, res, next) {
   if (!supabase) {

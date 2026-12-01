@@ -41,9 +41,9 @@ Toutes les 2 heures, le responsable Git (Lohan, secours Theo) :
 1. Ouvre le site de dev et vérifie le parcours principal (5 min max).
 2. Annonce « livraison dans 5 min » : on évite de fusionner pendant ce temps.
 3. GitHub > **Actions** > **Livraison dev → main** > **Run workflow** (message facultatif).
-   Le workflow relance tests + build sur `dev`, puis fusionne dans `main`. Railway redéploie la prod.
-4. S'il y a de nouvelles migrations, les appliquer sur la base de prod (voir [base-de-donnees.md](base-de-donnees.md)).
-5. Vérifie le site de prod.
+   Le workflow relance tests + build sur `dev`, puis fusionne dans `main`. Railway applique les
+   nouvelles migrations sur la base de prod, puis redéploie (voir [base-de-donnees.md](base-de-donnees.md)).
+4. Vérifie le site de prod 2 à 3 minutes après.
 
 | Livraison | Heure | Remarque |
 |---|---|---|

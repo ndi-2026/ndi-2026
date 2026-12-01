@@ -4,6 +4,8 @@
 //   npm run db:migrate         applique les migrations manquantes, dans l'ordre
 //   npm run db:seed            insère les données de démo (db/seed.sql)
 //   npm run db:new -- scores   crée db/migrations/000X_scores.sql (vide)
+//   npm run db:migrate:deploy  idem migrate, lancé par Railway avant chaque déploiement
+//                              (ne fait rien si DATABASE_URL n'est pas définie)
 //
 // Il faut DATABASE_URL dans .env : Supabase > bouton « Connect » > « Session pooler ».
 // Cette URL contient le mot de passe de la base : elle reste dans .env, jamais dans le code.
@@ -18,6 +20,7 @@ const envPath = path.join(root, '.env');
 if (existsSync(envPath)) process.loadEnvFile(envPath);
 
 const [command = 'status', arg] = process.argv.slice(2);
+const deploy = process.argv.includes('--deploy');
 
 function listMigrations() {
   return readdirSync(migrationsDir)
@@ -39,6 +42,10 @@ function newMigration(name) {
 
 async function connect() {
   const url = process.env.DATABASE_URL;
+  if (!url && deploy) {
+    console.log('DATABASE_URL non définie : migrations ignorées.');
+    process.exit(0);
+  }
   if (!url) {
     console.error('DATABASE_URL manquante dans .env (Supabase > Connect > Session pooler).');
     process.exit(1);

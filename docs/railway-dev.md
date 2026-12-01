@@ -42,22 +42,30 @@ Récupérer pour **chacun des deux projets** (prod et dev) :
 - `SUPABASE_SERVICE_ROLE_KEY` : Project Settings > API keys > service_role (ou secret)
 - `DATABASE_URL` : bouton **Connect** > **Session pooler** (remplacer `[YOUR-PASSWORD]`)
 
-## 3. Appliquer les migrations sur les deux bases
+## 3. Migrations automatiques : `DATABASE_URL` dans Railway
 
-Depuis le dossier du projet, à jour sur la branche `dev` (après fusion de la PR) :
+`railway.json` demande à Railway de lancer `npm run db:migrate:deploy` avant chaque déploiement.
+Il suffit de donner à chaque environnement la `DATABASE_URL` de **sa** base :
+
+- environnement `production` : variable `DATABASE_URL` = celle du projet Supabase **prod** ;
+- environnement `dev` : variable `DATABASE_URL` = celle du projet Supabase **dev** (étape 4).
 
 ```bash
-# base de dev
-DATABASE_URL="<DATABASE_URL_DEV>" npm run db:migrate
-DATABASE_URL="<DATABASE_URL_DEV>" npm run db:seed
-
-# base de prod (la table items existe peut-être déjà : la migration 0001 ne fera rien de plus)
-DATABASE_URL="<DATABASE_URL_PROD>" npm run db:migrate
-DATABASE_URL="<DATABASE_URL_PROD>" npm run db:status
+railway environment production
+railway variables --set "DATABASE_URL=<DATABASE_URL_PROD>"
 ```
 
-Sous PowerShell : `$env:DATABASE_URL="..."; npm run db:migrate`.
-Plus simple : mettre la valeur dans `.env`, lancer, puis changer la valeur.
+Tant que `DATABASE_URL` n'est pas définie, le script ne fait rien et le déploiement continue.
+Au prochain déploiement, la migration `0001_items` s'applique (sans rien casser si la table `items`
+existe déjà). Vérifier dans Railway > Deployments > le déploiement > logs « Pre-deploy » :
+`OK 0001_items.sql` ou `Base à jour`. Vérifier aussi dans Settings > Deploy que
+**Pre-deploy Command** affiche `npm run db:migrate:deploy` (sinon le saisir à la main).
+
+Données de démo sur la base dev (une fois, depuis le PC) :
+```bash
+DATABASE_URL="<DATABASE_URL_DEV>" npm run db:seed
+```
+Sous PowerShell : `$env:DATABASE_URL="..."; npm run db:seed`.
 
 ## 4. Railway : un environnement « dev »
 
@@ -67,8 +75,8 @@ Un environnement Railway duplique le service existant avec ses propres variables
 1. Ouvrir le projet Railway > menu des environnements (en haut, « production ») > **New Environment**
    > nom `dev` > **Duplicate** `production`.
 2. Dans l'environnement `dev`, ouvrir le service > **Settings** > **Source** > **Branch** : choisir `dev`.
-3. **Variables** (toujours dans `dev`) : remplacer `SUPABASE_URL` et `SUPABASE_SERVICE_ROLE_KEY`
-   par les valeurs du projet Supabase **dev**.
+3. **Variables** (toujours dans `dev`) : remplacer `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`
+   et `DATABASE_URL` par les valeurs du projet Supabase **dev**.
 4. **Settings** > **Networking** > **Generate Domain** : noter l'URL.
 5. Cliquer **Deploy** (ou pousser un commit sur `dev`). Vérifier `https://<url-dev>/api/health` :
    `{"status":"ok","db":"supabase"}`.
@@ -78,7 +86,7 @@ Un environnement Railway duplique le service existant avec ses propres variables
 railway link                                  # choisir le projet
 railway environment new dev --duplicate production
 railway environment dev
-railway variables --set "SUPABASE_URL=<URL_DEV>" --set "SUPABASE_SERVICE_ROLE_KEY=<CLE_DEV>"
+railway variables --set "SUPABASE_URL=<URL_DEV>" --set "SUPABASE_SERVICE_ROLE_KEY=<CLE_DEV>" --set "DATABASE_URL=<DATABASE_URL_DEV>"
 railway domain
 ```
 La branche suivie (`dev`) se règle dans le tableau de bord (étape 2), la CLI ne le fait pas.
@@ -89,6 +97,7 @@ Si les environnements posent problème : créer à la place un **second service*
 ## 5. Finir
 
 - Mettre l'URL du site de dev dans `README.md` (section « Les deux sites ») et dans `CONTEXTE.md`.
-- Donner `DATABASE_URL` dev et prod au responsable Git (Lohan) **en privé**, pas dans le groupe.
+- Donner `DATABASE_URL` dev et prod au responsable Git (Lohan) **en privé**, pas dans le groupe
+  (seulement pour dépanner : les migrations sont automatiques).
 - Test complet : petite PR vers `dev` → le site de dev change → lancer « Livraison dev → main »
   dans Actions → le site de prod change.

@@ -38,7 +38,7 @@ Ouvrir **http://localhost:5173**. Le voyant en haut à droite doit afficher « A
 | `npm start` | Lance Express, qui sert l'API et le front compilé (c'est ce que fait Railway) |
 | `npm run verifier` | Vérifie que ton poste est prêt (Node, Git, accès GitHub...) |
 | `npm run db:new -- nom` | Crée une migration SQL numérotée |
-| `npm run db:migrate` | Applique les migrations manquantes (`DATABASE_URL` requis) |
+| `npm run db:migrate` | Applique les migrations manquantes (`DATABASE_URL` requis). Railway le fait seul à chaque déploiement |
 | `npm run db:status` / `db:seed` | État des migrations / données de démo |
 
 ## Brancher Supabase
@@ -105,7 +105,8 @@ Les PR vont vers `dev`. `dev` part sur `main` par le workflow « Livraison dev �
 
 Chaque fusion sur `main` (prod) ou `dev` (site de dev) est déployée automatiquement. Railway lit `railway.json` :
 build `npm run build`, démarrage `npm start`, test de santé sur `/api/health`.
-Variables à définir dans Railway : `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` (Railway fournit `PORT`).
+Avant chaque déploiement, Railway applique les migrations (`npm run db:migrate:deploy`).
+Variables à définir dans Railway : `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `DATABASE_URL` (Railway fournit `PORT`).
 Chaque environnement a sa propre base Supabase.
 
 ## Accès

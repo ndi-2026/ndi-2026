@@ -23,10 +23,23 @@ db/
 | `npm run db:migrate` | Applique celles qui manquent. Une migration qui plante est annulée entièrement |
 | `npm run db:seed` | Insère les données de démo de `db/seed.sql` (seulement dans les tables vides) |
 
-Ces commandes ont besoin de `DATABASE_URL` dans `.env`
-(Supabase > bouton **Connect** > **Session pooler**). Elle contient le mot de passe de la base :
-**seuls Elliott et le responsable Git l'ont**. Tout le monde peut écrire une migration,
-la CI la teste sur une base vide à chaque PR.
+## Automatique au déploiement
+
+**Personne n'a besoin de lancer `db:migrate` à la main.** Avant chaque déploiement, Railway lance
+`npm run db:migrate:deploy` (réglé dans `railway.json`, `preDeployCommand`) avec la `DATABASE_URL`
+de l'environnement :
+
+- fusion sur `dev` → migrations sur la base **dev**, puis déploiement du site de dev ;
+- livraison sur `main` → migrations sur la base **prod**, puis déploiement du site du jury.
+
+Si une migration échoue, Railway **ne déploie pas** : l'ancien site reste en ligne, la migration
+est annulée, et l'erreur est dans les logs du déploiement (Railway > Deployments > Pre-deploy).
+On corrige avec une nouvelle PR.
+
+Les commandes à la main ne servent qu'à regarder (`db:status`) ou dépanner. Elles ont besoin de
+`DATABASE_URL` dans `.env` (Supabase > bouton **Connect** > **Session pooler**). Elle contient le
+mot de passe de la base : **seuls Elliott et le responsable Git l'ont**. Tout le monde peut écrire
+une migration, la CI la teste sur une base vide à chaque PR.
 
 ## Ajouter une table, pas à pas
 
@@ -43,15 +56,16 @@ la CI la teste sur une base vide à chaque PR.
    ```
 3. Ajouter des données de démo dans `db/seed.sql` (même forme que le bloc `items`).
 4. PR vers `dev`. La CI applique la migration sur une base vide : si elle est rouge, le SQL est faux.
-5. Après la fusion, le responsable Git lance `npm run db:migrate` sur la **base de dev**.
-   À la livraison suivante, il la lance sur la **base de prod**.
+5. Après la fusion, Railway applique la migration sur la **base de dev** tout seul.
+   À la livraison suivante, il l'applique sur la **base de prod**. Rien à faire.
 
 ## Règles
 
 - **Ne jamais modifier une migration déjà fusionnée.** Elle a déjà été appliquée ailleurs :
   la changer ne changera rien. Créer une nouvelle migration (`alter table ...`).
 - Toujours `enable row level security` sur une nouvelle table : seul le serveur y accède.
-- Lancer les migrations **avant** de livrer le code qui s'en sert.
+- Une migration doit rester compatible avec le code déjà en ligne pendant 1 à 2 minutes
+  (le temps du déploiement) : ajouter une colonne, oui ; renommer ou supprimer, en deux temps.
 - Pas de `drop table` sur la prod sans en parler au chef d'équipe.
 
 ## Sans Supabase

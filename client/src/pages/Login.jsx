@@ -1,37 +1,21 @@
-// Connexion (nom d'utilisateur OU email) et inscription (nom d'utilisateur ET email).
-// Comptes de test en local et sur le site de dev : admin / admin et user / user.
-import { useEffect, useState } from 'react';
-import { api, getToken, setToken } from '@/api.js';
+// Connexion par nom d'utilisateur OU email. Comptes de test (local et site de dev) : admin / admin, user / user.
+import { useState } from 'react';
+import { Link, Navigate, useNavigate } from 'react-router-dom';
+import { toast } from 'sonner';
+import { useAuth } from '@/hooks/useAuth.jsx';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import AuthLayout from '@/components/AuthLayout.jsx';
 import Field from '@/components/Field.jsx';
 
 export default function Login() {
-  const [mode, setMode] = useState('login');
-  const [form, setForm] = useState({ identifiant: '', username: '', email: '', password: '' });
-  const [user, setUser] = useState(null);
-  const [users, setUsers] = useState(null);
+  const { user, login } = useAuth();
+  const navigate = useNavigate();
+  const [form, setForm] = useState({ identifiant: '', password: '' });
   const [error, setError] = useState('');
   const [sending, setSending] = useState(false);
 
-  useEffect(() => {
-    if (getToken())
-      api
-        .me()
-        .then((r) => setUser(r.user))
-        .catch(() => setToken(null));
-  }, []);
-
-  // Exemple de contenu réservé aux admins
-  useEffect(() => {
-    if (user?.role === 'admin')
-      api
-        .getUsers()
-        .then(setUsers)
-        .catch(() => setUsers(null));
-  }, [user]);
-
+  if (user) return <Navigate to="/compte" replace />;
   const champ = (name) => ({ value: form[name], onChange: (e) => setForm({ ...form, [name]: e.target.value }) });
 
   async function handleSubmit(e) {
@@ -39,102 +23,37 @@ export default function Login() {
     setError('');
     setSending(true);
     try {
-      const res =
-        mode === 'login'
-          ? await api.login(form.identifiant, form.password)
-          : await api.signup(form.username, form.email, form.password);
-      setToken(res.token);
-      setUser(res.user);
+      const u = await login(form.identifiant, form.password);
+      toast.success(`Bonjour ${u.username} !`);
+      navigate('/compte');
     } catch (e) {
       setError(e.message);
-    } finally {
       setSending(false);
     }
   }
 
-  async function logout() {
-    await api.logout().catch(() => {});
-    setToken(null);
-    setUser(null);
-    setUsers(null);
-  }
-
-  if (user) {
-    return (
-      <section>
-        <h1>Connecté</h1>
-        <p className="mb-4">
-          Bonjour <strong>{user.username}</strong> ({user.email}) · rôle : {user.role}
-        </p>
-        <Button variant="outline" onClick={logout}>
-          Se déconnecter
-        </Button>
-
-        {users && (
-          <Card className="mt-6">
-            <CardHeader>
-              <CardTitle>Comptes (visible par les admins)</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <ul className="grid gap-1">
-                {users.map((u) => (
-                  <li key={u.id}>
-                    {u.username} · {u.email} · {u.role}
-                  </li>
-                ))}
-              </ul>
-            </CardContent>
-          </Card>
-        )}
-      </section>
-    );
-  }
-
   return (
-    <section>
-      <h1>{mode === 'login' ? 'Connexion' : 'Inscription'}</h1>
-      <form onSubmit={handleSubmit} className="grid max-w-sm gap-4">
-        {mode === 'login' ? (
-          <Field label="Nom d'utilisateur ou email" autoComplete="username" required {...champ('identifiant')} />
-        ) : (
-          <>
-            <Field
-              label="Nom d'utilisateur"
-              hint="3 à 30 caractères : lettres, chiffres, . _ -"
-              autoComplete="username"
-              required
-              {...champ('username')}
-            />
-            <Field label="Email" type="email" autoComplete="email" required {...champ('email')} />
-          </>
+    <AuthLayout
+      titre="Connexion"
+      description="Content de te revoir."
+      pied={
+        <>
+          Pas encore de compte ? <Link to="/inscription">Inscription</Link>
+        </>
+      }
+    >
+      <form onSubmit={handleSubmit} className="grid gap-4">
+        <Field label="Nom d'utilisateur ou email" autoComplete="username" required {...champ('identifiant')} />
+        <Field label="Mot de passe" type="password" autoComplete="current-password" required {...champ('password')} />
+        {error && (
+          <Alert variant="destructive">
+            <AlertDescription>{error}</AlertDescription>
+          </Alert>
         )}
-        <Field
-          label="Mot de passe"
-          type="password"
-          minLength={4}
-          autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
-          required
-          {...champ('password')}
-        />
-        <Button type="submit" disabled={sending}>
-          {sending ? 'Patiente…' : mode === 'login' ? 'Se connecter' : "S'inscrire"}
+        <Button type="submit" className="w-full" disabled={sending}>
+          {sending ? 'Connexion…' : 'Se connecter'}
         </Button>
       </form>
-      {error && (
-        <Alert variant="destructive" className="mt-4 max-w-sm">
-          <AlertDescription>{error}</AlertDescription>
-        </Alert>
-      )}
-      <Button
-        variant="link"
-        className="mt-2 px-0"
-        onClick={() => {
-          setMode(mode === 'login' ? 'signup' : 'login');
-          setError('');
-        }}
-      >
-        {mode === 'login' ? 'Pas de compte ? Inscription' : 'Déjà un compte ? Connexion'}
-      </Button>
-    </section>
+    </AuthLayout>
   );
 }

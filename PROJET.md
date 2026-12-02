@@ -33,7 +33,7 @@ Livrable : une application web en ligne, sous licence libre (MIT).
 
 | Couche | Techno | Doc |
 |---|---|---|
-| Interface | React 19 + Vite, JavaScript (pas TypeScript), react-router, CSS simple (`client/src/index.css`) | [react.dev](https://fr.react.dev/learn) |
+| Interface | React 19 + Vite, JavaScript (pas TypeScript), react-router, Tailwind CSS 4 (classes dans `className`) + styles maison (`client/src/index.css`) | [react.dev](https://fr.react.dev/learn), [tailwindcss.com](https://tailwindcss.com/docs) |
 | Serveur | Node 22 + Express 5, modules ES (`import`), dans `server/` | [expressjs.com](https://expressjs.com/fr/guide/routing.html) |
 | Base | PostgreSQL en SQL (`db.query`). En ligne : Supabase. En local : PGlite (`.local-db/`) | [docs/05-migrations.md](docs/05-migrations.md) |
 | Comptes | Maison : tables `users` + `sessions`, mots de passe hachés (scrypt), rôles `user` / `admin`. Connexion par nom d'utilisateur ou email | `server/routes/auth.js` |

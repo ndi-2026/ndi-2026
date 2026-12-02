@@ -48,6 +48,16 @@ export default function Composants() {
           <p>Échap ou « Fermer » pour sortir.</p>
         </Modal>
       </Card>
+
+      <Card title="Tailwind CSS">
+        <p className="muted">Classes utilitaires directement dans className. Les couleurs du thème existent aussi : bg-accent, text-muted, border-border...</p>
+        <div className="flex flex-wrap items-center gap-3 rounded-lg border border-border bg-bg p-4">
+          <span className="rounded-full bg-accent px-3 py-1 text-sm font-semibold text-on-accent">Badge</span>
+          <span className="text-ok font-semibold">Réussi</span>
+          <span className="text-ko font-semibold">Raté</span>
+          <code className="text-muted">{'<div className="flex gap-3 p-4 rounded-lg">'}</code>
+        </div>
+      </Card>
     </section>
   );
 }

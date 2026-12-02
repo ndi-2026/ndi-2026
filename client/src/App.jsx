@@ -1,6 +1,7 @@
 // Les pages de l'application. Nouvelle page : créer pages/Xxx.jsx
 // puis ajouter une <Route> et un lien dans <Header>.
 import { Routes, Route } from 'react-router-dom';
+import { Toaster } from './components/ui/sonner.jsx';
 import Header from './components/Header.jsx';
 import Home from './pages/Home.jsx';
 import Login from './pages/Login.jsx';
@@ -12,7 +13,7 @@ export default function App() {
   return (
     <>
       <Header />
-      <main className="container">
+      <main className="mx-auto max-w-3xl px-4 py-6">
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/connexion" element={<Login />} />
@@ -21,6 +22,7 @@ export default function App() {
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
+      <Toaster />
     </>
   );
 }

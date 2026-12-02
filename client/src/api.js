@@ -29,7 +29,8 @@ export const api = {
   addItem: (title) => request('/items', { method: 'POST', body: { title } }),
 
   // Comptes (connexion par nom d'utilisateur OU email)
-  signup: (username, email, password) => request('/auth/signup', { method: 'POST', body: { username, email, password } }),
+  signup: (username, email, password) =>
+    request('/auth/signup', { method: 'POST', body: { username, email, password } }),
   login: (identifiant, password) => request('/auth/login', { method: 'POST', body: { identifiant, password } }),
   logout: () => request('/auth/logout', { method: 'POST' }),
   me: () => request('/auth/me'),

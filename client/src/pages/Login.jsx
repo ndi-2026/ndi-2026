@@ -1,8 +1,11 @@
 // Connexion (nom d'utilisateur OU email) et inscription (nom d'utilisateur ET email).
 // Comptes de test en local et sur le site de dev : admin / admin et user / user.
 import { useEffect, useState } from 'react';
-import { api, getToken, setToken } from '../api.js';
-import { Alert, Button, Card, Field } from '../components/ui';
+import { api, getToken, setToken } from '@/api.js';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import Field from '@/components/Field.jsx';
 
 export default function Login() {
   const [mode, setMode] = useState('login');
@@ -13,12 +16,20 @@ export default function Login() {
   const [sending, setSending] = useState(false);
 
   useEffect(() => {
-    if (getToken()) api.me().then((r) => setUser(r.user)).catch(() => setToken(null));
+    if (getToken())
+      api
+        .me()
+        .then((r) => setUser(r.user))
+        .catch(() => setToken(null));
   }, []);
 
   // Exemple de contenu réservé aux admins
   useEffect(() => {
-    if (user?.role === 'admin') api.getUsers().then(setUsers).catch(() => setUsers(null));
+    if (user?.role === 'admin')
+      api
+        .getUsers()
+        .then(setUsers)
+        .catch(() => setUsers(null));
   }, [user]);
 
   const champ = (name) => ({ value: form[name], onChange: (e) => setForm({ ...form, [name]: e.target.value }) });
@@ -52,18 +63,27 @@ export default function Login() {
     return (
       <section>
         <h1>Connecté</h1>
-        <p>
+        <p className="mb-4">
           Bonjour <strong>{user.username}</strong> ({user.email}) · rôle : {user.role}
         </p>
-        <Button variant="secondary" onClick={logout}>Se déconnecter</Button>
+        <Button variant="outline" onClick={logout}>
+          Se déconnecter
+        </Button>
 
         {users && (
-          <Card title="Comptes (visible par les admins)">
-            <ul className="list">
-              {users.map((u) => (
-                <li key={u.id}>{u.username} · {u.email} · {u.role}</li>
-              ))}
-            </ul>
+          <Card className="mt-6">
+            <CardHeader>
+              <CardTitle>Comptes (visible par les admins)</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <ul className="grid gap-1">
+                {users.map((u) => (
+                  <li key={u.id}>
+                    {u.username} · {u.email} · {u.role}
+                  </li>
+                ))}
+              </ul>
+            </CardContent>
           </Card>
         )}
       </section>
@@ -73,7 +93,7 @@ export default function Login() {
   return (
     <section>
       <h1>{mode === 'login' ? 'Connexion' : 'Inscription'}</h1>
-      <form onSubmit={handleSubmit} className="stack">
+      <form onSubmit={handleSubmit} className="grid max-w-sm gap-4">
         {mode === 'login' ? (
           <Field label="Nom d'utilisateur ou email" autoComplete="username" required {...champ('identifiant')} />
         ) : (
@@ -96,10 +116,23 @@ export default function Login() {
           required
           {...champ('password')}
         />
-        <Button type="submit" loading={sending}>{mode === 'login' ? 'Se connecter' : "S'inscrire"}</Button>
+        <Button type="submit" disabled={sending}>
+          {sending ? 'Patiente…' : mode === 'login' ? 'Se connecter' : "S'inscrire"}
+        </Button>
       </form>
-      <Alert type="erreur">{error}</Alert>
-      <Button variant="link" onClick={() => { setMode(mode === 'login' ? 'signup' : 'login'); setError(''); }}>
+      {error && (
+        <Alert variant="destructive" className="mt-4 max-w-sm">
+          <AlertDescription>{error}</AlertDescription>
+        </Alert>
+      )}
+      <Button
+        variant="link"
+        className="mt-2 px-0"
+        onClick={() => {
+          setMode(mode === 'login' ? 'signup' : 'login');
+          setError('');
+        }}
+      >
         {mode === 'login' ? 'Pas de compte ? Inscription' : 'Déjà un compte ? Connexion'}
       </Button>
     </section>

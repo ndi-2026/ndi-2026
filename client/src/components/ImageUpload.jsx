@@ -2,9 +2,11 @@
 // <ImageUpload onUploaded={(url) => setImageUrl(url)} />
 // L'URL reçue se met dans un <img src={url}> ou s'enregistre en base avec le reste.
 import { useEffect, useId, useState } from 'react';
-import { api } from '../../api.js';
-import Alert from './Alert.jsx';
-import Button from './Button.jsx';
+import { api } from '@/api.js';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 
 const FORMATS = 'image/jpeg,image/png,image/webp,image/gif';
 const MAX = 5 * 1024 * 1024;
@@ -47,21 +49,27 @@ export default function ImageUpload({ label = 'Image', onUploaded }) {
   }
 
   return (
-    <div className="field">
-      <label htmlFor={id}>{label}</label>
-      <input id={id} type="file" accept={FORMATS} onChange={choisir} />
-      {preview && (
-        <img src={preview} alt="Aperçu de l'image choisie" className="max-h-48 w-fit rounded-md border border-border" />
-      )}
+    <div className="grid gap-2">
+      <Label htmlFor={id}>{label}</Label>
+      <Input id={id} type="file" accept={FORMATS} onChange={choisir} />
+      {preview && <img src={preview} alt="Aperçu de l'image choisie" className="max-h-48 w-fit rounded-md border" />}
       {file && !url && (
-        <Button onClick={envoyer} loading={envoi}>
-          Envoyer l'image
+        <Button className="w-fit" onClick={envoyer} disabled={envoi}>
+          {envoi ? 'Envoi…' : "Envoyer l'image"}
         </Button>
       )}
-      <Alert type="erreur">{erreur}</Alert>
+      {erreur && (
+        <Alert variant="destructive">
+          <AlertDescription>{erreur}</AlertDescription>
+        </Alert>
+      )}
       {url && (
-        <Alert type="succes">
-          Image envoyée : <a href={url}>{url}</a>
+        <Alert variant="success" role="status">
+          <AlertDescription>
+            <span>
+              Image envoyée : <a href={url}>{url}</a>
+            </span>
+          </AlertDescription>
         </Alert>
       )}
     </div>

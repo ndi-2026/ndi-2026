@@ -3,7 +3,7 @@
 Base de l'équipe USMB pour la **Nuit de l'Info 2026** : une application web prête à l'emploi,
 front + back + base de données, déployée sur une seule URL.
 
-- **Front :** React + Vite + Tailwind CSS (`client/`)
+- **Front :** React + Vite + Tailwind CSS + shadcn/ui (`client/`)
 - **Back :** Node + Express (`server/`)
 - **Base :** PostgreSQL : Supabase en ligne, PGlite en local (migrations dans `db/migrations/`)
 - **Hébergement :** Railway, un seul service : Express sert l'API **et** le front compilé
@@ -61,7 +61,9 @@ créée au premier lancement avec les migrations et les données de démo. `npm 
 ```
 client/              React + Vite
   src/pages/         une page par écran (Home = exemple items, Login, Equipe, Composants)
-  src/components/ui/ composants réutilisables : Button, Field, Card, Alert, Loading, EmptyState, Modal
+  src/components/ui/ composants shadcn/ui (button, input, card, dialog, sonner, alert, badge...)
+  src/components/    nos composants : Field, Loading, EmptyState, ImageUpload, Header
+  src/index.css      Tailwind + couleurs du thème (clair et sombre)
   src/hooks/useApi.js charger des données avec chargement + erreur
   src/data/          données statiques (equipe.js)
   src/api.js         TOUS les appels au back (fetch /api/...)
@@ -103,10 +105,24 @@ L'utilisateur est dans `req.user`.
 **Comptes de test** (en local et sur le site de dev, **jamais** sur le site du jury) :
 `admin` / `admin` (rôle admin) et `user` / `user`. Ils sont dans `db/seed.sql`.
 
+## Interface : Tailwind + shadcn/ui
+
+Design system : [shadcn/ui](https://ui.shadcn.com/docs/components) (licence MIT). Les composants sont copiés
+dans `client/src/components/ui/` : c'est notre code, on peut les modifier. Tout est visible sur `/composants`.
+
+```js
+import { Button } from '@/components/ui/button';   // @/ = client/src/
+import { toast } from 'sonner';                     // toast.success('Enregistré !')
+```
+
+**Ajouter un composant** (liste sur le site de shadcn) : `cd client` puis `npx shadcn@latest add select`
+(remplacer `select`). Il arrive en `.jsx` dans `components/ui/`, déjà aux couleurs du thème.
+Couleurs : `client/src/index.css` ; en classes : `bg-primary`, `text-muted-foreground`, `text-destructive`, `text-success`...
+
 ## Images
 
 `POST /api/uploads` (connecté, formulaire avec un champ `image`) : jpg, png, webp ou gif, 5 Mo max. Renvoie `{ url }`.
-Côté front : `<ImageUpload onUploaded={(url) => ...} />` (exemple sur `/composants`), ou `api.uploadImage(file)`.
+Côté front : `<ImageUpload onUploaded={(url) => ...} />` (`@/components/ImageUpload.jsx`) (exemple sur `/composants`), ou `api.uploadImage(file)`.
 On enregistre l'URL en base (ex. colonne `image_url text`), pas l'image.
 
 - **En local** : les images vont dans `.local-uploads/` (ignoré par Git), servies sous `/uploads/...`.

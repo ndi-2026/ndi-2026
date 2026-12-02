@@ -17,7 +17,7 @@
 4. Le state (`useState`)
 5. Charger des données (`useApi`)
 6. Une route d'API (`server/routes/items.js`)
-7. Les composants prêts (`/composants`) et Tailwind (`className="p-4 rounded bg-accent"`)
+7. Les composants shadcn/ui (`/composants`) et Tailwind (`className="p-4 rounded bg-primary"`)
 8. Accessibilité : labels, clavier
 
 ✍️ Exercice : leur première vraie tâche du sujet.

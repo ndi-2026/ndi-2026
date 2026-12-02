@@ -3,7 +3,11 @@
 import { api } from '@/api.js';
 import { useApi } from '@/hooks/useApi.js';
 import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Link } from 'react-router-dom';
+import { useAuth } from '@/hooks/useAuth.jsx';
+import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardFooter } from '@/components/ui/card';
+import PageHeader from '@/components/PageHeader.jsx';
 import EmptyState from '@/components/EmptyState.jsx';
 import ImageUpload from '@/components/ImageUpload.jsx';
 import Loading from '@/components/Loading.jsx';
@@ -13,17 +17,24 @@ const dateCourte = (d) =>
 
 export default function Images() {
   const { data: images, setData: setImages, loading, error } = useApi(api.getImages);
+  const { user } = useAuth();
 
   return (
-    <section>
-      <h1>Images</h1>
+    <section className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6">
+      <PageHeader titre="Images" description="Toutes les images envoyées, la plus récente en premier." />
 
-      <Card className="mb-6">
+      <Card className="mb-8">
         <CardContent>
-          <ImageUpload
-            label="Ajouter une image (connecté)"
-            onUploaded={(img) => setImages((prev) => [img, ...(prev ?? [])])}
-          />
+          {user ? (
+            <ImageUpload label="Ajouter une image" onUploaded={(img) => setImages((prev) => [img, ...(prev ?? [])])} />
+          ) : (
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <p className="text-muted-foreground">Connecte-toi pour ajouter tes images.</p>
+              <Button asChild>
+                <Link to="/connexion">Connexion</Link>
+              </Button>
+            </div>
+          )}
         </CardContent>
       </Card>
 
@@ -35,7 +46,7 @@ export default function Images() {
       {loading ? (
         <Loading />
       ) : images?.length ? (
-        <ul className="grid grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-4">
+        <ul className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
           {images.map((img) => (
             <li key={img.id}>
               <Card className="gap-0 overflow-hidden py-0">
@@ -56,7 +67,7 @@ export default function Images() {
           ))}
         </ul>
       ) : (
-        <EmptyState titre="Aucune image pour l'instant">Connecte-toi et envoie la première.</EmptyState>
+        <EmptyState titre="Aucune image pour l'instant">Envoie la première !</EmptyState>
       )}
     </section>
   );

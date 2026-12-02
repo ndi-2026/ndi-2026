@@ -8,6 +8,8 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   // « @/ » = client/src/ (imports des composants shadcn : '@/components/ui/button')
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
+  // Animations (motion) + graphiques : ~200 kB gzip, acceptable pour une nuit. /composants est chargée à part.
+  build: { chunkSizeWarningLimit: 800 },
   server: {
     port: 5173,
     proxy: { '/api': 'http://localhost:3001', '/uploads': 'http://localhost:3001' },

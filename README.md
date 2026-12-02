@@ -3,7 +3,7 @@
 Base de l'équipe USMB pour la **Nuit de l'Info 2026** : une application web prête à l'emploi,
 front + back + base de données, déployée sur une seule URL.
 
-- **Front :** React + Vite + Tailwind CSS + shadcn/ui (`client/`)
+- **Front :** React + Vite + Tailwind CSS + shadcn/ui + Magic UI (`client/`)
 - **Back :** Node + Express (`server/`)
 - **Base :** PostgreSQL : Supabase en ligne, PGlite en local (migrations dans `db/migrations/`)
 - **Hébergement :** Railway, un seul service : Express sert l'API **et** le front compilé
@@ -60,10 +60,12 @@ créée au premier lancement avec les migrations et les données de démo. `npm 
 
 ```
 client/              React + Vite
-  src/pages/         une page par écran (Home = exemple items, Login, Images, Equipe, Composants)
-  src/components/ui/ composants shadcn/ui (button, input, select, tabs, dialog, table, sonner...)
+  src/pages/         une page par écran (voir « Pages » plus bas)
+  src/components/ui/ composants shadcn/ui (button, input, select, tabs, dialog, table, chart, calendar...)
+  src/components/magicui/ effets Magic UI (marquee, shimmer-button, number-ticker, border-beam...)
   src/demos/         exemples de la page /composants (le code affiché = le code qui tourne)
-  src/components/    nos composants : Field, Loading, EmptyState, ImageUpload, Header
+  src/components/    nos composants : Header, Footer, Logo, UserMenu, PageHeader, AuthLayout, Field, Loading, EmptyState, ImageUpload
+  src/hooks/useAuth.jsx  utilisateur connecté partout : const { user, login, signup, logout } = useAuth()
   src/index.css      Tailwind + couleurs du thème (clair et sombre)
   src/hooks/useApi.js charger des données avec chargement + erreur
   src/data/          données statiques (equipe.js)
@@ -89,8 +91,22 @@ instructionia.md     comment l'IA doit répondre (à coller avec PROJET.md)
 2. **Back :** copier `server/routes/items.js` en `scores.js`, adapter les requêtes SQL, puis dans `server/app.js` ajouter
    `app.use('/api/scores', scoresRouter);`
 3. **Front :** ajouter `getScores` / `addScore` dans `client/src/api.js`, créer `client/src/pages/Scores.jsx`
-   (modèle : `Home.jsx`, avec `useApi` et les composants `ui`),
-   ajouter la `<Route>` dans `App.jsx` et le lien dans `components/Header.jsx`.
+   (modèle : `Exemple.jsx`, avec `useApi` et les composants `ui`),
+   ajouter la `<Route>` dans `App.jsx` et le lien dans `components/Header.jsx` (tableau `LIENS`) ou `Footer.jsx`.
+
+## Pages
+
+| Route | Fichier | Rôle |
+| --- | --- | --- |
+| `/` | `Home.jsx` | page d'accueil (hero, chiffres, fonctionnalités, technos) : à remplacer par le sujet |
+| `/connexion`, `/inscription` | `Login.jsx`, `Register.jsx` | connexion et création de compte, puis `/compte` |
+| `/compte` | `Compte.jsx` | profil ; un admin y voit la liste des comptes |
+| `/equipe`, `/images` | `Equipe.jsx`, `Images.jsx` | l'équipe ; le fil des images envoyées |
+| `/exemple` | `Exemple.jsx` | modèle complet front + API + base (items) |
+| `/composants` | `Composants.jsx` | design system (lien dans le pied de page) |
+
+En-tête (`Header.jsx`) : Accueil, Équipe, Images, puis Connexion / Inscription ou le menu du compte ; menu
+latéral sur mobile. Pied de page (`Footer.jsx`) : liens secondaires dont Composants et Exemple API.
 
 ## Authentification
 
@@ -100,17 +116,18 @@ Comptes maison, dans notre base (marche aussi en local). Rôles : `user` (par d�
 - `POST /api/auth/login` `{ identifiant, password }` : identifiant = nom d'utilisateur **ou** email
 - `GET /api/auth/me`, `POST /api/auth/logout`, `GET /api/auth/users` (admins seulement)
 
-Page : `/connexion`. Protéger une route : `router.post('/', requireAuth, ...)` ou `requireAdmin`.
+Pages : `/connexion`, `/inscription`, `/compte`. Côté front : `useAuth()`. Protéger une route : `router.post('/', requireAuth, ...)` ou `requireAdmin`.
 L'utilisateur est dans `req.user`.
 
 **Comptes de test** (en local et sur le site de dev, **jamais** sur le site du jury) :
 `admin` / `admin` (rôle admin) et `user` / `user`. Ils sont dans `db/seed.sql`.
 
-## Interface : Tailwind + shadcn/ui
+## Interface : Tailwind + shadcn/ui + Magic UI
 
-Design system : [shadcn/ui](https://ui.shadcn.com/docs/components) (licence MIT). Les composants sont copiés
+Design system : [shadcn/ui](https://ui.shadcn.com/docs/components) et [Magic UI](https://magicui.design/docs/components) pour les animations (licence MIT tous les deux). Les composants sont copiés
 dans `client/src/components/ui/` : c'est notre code, on peut les modifier. Tout est visible sur `/composants`,
 avec pour chaque composant un exemple vivant et son code à copier (« Voir le code ») : les exemples sont dans `client/src/demos/`.
+La section « Vitrine » montre des blocks prêts à reprendre (tableau de bord, connexion), des graphiques aux couleurs du thème et les effets Magic UI.
 
 ```js
 import { Button } from '@/components/ui/button';   // @/ = client/src/
@@ -118,7 +135,7 @@ import { toast } from 'sonner';                     // toast.success('Enregistr�
 ```
 
 **Ajouter un composant** (liste sur le site de shadcn) : `cd client` puis `npx shadcn@latest add select`
-(remplacer `select`). Il arrive en `.jsx` dans `components/ui/`, déjà aux couleurs du thème.
+(remplacer `select`), ou `npx shadcn@latest add @magicui/marquee` pour Magic UI. Il arrive en `.jsx` dans `components/ui/`, déjà aux couleurs du thème.
 Couleurs : `client/src/index.css` ; en classes : `bg-primary`, `text-muted-foreground`, `text-destructive`, `text-success`...
 
 ## Images

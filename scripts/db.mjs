@@ -1,6 +1,6 @@
 // Commandes de base de données.
 //
-//   npm run db:new -- scores   crée db/migrations/000X_scores.sql (vide, au bon numéro)
+//   npm run db:new -- scores   crée db/migrations/<date-heure>_scores.sql (vide)
 //   npm run db:status          liste les migrations : [x] appliquée, [ ] pas encore
 //   npm run db:migrate         applique les migrations manquantes
 //   npm run db:seed            insère les données de démo (db/seed.sql)
@@ -30,8 +30,9 @@ function newMigration(name) {
     console.error('Donne un nom sans espace : npm run db:new -- ajout_scores');
     process.exit(1);
   }
-  const last = listMigrations().at(-1);
-  const next = String((last ? Number(last.slice(0, 4)) : 0) + 1).padStart(4, '0');
+  // Date et heure UTC (AAAAMMJJHHMMSS) : deux personnes ne tombent pas sur le même numéro,
+  // et l'ordre suit l'heure de création.
+  const next = new Date().toISOString().replace(/\D/g, '').slice(0, 14);
   const file = path.join(migrationsDir, `${next}_${name}.sql`);
   writeFileSync(file, `-- ${next} : ${name}\n-- Écrire ici le SQL (create table, alter table...).\n\n`);
   console.log(`Créé : db/migrations/${next}_${name}.sql`);

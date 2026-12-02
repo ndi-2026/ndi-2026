@@ -1,12 +1,12 @@
 # 🗄️ Modifier la base de données
 
-Chaque changement de la base = **un fichier SQL numéroté** dans `db/migrations/`. Une migration ne s'applique qu'une fois, partout.
+Chaque changement de la base = **un fichier SQL daté** dans `db/migrations/`. Une migration ne s'applique qu'une fois, partout.
 
 **1. Créer la migration**
 ```
 npm run db:new -- scores
 ```
-→ crée `db/migrations/0002_scores.sql`. Écris ton SQL dedans :
+→ crée `db/migrations/20261203221530_scores.sql` (date et heure : pas de doublon possible entre vous). Écris ton SQL dedans :
 ```sql
 create table if not exists public.scores (
   id bigint generated always as identity primary key,

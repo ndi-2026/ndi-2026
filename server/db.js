@@ -13,7 +13,7 @@ import { remoteOptions, openLocal } from './db-connect.js';
 async function connect() {
   if (process.env.DATABASE_URL) {
     const pool = new pg.Pool({ ...remoteOptions(process.env.DATABASE_URL), max: 5 });
-    return { mode: 'supabase', query: (text, params) => pool.query(text, params) };
+    return { mode: 'supabase', query: (text, params) => pool.query(text, params), lite: null };
   }
   const lite = await openLocal();
   try {
@@ -24,10 +24,11 @@ async function connect() {
     console.error('Corrige le fichier SQL puis sauvegarde : le serveur redémarre tout seul.\n');
     process.exit(1);
   }
-  return { mode: 'locale', query: (text, params) => lite.query(text, params) };
+  return { mode: 'locale', query: (text, params) => lite.query(text, params), lite };
 }
 
 const conn = await connect();
 
 export const db = { query: conn.query };
 export const dbMode = conn.mode;
+export const localDb = conn.lite; // la base PGlite (null en ligne)

@@ -48,6 +48,7 @@ créée au premier lancement avec les migrations et les données de démo. `npm 
 
 - **En local** : chacun a sa propre base PostgreSQL (PGlite, dans `.local-db/`, ignoré par Git).
   Rien à installer, les migrations et les données de démo s'appliquent à chaque `npm run dev`.
+  Pour la voir dans DBeaver, pgAdmin ou TablePlus : `postgres://postgres@localhost:5433/postgres` pendant `npm run dev`.
 - **En ligne** : Supabase, une base pour le site de dev et une pour la prod (variable `DATABASE_URL` dans Railway).
 - Le serveur parle SQL : `const { rows } = await db.query('select * from items where id = $1', [id]);`
 - Modifier la base : [docs/05-migrations.md](docs/05-migrations.md).

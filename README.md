@@ -3,7 +3,7 @@
 Base de l'équipe USMB pour la **Nuit de l'Info 2026** : une application web prête à l'emploi,
 front + back + base de données, déployée sur une seule URL.
 
-- **Front :** React + Vite (`client/`)
+- **Front :** React + Vite + Tailwind CSS (`client/`)
 - **Back :** Node + Express (`server/`)
 - **Base :** PostgreSQL : Supabase en ligne, PGlite en local (migrations dans `db/migrations/`)
 - **Hébergement :** Railway, un seul service : Express sert l'API **et** le front compilé

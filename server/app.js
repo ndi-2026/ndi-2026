@@ -7,6 +7,8 @@ import { fileURLToPath } from 'node:url';
 import healthRouter from './routes/health.js';
 import itemsRouter from './routes/items.js';
 import authRouter from './routes/auth.js';
+import uploadsRouter from './routes/uploads.js';
+import { storageMode, localUploadsPath } from './storage.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const clientDist = path.resolve(__dirname, '../client/dist');
@@ -18,9 +20,19 @@ app.use(express.json());
 app.use('/api/health', healthRouter);
 app.use('/api/items', itemsRouter);
 app.use('/api/auth', authRouter);
+app.use('/api/uploads', uploadsRouter);
 // Nouvelle ressource : créer routes/xxx.js puis ajouter une ligne ici.
 
 app.use('/api', (req, res) => res.status(404).json({ error: 'Route API inconnue' }));
+
+// --- Images envoyées, en local (en ligne elles sont sur Supabase Storage) ---
+if (storageMode === 'locale') {
+  app.use(
+    '/uploads',
+    express.static(localUploadsPath, { setHeaders: (res) => res.set('X-Content-Type-Options', 'nosniff') }),
+    (req, res) => res.status(404).end(),
+  );
+}
 
 // --- Front compilé (production) --------------------------------------
 if (fs.existsSync(clientDist)) {

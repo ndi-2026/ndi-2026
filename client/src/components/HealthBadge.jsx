@@ -1,6 +1,7 @@
 // Petit voyant : le back et la base répondent-ils ?
 import { useEffect, useState } from 'react';
-import { api } from '../api.js';
+import { api } from '@/api.js';
+import { Badge } from '@/components/ui/badge';
 
 export default function HealthBadge() {
   const [state, setState] = useState({ label: '…', ok: null });
@@ -12,5 +13,9 @@ export default function HealthBadge() {
       .catch((e) => setState({ label: `API : ${e.message}`, ok: false }));
   }, []);
 
-  return <span className={`badge ${state.ok === false ? 'badge-ko' : 'badge-ok'}`}>{state.label}</span>;
+  return (
+    <Badge variant="outline" className={state.ok === false ? 'text-destructive' : 'text-success'}>
+      {state.label}
+    </Badge>
+  );
 }

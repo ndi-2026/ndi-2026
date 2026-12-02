@@ -1,6 +1,6 @@
 // Commandes de base de données.
 //
-//   npm run db:new -- scores   crée db/migrations/000X_scores.sql (vide, au bon numéro)
+//   npm run db:new -- scores   crée db/migrations/<date-heure>_scores.sql (vide)
 //   npm run db:status          liste les migrations : [x] appliquée, [ ] pas encore
 //   npm run db:migrate         applique les migrations manquantes
 //   npm run db:seed            insère les données de démo (db/seed.sql)
@@ -8,7 +8,9 @@
 //
 // Sans DATABASE_URL : agit sur ta base locale (.local-db/). Arrête npm run dev avant.
 // Avec DATABASE_URL : agit sur la base Supabase (réservé au responsable Git).
-// db:migrate:deploy est lancé par Railway avant chaque déploiement.
+// db:migrate:deploy est lancé par Railway avant chaque déploiement. Sur tout environnement
+// Railway autre que « production » (le site de dev), il ajoute aussi les données de démo
+// et les comptes de test. Jamais sur le site du jury.
 import { existsSync, rmSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
@@ -28,8 +30,9 @@ function newMigration(name) {
     console.error('Donne un nom sans espace : npm run db:new -- ajout_scores');
     process.exit(1);
   }
-  const last = listMigrations().at(-1);
-  const next = String((last ? Number(last.slice(0, 4)) : 0) + 1).padStart(4, '0');
+  // Date et heure UTC (AAAAMMJJHHMMSS) : deux personnes ne tombent pas sur le même numéro,
+  // et l'ordre suit l'heure de création.
+  const next = new Date().toISOString().replace(/\D/g, '').slice(0, 14);
   const file = path.join(migrationsDir, `${next}_${name}.sql`);
   writeFileSync(file, `-- ${next} : ${name}\n-- Écrire ici le SQL (create table, alter table...).\n\n`);
   console.log(`Créé : db/migrations/${next}_${name}.sql`);
@@ -62,6 +65,11 @@ const actions = {
   async migrate(db) {
     const applied = await migrate(db);
     if (applied.length === 0) console.log('Base à jour, rien à appliquer.');
+    const env = process.env.RAILWAY_ENVIRONMENT_NAME;
+    if (deploy && env && env !== 'production') {
+      await seed(db);
+      console.log(`Environnement « ${env} » : données de démo et comptes de test ajoutés.`);
+    }
   },
   async seed(db) {
     await seed(db);

@@ -27,8 +27,10 @@ export const api = {
   getItems: () => request('/items'),
   addItem: (title) => request('/items', { method: 'POST', body: { title } }),
 
-  // Authentification (Supabase)
-  signup: (email, password) => request('/auth/signup', { method: 'POST', body: { email, password } }),
-  login: (email, password) => request('/auth/login', { method: 'POST', body: { email, password } }),
+  // Comptes (connexion par nom d'utilisateur OU email)
+  signup: (username, email, password) => request('/auth/signup', { method: 'POST', body: { username, email, password } }),
+  login: (identifiant, password) => request('/auth/login', { method: 'POST', body: { identifiant, password } }),
+  logout: () => request('/auth/logout', { method: 'POST' }),
   me: () => request('/auth/me'),
+  getUsers: () => request('/auth/users'), // admins seulement
 };

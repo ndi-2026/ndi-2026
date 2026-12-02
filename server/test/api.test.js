@@ -3,8 +3,6 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 
-delete process.env.SUPABASE_URL;
-delete process.env.SUPABASE_SERVICE_ROLE_KEY;
 delete process.env.DATABASE_URL;
 process.env.LOCAL_DB_PATH = 'memory://';
 const { app } = await import('../app.js');
@@ -55,9 +53,53 @@ test('POST /api/items refuse un titre vide', async () => {
   assert.equal(res.status, 400);
 });
 
-test('auth renvoie 503 sans Supabase', async () => {
-  const res = await fetch(`${base}/api/auth/me`);
-  assert.equal(res.status, 503);
+const post = (path, body, token) =>
+  fetch(`${base}${path}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...(token && { Authorization: `Bearer ${token}` }) },
+    body: JSON.stringify(body),
+  });
+const get = (path, token) => fetch(`${base}${path}`, { headers: token ? { Authorization: `Bearer ${token}` } : {} });
+
+test('connexion du compte de test admin, par username puis par email', async () => {
+  const r1 = await post('/api/auth/login', { identifiant: 'admin', password: 'admin' });
+  assert.equal(r1.status, 200);
+  const { user, token } = await r1.json();
+  assert.equal(user.role, 'admin');
+  assert.equal(user.password_hash, undefined);
+
+  const r2 = await post('/api/auth/login', { identifiant: 'ADMIN@ndi.local', password: 'admin' });
+  assert.equal(r2.status, 200);
+
+  const users = await get('/api/auth/users', token);
+  assert.equal(users.status, 200);
+  assert.ok((await users.json()).length >= 2);
+});
+
+test('mauvais mot de passe : 401', async () => {
+  const r = await post('/api/auth/login', { identifiant: 'user', password: 'nope' });
+  assert.equal(r.status, 401);
+});
+
+test('inscription, me, route admin refusée, déconnexion', async () => {
+  const r = await post('/api/auth/signup', { username: 'Lea', email: 'lea@exemple.fr', password: 'abcd' });
+  assert.equal(r.status, 201);
+  const { user, token } = await r.json();
+  assert.deepEqual([user.username, user.role], ['lea', 'user']);
+
+  const dup = await post('/api/auth/signup', { username: 'autre', email: 'lea@exemple.fr', password: 'abcd' });
+  assert.equal(dup.status, 409);
+
+  assert.equal((await get('/api/auth/me', token)).status, 200);
+  assert.equal((await get('/api/auth/users', token)).status, 403);
+
+  assert.equal((await post('/api/auth/logout', {}, token)).status, 204);
+  assert.equal((await get('/api/auth/me', token)).status, 401);
+});
+
+test('inscription refusée sans email', async () => {
+  const r = await post('/api/auth/signup', { username: 'sansmail', password: 'abcd' });
+  assert.equal(r.status, 400);
 });
 
 test('route API inconnue : 404 JSON', async () => {

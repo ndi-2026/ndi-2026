@@ -11,7 +11,9 @@ const seedFile = path.join(root, 'db', 'seed.sql');
 
 export function listMigrations() {
   return readdirSync(migrationsDir)
-    .filter((f) => /^\d{4}_[\w-]+\.sql$/.test(f))
+    // 0001_x.sql (anciennes) ou 20261203221530_x.sql (date et heure UTC) : l'ordre
+    // alphabétique est l'ordre d'application, les dates passent après 0001/0002.
+    .filter((f) => /^\d+_[\w-]+\.sql$/.test(f))
     .sort();
 }
 

@@ -62,7 +62,7 @@
 <rect x="345" y="490" width="130" height="70" rx="8" fill="#fff" stroke="#888"/>
 <text x="410.0" y="521.0" class="t" text-anchor="middle">Supabase</text>
 <text x="410.0" y="538.0" class="s" text-anchor="middle">ndi-2026-dev</text>
-<text x="410" y="580" class="s" text-anchor="middle">PostgreSQL + Auth</text>
+<text x="410" y="580" class="s" text-anchor="middle">PostgreSQL + comptes</text>
 <line x1="170" y1="525" x2="190" y2="525" class="a" marker-end="url(#m)"/>
 <line x1="325" y1="525" x2="345" y2="525" class="a" marker-end="url(#m)"/>
 <rect x="525" y="490" width="135" height="70" rx="8" fill="#fff" stroke="#888"/>
@@ -74,7 +74,7 @@
 <rect x="835" y="490" width="130" height="70" rx="8" fill="#fff" stroke="#888"/>
 <text x="900.0" y="521.0" class="t" text-anchor="middle">Supabase</text>
 <text x="900.0" y="538.0" class="s" text-anchor="middle">projet prod</text>
-<text x="900" y="580" class="s" text-anchor="middle">PostgreSQL + Auth</text>
+<text x="900" y="580" class="s" text-anchor="middle">PostgreSQL + comptes</text>
 <line x1="660" y1="525" x2="680" y2="525" class="a" marker-end="url(#m)"/>
 <line x1="815" y1="525" x2="835" y2="525" class="a" marker-end="url(#m)"/>
 <line x1="535" y1="355" x2="255" y2="410" class="a" marker-end="url(#m)"/>

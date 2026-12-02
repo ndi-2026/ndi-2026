@@ -40,7 +40,7 @@ créée au premier lancement avec les migrations et les données de démo. `npm 
 | `npm run build` | Compile le front dans `client/dist` |
 | `npm start` | Lance Express, qui sert l'API et le front compilé (c'est ce que fait Railway) |
 | `npm run verifier` | Vérifie que ton poste est prêt (Node, Git, accès GitHub...) |
-| `npm run db:new -- nom` | Crée une migration SQL numérotée |
+| `npm run db:new -- nom` | Crée une migration SQL datée (`20261203221530_nom.sql`) |
 | `npm run db:migrate` | Applique les migrations manquantes (`DATABASE_URL` requis). Railway le fait seul à chaque déploiement |
 | `npm run db:status` / `db:seed` | État des migrations / données de démo |
 
@@ -52,8 +52,7 @@ créée au premier lancement avec les migrations et les données de démo. `npm 
 - Le serveur parle SQL : `const { rows } = await db.query('select * from items where id = $1', [id]);`
 - Modifier la base : [docs/05-migrations.md](docs/05-migrations.md).
 
-La connexion des utilisateurs (Supabase Auth) ne marche que si `SUPABASE_URL` et `SUPABASE_SERVICE_ROLE_KEY`
-sont dans `.env` (à demander à Elliott). Ces clés restent dans `.env` (ignoré par Git) et dans Railway,
+`DATABASE_URL` contient le mot de passe de la base : il reste dans Railway (et `.env` si besoin),
 **jamais** dans `client/` ni dans un commit.
 
 ## Comment c'est rangé
@@ -69,10 +68,10 @@ server/              Node + Express
   index.js           démarrage
   app.js             branche les routes /api/* puis sert client/dist
   routes/            une route par ressource (health, items, auth)
-  middleware/        requireAuth : réserver une route aux connectés
-  db.js              la base (db.query en SQL) ; supabase.js : connexion (Auth)
+  middleware/        requireAuth / requireAdmin : réserver une route
+  db.js              la base (db.query en SQL) ; auth.js : mots de passe et sessions
   test/              tests de l'API (node --test)
-db/migrations/       changements de la base, numérotés (0001_items.sql...)
+db/migrations/       changements de la base, datés, appliqués dans l'ordre (0001_items.sql, 0002_users.sql, puis 2026...)
 db/seed.sql          données de démo
 scripts/             db.mjs (migrations), verifier.mjs (poste prêt ?)
 docs/                fiches courtes (installation, Git, migrations, livraison, cours, check-lists)
@@ -91,9 +90,17 @@ instructionia.md     comment l'IA doit répondre (à coller avec PROJET.md)
 
 ## Authentification
 
-Prête mais facultative. Routes : `POST /api/auth/signup`, `POST /api/auth/login`, `GET /api/auth/me`.
-Page : `/connexion`. Pour protéger une route : `router.post('/', requireAuth, ...)`, l'utilisateur est dans `req.user`.
-Elle ne fonctionne qu'avec Supabase configuré (sinon réponse 503).
+Comptes maison, dans notre base (marche aussi en local). Rôles : `user` (par défaut) et `admin`.
+
+- `POST /api/auth/signup` `{ username, email, password }` : l'inscription demande les deux
+- `POST /api/auth/login` `{ identifiant, password }` : identifiant = nom d'utilisateur **ou** email
+- `GET /api/auth/me`, `POST /api/auth/logout`, `GET /api/auth/users` (admins seulement)
+
+Page : `/connexion`. Protéger une route : `router.post('/', requireAuth, ...)` ou `requireAdmin`.
+L'utilisateur est dans `req.user`.
+
+**Comptes de test** (en local et sur le site de dev, **jamais** sur le site du jury) :
+`admin` / `admin` (rôle admin) et `user` / `user`. Ils sont dans `db/seed.sql`.
 
 ## Les deux sites
 
@@ -109,7 +116,9 @@ Les PR vont vers `dev`. `dev` part sur `main` par le workflow « Livraison dev �
 Chaque fusion sur `main` (prod) ou `dev` (site de dev) est déployée automatiquement. Railway lit `railway.json` :
 build `npm run build`, démarrage `npm start`, test de santé sur `/api/health`.
 Avant chaque déploiement, Railway applique les migrations (`npm run db:migrate:deploy`).
-Variables à définir dans Railway : `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `DATABASE_URL` (Railway fournit `PORT`).
+Variable à définir dans Railway : `DATABASE_URL` (Railway fournit `PORT`).
+Sur le site de dev (tout environnement Railway autre que `production`), le déploiement ajoute aussi
+les données de démo et les comptes de test.
 Chaque environnement a sa propre base Supabase.
 
 ## Accès

@@ -8,7 +8,9 @@
 //
 // Sans DATABASE_URL : agit sur ta base locale (.local-db/). Arrête npm run dev avant.
 // Avec DATABASE_URL : agit sur la base Supabase (réservé au responsable Git).
-// db:migrate:deploy est lancé par Railway avant chaque déploiement.
+// db:migrate:deploy est lancé par Railway avant chaque déploiement. Sur tout environnement
+// Railway autre que « production » (le site de dev), il ajoute aussi les données de démo
+// et les comptes de test. Jamais sur le site du jury.
 import { existsSync, rmSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
@@ -62,6 +64,11 @@ const actions = {
   async migrate(db) {
     const applied = await migrate(db);
     if (applied.length === 0) console.log('Base à jour, rien à appliquer.');
+    const env = process.env.RAILWAY_ENVIRONMENT_NAME;
+    if (deploy && env && env !== 'production') {
+      await seed(db);
+      console.log(`Environnement « ${env} » : données de démo et comptes de test ajoutés.`);
+    }
   },
   async seed(db) {
     await seed(db);

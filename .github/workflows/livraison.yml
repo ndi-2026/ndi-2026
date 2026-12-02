@@ -38,8 +38,11 @@ jobs:
         env:
           MESSAGE: ${{ inputs.message }}
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # Le commit est signé au nom de la personne qui a cliqué « Run workflow ».
+          # Sinon Railway le voit comme venant d'un « contributeur externe » (le bot)
+          # et attend une validation manuelle avant de déployer.
+          git config user.name "${{ github.actor }}"
+          git config user.email "${{ github.actor_id }}+${{ github.actor }}@users.noreply.github.com"
           git switch main
           AVANT=$(git rev-parse HEAD)
           git merge --no-ff origin/dev -m "Livraison $(TZ=Europe/Paris date +'%d/%m %Hh%M') ${MESSAGE}"

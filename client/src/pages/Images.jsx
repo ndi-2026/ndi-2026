@@ -3,7 +3,7 @@
 import { api } from '@/api.js';
 import { useApi } from '@/hooks/useApi.js';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { Card, CardContent } from '@/components/ui/card';
+import { Card, CardContent, CardFooter } from '@/components/ui/card';
 import EmptyState from '@/components/EmptyState.jsx';
 import ImageUpload from '@/components/ImageUpload.jsx';
 import Loading from '@/components/Loading.jsx';
@@ -38,7 +38,7 @@ export default function Images() {
         <ul className="grid grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-4">
           {images.map((img) => (
             <li key={img.id}>
-              <figure className="overflow-hidden rounded-lg border bg-card">
+              <Card className="gap-0 overflow-hidden py-0">
                 <a href={img.url} target="_blank" rel="noreferrer" className="block">
                   <img
                     src={img.url}
@@ -47,11 +47,11 @@ export default function Images() {
                     className="aspect-square w-full bg-muted object-contain transition-opacity hover:opacity-90"
                   />
                 </a>
-                <figcaption className="flex justify-between gap-2 px-3 py-2 text-sm text-muted-foreground">
+                <CardFooter className="justify-between gap-2 px-3 py-2 text-sm text-muted-foreground">
                   <span className="truncate">{img.username ?? '?'}</span>
                   <time dateTime={img.created_at}>{dateCourte(img.created_at)}</time>
-                </figcaption>
-              </figure>
+                </CardFooter>
+              </Card>
             </li>
           ))}
         </ul>

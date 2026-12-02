@@ -2,6 +2,7 @@
 // - components/ui/ : composants shadcn/ui (en ajouter : voir README, « Composants shadcn/ui »)
 // - components/    : nos composants maison (Field, Loading, EmptyState, ImageUpload)
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
@@ -161,7 +162,7 @@ export default function Composants() {
       <Bloc titre="ImageUpload" fichier="@/components/ImageUpload.jsx">
         <p className="text-sm text-muted-foreground">
           Il faut être connecté (page Connexion). jpg, png, webp ou gif, 5 Mo max. Les images envoyées apparaissent sur
-          la page <a href="/images">Images</a>.
+          la page <Link to="/images">Images</Link>.
         </p>
         <ImageUpload onUploaded={(image) => console.log('Image en ligne :', image.url)} />
       </Bloc>

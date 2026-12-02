@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import EmptyState from '@/components/EmptyState.jsx';
 import Field from '@/components/Field.jsx';
 import Loading from '@/components/Loading.jsx';
+import { cn } from '@/lib/utils';
 
 export default function Home() {
   const { data: items, setData: setItems, loading, error } = useApi(api.getItems);
@@ -59,7 +60,10 @@ export default function Home() {
           {items.map((item) => (
             <li
               key={item.id}
-              className={`rounded-md border bg-card px-3 py-2 ${item.done ? 'text-muted-foreground line-through' : ''}`}
+              className={cn(
+                'rounded-md border bg-card px-3 py-2 shadow-xs',
+                item.done && 'text-muted-foreground line-through',
+              )}
             >
               {item.title}
             </li>

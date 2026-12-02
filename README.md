@@ -103,6 +103,15 @@ L'utilisateur est dans `req.user`.
 **Comptes de test** (en local et sur le site de dev, **jamais** sur le site du jury) :
 `admin` / `admin` (rôle admin) et `user` / `user`. Ils sont dans `db/seed.sql`.
 
+## Images
+
+`POST /api/uploads` (connecté, formulaire avec un champ `image`) : jpg, png, webp ou gif, 5 Mo max. Renvoie `{ url }`.
+Côté front : `<ImageUpload onUploaded={(url) => ...} />` (exemple sur `/composants`), ou `api.uploadImage(file)`.
+On enregistre l'URL en base (ex. colonne `image_url text`), pas l'image.
+
+- **En local** : les images vont dans `.local-uploads/` (ignoré par Git), servies sous `/uploads/...`.
+- **En ligne** : Supabase Storage, bucket public `images` (créé par migration ou au premier envoi).
+
 ## Les deux sites
 
 | Branche | Site | Mis à jour |
@@ -117,7 +126,9 @@ Les PR vont vers `dev`. `dev` part sur `main` par le workflow « Livraison dev �
 Chaque fusion sur `main` (prod) ou `dev` (site de dev) est déployée automatiquement. Railway lit `railway.json` :
 build `npm run build`, démarrage `npm start`, test de santé sur `/api/health`.
 Avant chaque déploiement, Railway applique les migrations (`npm run db:migrate:deploy`).
-Variable à définir dans Railway : `DATABASE_URL` (Railway fournit `PORT`).
+Variables à définir dans Railway : `DATABASE_URL`, plus `SUPABASE_URL` et `SUPABASE_SERVICE_ROLE_KEY` pour les images
+(Supabase > Project Settings > API Keys : clé `service_role` ou `secret`). Sans ces deux-là, les images partent sur le disque de Railway et disparaissent au déploiement suivant.
+Railway fournit `PORT`.
 Sur le site de dev (tout environnement Railway autre que `production`), le déploiement ajoute aussi
 les données de démo et les comptes de test.
 Chaque environnement a sa propre base Supabase.

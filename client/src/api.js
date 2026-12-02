@@ -6,14 +6,15 @@ export const setToken = (t) => (t ? localStorage.setItem(TOKEN_KEY, t) : localSt
 
 async function request(path, { method = 'GET', body } = {}) {
   const headers = {};
-  if (body !== undefined) headers['Content-Type'] = 'application/json';
+  const isForm = body instanceof FormData; // envoi de fichier : le navigateur met lui-même le Content-Type
+  if (body !== undefined && !isForm) headers['Content-Type'] = 'application/json';
   const token = getToken();
   if (token) headers.Authorization = `Bearer ${token}`;
 
   const res = await fetch(`/api${path}`, {
     method,
     headers,
-    body: body !== undefined ? JSON.stringify(body) : undefined,
+    body: isForm ? body : body !== undefined ? JSON.stringify(body) : undefined,
   });
   const data = await res.json().catch(() => null);
   if (!res.ok) throw new Error(data?.error || `Erreur ${res.status}`);
@@ -33,4 +34,11 @@ export const api = {
   logout: () => request('/auth/logout', { method: 'POST' }),
   me: () => request('/auth/me'),
   getUsers: () => request('/auth/users'), // admins seulement
+
+  // Images (connecté) : renvoie { url } à mettre dans un <img src> ou à enregistrer en base
+  uploadImage: (file) => {
+    const form = new FormData();
+    form.append('image', file);
+    return request('/uploads', { method: 'POST', body: form });
+  },
 };

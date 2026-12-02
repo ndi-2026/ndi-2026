@@ -1,6 +1,6 @@
 // Vitrine des composants de components/ui : copier-coller les exemples.
 import { useState } from 'react';
-import { Alert, Button, Card, EmptyState, Field, Loading, Modal } from '../components/ui';
+import { Alert, Button, Card, EmptyState, Field, ImageUpload, Loading, Modal } from '../components/ui';
 
 export default function Composants() {
   const [ouvert, setOuvert] = useState(false);
@@ -47,6 +47,11 @@ export default function Composants() {
         <Modal titre="Exemple" ouvert={ouvert} onClose={() => setOuvert(false)}>
           <p>Échap ou « Fermer » pour sortir.</p>
         </Modal>
+      </Card>
+
+      <Card title="ImageUpload">
+        <p className="muted">Il faut être connecté (page Connexion). jpg, png, webp ou gif, 5 Mo max.</p>
+        <ImageUpload onUploaded={(url) => console.log('Image en ligne :', url)} />
       </Card>
 
       <Card title="Tailwind CSS">

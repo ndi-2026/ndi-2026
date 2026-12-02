@@ -60,7 +60,7 @@ créée au premier lancement avec les migrations et les données de démo. `npm 
 
 ```
 client/              React + Vite
-  src/pages/         une page par écran (Home = exemple items, Login, Equipe, Composants)
+  src/pages/         une page par écran (Home = exemple items, Login, Images, Equipe, Composants)
   src/components/ui/ composants shadcn/ui (button, input, card, dialog, sonner, alert, badge...)
   src/components/    nos composants : Field, Loading, EmptyState, ImageUpload, Header
   src/index.css      Tailwind + couleurs du thème (clair et sombre)
@@ -70,7 +70,7 @@ client/              React + Vite
 server/              Node + Express
   index.js           démarrage
   app.js             branche les routes /api/* puis sert client/dist
-  routes/            une route par ressource (health, items, auth)
+  routes/            une route par ressource (health, items, auth, uploads)
   middleware/        requireAuth / requireAdmin : réserver une route
   db.js              la base (db.query en SQL) ; auth.js : mots de passe et sessions
   test/              tests de l'API (node --test)
@@ -121,8 +121,9 @@ Couleurs : `client/src/index.css` ; en classes : `bg-primary`, `text-muted-foreg
 
 ## Images
 
-`POST /api/uploads` (connecté, formulaire avec un champ `image`) : jpg, png, webp ou gif, 5 Mo max. Renvoie `{ url }`.
-Côté front : `<ImageUpload onUploaded={(url) => ...} />` (`@/components/ImageUpload.jsx`) (exemple sur `/composants`), ou `api.uploadImage(file)`.
+`POST /api/uploads` (connecté, formulaire avec un champ `image`) : jpg, png, webp ou gif, 5 Mo max. Renvoie `{ id, url, username, created_at }`.
+`GET /api/uploads` : le feed, toutes les images envoyées (table `images`), affiché sur la page `/images`.
+Côté front : `<ImageUpload onUploaded={(image) => ...} />` (`@/components/ImageUpload.jsx`) (exemple sur `/composants`), ou `api.uploadImage(file)`.
 On enregistre l'URL en base (ex. colonne `image_url text`), pas l'image.
 
 - **En local** : les images vont dans `.local-uploads/` (ignoré par Git), servies sous `/uploads/...`.

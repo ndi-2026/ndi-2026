@@ -136,4 +136,8 @@ test('envoi d\'image : connecté, image servie ensuite', async () => {
   const img = await fetch(`${base}${url}`);
   assert.equal(img.status, 200);
   assert.equal(img.headers.get('content-type'), 'image/png');
+
+  const feed = await (await fetch(`${base}/api/uploads`)).json();
+  assert.equal(feed[0].url, url);
+  assert.equal(feed[0].username, 'user');
 });

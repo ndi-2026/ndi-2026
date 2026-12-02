@@ -16,6 +16,9 @@ export default function Header() {
           <NavLink to="/equipe" className={lien}>
             Équipe
           </NavLink>
+          <NavLink to="/images" className={lien}>
+            Images
+          </NavLink>
           <NavLink to="/composants" className={lien}>
             Composants
           </NavLink>

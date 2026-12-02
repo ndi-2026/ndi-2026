@@ -160,9 +160,10 @@ export default function Composants() {
 
       <Bloc titre="ImageUpload" fichier="@/components/ImageUpload.jsx">
         <p className="text-sm text-muted-foreground">
-          Il faut être connecté (page Connexion). jpg, png, webp ou gif, 5 Mo max.
+          Il faut être connecté (page Connexion). jpg, png, webp ou gif, 5 Mo max. Les images envoyées apparaissent sur
+          la page <a href="/images">Images</a>.
         </p>
-        <ImageUpload onUploaded={(url) => console.log('Image en ligne :', url)} />
+        <ImageUpload onUploaded={(image) => console.log('Image en ligne :', image.url)} />
       </Bloc>
 
       <Bloc titre="Tailwind CSS" fichier={'className="..."'}>

@@ -7,6 +7,7 @@ import Home from './pages/Home.jsx';
 import Login from './pages/Login.jsx';
 import Equipe from './pages/Equipe.jsx';
 import Composants from './pages/Composants.jsx';
+import Images from './pages/Images.jsx';
 import NotFound from './pages/NotFound.jsx';
 
 export default function App() {
@@ -18,6 +19,7 @@ export default function App() {
           <Route path="/" element={<Home />} />
           <Route path="/connexion" element={<Login />} />
           <Route path="/equipe" element={<Equipe />} />
+          <Route path="/images" element={<Images />} />
           <Route path="/composants" element={<Composants />} />
           <Route path="*" element={<NotFound />} />
         </Routes>

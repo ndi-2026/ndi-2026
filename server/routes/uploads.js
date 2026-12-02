@@ -1,9 +1,11 @@
-// Envoi d'images (utilisateurs connectés).
-//   POST /api/uploads   formulaire multipart, champ "image"  →  201 { url }
+// Images envoyées par les utilisateurs.
+//   POST /api/uploads   (connecté) formulaire multipart, champ "image"  →  201 { id, url, username, created_at }
+//   GET  /api/uploads   le feed : toutes les images, les plus récentes en premier (100 max)
 // jpg, png, webp ou gif, 5 Mo max. L'URL renvoyée se met dans un <img src>
 // ou s'enregistre en base (ex. colonne image_url text).
 import { Router } from 'express';
 import multer from 'multer';
+import { db } from '../db.js';
 import { requireAuth } from '../middleware/requireAuth.js';
 import { saveImage, TYPES, MAX_SIZE } from '../storage.js';
 
@@ -23,9 +25,19 @@ function lireImage(req, res, next) {
   });
 }
 
+const FEED = `select i.id, i.url, i.created_at, u.username
+  from images i left join users u on u.id = i.user_id`;
+
+router.get('/', async (req, res) => {
+  const { rows } = await db.query(`${FEED} order by i.created_at desc, i.id desc limit 100`);
+  res.json(rows);
+});
+
 router.post('/', requireAuth, lireImage, async (req, res) => {
   const url = await saveImage(req.file.buffer, req.file.mimetype);
-  res.status(201).json({ url });
+  const { rows } = await db.query('insert into images (url, user_id) values ($1, $2) returning id', [url, req.user.id]);
+  const { rows: image } = await db.query(`${FEED} where i.id = $1`, [rows[0].id]);
+  res.status(201).json(image[0]);
 });
 
 export default router;

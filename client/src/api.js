@@ -36,7 +36,9 @@ export const api = {
   me: () => request('/auth/me'),
   getUsers: () => request('/auth/users'), // admins seulement
 
-  // Images (connecté) : renvoie { url } à mettre dans un <img src> ou à enregistrer en base
+  // Images : le feed (toutes les images envoyées), et l'envoi (connecté)
+  getImages: () => request('/uploads'),
+  // renvoie { id, url, username, created_at } ; url à mettre dans un <img src>
   uploadImage: (file) => {
     const form = new FormData();
     form.append('image', file);

@@ -40,7 +40,7 @@ créée au premier lancement avec les migrations et les données de démo. `npm 
 | `npm run build` | Compile le front dans `client/dist` |
 | `npm start` | Lance Express, qui sert l'API et le front compilé (c'est ce que fait Railway) |
 | `npm run verifier` | Vérifie que ton poste est prêt (Node, Git, accès GitHub...) |
-| `npm run db:new -- nom` | Crée une migration SQL numérotée |
+| `npm run db:new -- nom` | Crée une migration SQL datée (`20261203221530_nom.sql`) |
 | `npm run db:migrate` | Applique les migrations manquantes (`DATABASE_URL` requis). Railway le fait seul à chaque déploiement |
 | `npm run db:status` / `db:seed` | État des migrations / données de démo |
 
@@ -71,7 +71,7 @@ server/              Node + Express
   middleware/        requireAuth / requireAdmin : réserver une route
   db.js              la base (db.query en SQL) ; auth.js : mots de passe et sessions
   test/              tests de l'API (node --test)
-db/migrations/       changements de la base, numérotés (0001_items.sql...)
+db/migrations/       changements de la base, datés, appliqués dans l'ordre (0001_items.sql, 0002_users.sql, puis 2026...)
 db/seed.sql          données de démo
 scripts/             db.mjs (migrations), verifier.mjs (poste prêt ?)
 docs/                fiches courtes (installation, Git, migrations, livraison, cours, check-lists)

@@ -61,7 +61,8 @@ créée au premier lancement avec les migrations et les données de démo. `npm 
 ```
 client/              React + Vite
   src/pages/         une page par écran (Home = exemple items, Login, Images, Equipe, Composants)
-  src/components/ui/ composants shadcn/ui (button, input, card, dialog, sonner, alert, badge...)
+  src/components/ui/ composants shadcn/ui (button, input, select, tabs, dialog, table, sonner...)
+  src/demos/         exemples de la page /composants (le code affiché = le code qui tourne)
   src/components/    nos composants : Field, Loading, EmptyState, ImageUpload, Header
   src/index.css      Tailwind + couleurs du thème (clair et sombre)
   src/hooks/useApi.js charger des données avec chargement + erreur
@@ -108,7 +109,8 @@ L'utilisateur est dans `req.user`.
 ## Interface : Tailwind + shadcn/ui
 
 Design system : [shadcn/ui](https://ui.shadcn.com/docs/components) (licence MIT). Les composants sont copiés
-dans `client/src/components/ui/` : c'est notre code, on peut les modifier. Tout est visible sur `/composants`.
+dans `client/src/components/ui/` : c'est notre code, on peut les modifier. Tout est visible sur `/composants`,
+avec pour chaque composant un exemple vivant et son code à copier (« Voir le code ») : les exemples sont dans `client/src/demos/`.
 
 ```js
 import { Button } from '@/components/ui/button';   // @/ = client/src/

@@ -26,10 +26,6 @@ jobs:
         with:
           ref: dev
           fetch-depth: 0
-          # Pousser avec le jeton personnel d'Elliott (secret LIVRAISON_TOKEN) : Railway voit
-          # alors un membre de l'équipe et déploie sans demander de validation.
-          # Sans ce secret, le jeton du robot GitHub est utilisé (Railway demandera « Deploy »).
-          token: ${{ secrets.LIVRAISON_TOKEN || github.token }}
       - uses: actions/setup-node@v4
         with:
           node-version: 22

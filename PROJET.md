@@ -33,7 +33,7 @@ Livrable : une application web en ligne, sous licence libre (MIT).
 
 | Couche | Techno | Doc |
 |---|---|---|
-| Interface | React 19 + Vite, JavaScript (pas TypeScript), react-router, CSS simple (`client/src/index.css`) | [react.dev](https://fr.react.dev/learn) |
+| Interface | React 19 + Vite, JavaScript (pas TypeScript), react-router, Tailwind CSS 4 + shadcn/ui (`client/src/components/ui`) + Magic UI (`client/src/components/magicui`) | [react.dev](https://fr.react.dev/learn), [tailwindcss.com](https://tailwindcss.com/docs), [ui.shadcn.com](https://ui.shadcn.com/docs/components), [magicui.design](https://magicui.design/docs/components) |
 | Serveur | Node 22 + Express 5, modules ES (`import`), dans `server/` | [expressjs.com](https://expressjs.com/fr/guide/routing.html) |
 | Base | PostgreSQL en SQL (`db.query`). En ligne : Supabase. En local : PGlite (`.local-db/`) | [docs/05-migrations.md](docs/05-migrations.md) |
 | Comptes | Maison : tables `users` + `sessions`, mots de passe hachés (scrypt), rôles `user` / `admin`. Connexion par nom d'utilisateur ou email | `server/routes/auth.js` |
@@ -48,7 +48,7 @@ Livrable : une application web en ligne, sous licence libre (MIT).
 - Une ressource = une migration (`npm run db:new -- nom`) + `server/routes/<nom>.js` + `client/src/pages/<Nom>.jsx`.
   Modèle à copier : `items`.
 - Ne pas modifier une migration déjà fusionnée : en créer une nouvelle. Toujours `enable row level security`.
-- Interface : réutiliser `client/src/components/ui` (Button, Field, Card, Alert, Loading, EmptyState, Modal)
+- Interface : composants shadcn/ui de `client/src/components/ui` (en ajouter : `npx shadcn@latest add xxx` dans `client/`), effets Magic UI de `client/src/components/magicui`, plus nos `Field`, `Loading`, `EmptyState`, `ImageUpload`, `PageHeader` ; utilisateur connecté : `useAuth()` ; style en classes Tailwind
   et le hook `useApi` pour charger des données.
 - Erreurs de l'API : `{ "error": "message en français" }` avec le bon code HTTP.
 - Route réservée aux connectés : `requireAuth` ; aux admins : `requireAdmin` (`server/middleware/requireAuth.js`).

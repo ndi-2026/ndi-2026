@@ -5,6 +5,10 @@ import assert from 'node:assert/strict';
 
 delete process.env.DATABASE_URL;
 process.env.LOCAL_DB_PATH = 'memory://';
+delete process.env.SUPABASE_URL;
+process.env.LOCAL_UPLOADS_PATH = (await import('node:fs')).mkdtempSync(
+  (await import('node:path')).join((await import('node:os')).tmpdir(), 'ndi-uploads-'),
+);
 const { app } = await import('../app.js');
 
 let server;
@@ -105,4 +109,35 @@ test('inscription refusée sans email', async () => {
 test('route API inconnue : 404 JSON', async () => {
   const res = await fetch(`${base}/api/nope`);
   assert.equal(res.status, 404);
+});
+
+const envoiImage = async (token, contenu, type, nom) => {
+  const form = new FormData();
+  form.append('image', new Blob([contenu], { type }), nom);
+  return fetch(`${base}/api/uploads`, {
+    method: 'POST',
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+    body: form,
+  });
+};
+
+test('envoi d\'image : connecté, image servie ensuite', async () => {
+  const { token } = await (await post('/api/auth/login', { identifiant: 'user', password: 'user' })).json();
+  const png = Buffer.from('89504e470d0a1a0a', 'hex');
+
+  assert.equal((await envoiImage(null, png, 'image/png', 'a.png')).status, 401);
+  assert.equal((await envoiImage(token, 'texte', 'text/plain', 'a.txt')).status, 400);
+  assert.equal((await envoiImage(token, Buffer.alloc(5 * 1024 * 1024 + 1), 'image/png', 'gros.png')).status, 413);
+
+  const r = await envoiImage(token, png, 'image/png', 'a.png');
+  assert.equal(r.status, 201);
+  const { url } = await r.json();
+  assert.match(url, /^\/uploads\/\d+-[0-9a-f]+\.png$/);
+  const img = await fetch(`${base}${url}`);
+  assert.equal(img.status, 200);
+  assert.equal(img.headers.get('content-type'), 'image/png');
+
+  const feed = await (await fetch(`${base}/api/uploads`)).json();
+  assert.equal(feed[0].url, url);
+  assert.equal(feed[0].username, 'user');
 });

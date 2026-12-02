@@ -3,7 +3,7 @@
 Base de l'équipe USMB pour la **Nuit de l'Info 2026** : une application web prête à l'emploi,
 front + back + base de données, déployée sur une seule URL.
 
-- **Front :** React + Vite (`client/`)
+- **Front :** React + Vite + Tailwind CSS + shadcn/ui + Magic UI (`client/`)
 - **Back :** Node + Express (`server/`)
 - **Base :** PostgreSQL : Supabase en ligne, PGlite en local (migrations dans `db/migrations/`)
 - **Hébergement :** Railway, un seul service : Express sert l'API **et** le front compilé
@@ -48,6 +48,7 @@ créée au premier lancement avec les migrations et les données de démo. `npm 
 
 - **En local** : chacun a sa propre base PostgreSQL (PGlite, dans `.local-db/`, ignoré par Git).
   Rien à installer, les migrations et les données de démo s'appliquent à chaque `npm run dev`.
+  Pour la voir dans DBeaver, pgAdmin ou TablePlus : `postgres://postgres@localhost:5433/postgres` pendant `npm run dev`.
 - **En ligne** : Supabase, une base pour le site de dev et une pour la prod (variable `DATABASE_URL` dans Railway).
 - Le serveur parle SQL : `const { rows } = await db.query('select * from items where id = $1', [id]);`
 - Modifier la base : [docs/05-migrations.md](docs/05-migrations.md).
@@ -59,15 +60,20 @@ créée au premier lancement avec les migrations et les données de démo. `npm 
 
 ```
 client/              React + Vite
-  src/pages/         une page par écran (Home = exemple items, Login, Equipe, Composants)
-  src/components/ui/ composants réutilisables : Button, Field, Card, Alert, Loading, EmptyState, Modal
+  src/pages/         une page par écran (voir « Pages » plus bas)
+  src/components/ui/ composants shadcn/ui (button, input, select, tabs, dialog, table, chart, calendar...)
+  src/components/magicui/ effets Magic UI (marquee, shimmer-button, number-ticker, border-beam...)
+  src/demos/         exemples de la page /composants (le code affiché = le code qui tourne)
+  src/components/    nos composants : Header, Footer, Logo, UserMenu, PageHeader, AuthLayout, Field, Loading, EmptyState, ImageUpload
+  src/hooks/useAuth.jsx  utilisateur connecté partout : const { user, login, signup, logout } = useAuth()
+  src/index.css      Tailwind + couleurs du thème (clair et sombre)
   src/hooks/useApi.js charger des données avec chargement + erreur
   src/data/          données statiques (equipe.js)
   src/api.js         TOUS les appels au back (fetch /api/...)
 server/              Node + Express
   index.js           démarrage
   app.js             branche les routes /api/* puis sert client/dist
-  routes/            une route par ressource (health, items, auth)
+  routes/            une route par ressource (health, items, auth, uploads)
   middleware/        requireAuth / requireAdmin : réserver une route
   db.js              la base (db.query en SQL) ; auth.js : mots de passe et sessions
   test/              tests de l'API (node --test)
@@ -85,8 +91,22 @@ instructionia.md     comment l'IA doit répondre (à coller avec PROJET.md)
 2. **Back :** copier `server/routes/items.js` en `scores.js`, adapter les requêtes SQL, puis dans `server/app.js` ajouter
    `app.use('/api/scores', scoresRouter);`
 3. **Front :** ajouter `getScores` / `addScore` dans `client/src/api.js`, créer `client/src/pages/Scores.jsx`
-   (modèle : `Home.jsx`, avec `useApi` et les composants `ui`),
-   ajouter la `<Route>` dans `App.jsx` et le lien dans `components/Header.jsx`.
+   (modèle : `Exemple.jsx`, avec `useApi` et les composants `ui`),
+   ajouter la `<Route>` dans `App.jsx` et le lien dans `components/Header.jsx` (tableau `LIENS`) ou `Footer.jsx`.
+
+## Pages
+
+| Route | Fichier | Rôle |
+| --- | --- | --- |
+| `/` | `Home.jsx` | page d'accueil (hero, chiffres, fonctionnalités, technos) : à remplacer par le sujet |
+| `/connexion`, `/inscription` | `Login.jsx`, `Register.jsx` | connexion et création de compte, puis `/compte` |
+| `/compte` | `Compte.jsx` | profil ; un admin y voit la liste des comptes |
+| `/equipe`, `/images` | `Equipe.jsx`, `Images.jsx` | l'équipe ; le fil des images envoyées |
+| `/exemple` | `Exemple.jsx` | modèle complet front + API + base (items) |
+| `/composants` | `Composants.jsx` | design system (lien dans le pied de page) |
+
+En-tête (`Header.jsx`) : Accueil, Équipe, Images, puis Connexion / Inscription ou le menu du compte ; menu
+latéral sur mobile. Pied de page (`Footer.jsx`) : liens secondaires dont Composants et Exemple API.
 
 ## Authentification
 
@@ -96,11 +116,37 @@ Comptes maison, dans notre base (marche aussi en local). Rôles : `user` (par d�
 - `POST /api/auth/login` `{ identifiant, password }` : identifiant = nom d'utilisateur **ou** email
 - `GET /api/auth/me`, `POST /api/auth/logout`, `GET /api/auth/users` (admins seulement)
 
-Page : `/connexion`. Protéger une route : `router.post('/', requireAuth, ...)` ou `requireAdmin`.
+Pages : `/connexion`, `/inscription`, `/compte`. Côté front : `useAuth()`. Protéger une route : `router.post('/', requireAuth, ...)` ou `requireAdmin`.
 L'utilisateur est dans `req.user`.
 
 **Comptes de test** (en local et sur le site de dev, **jamais** sur le site du jury) :
 `admin` / `admin` (rôle admin) et `user` / `user`. Ils sont dans `db/seed.sql`.
+
+## Interface : Tailwind + shadcn/ui + Magic UI
+
+Design system : [shadcn/ui](https://ui.shadcn.com/docs/components) et [Magic UI](https://magicui.design/docs/components) pour les animations (licence MIT tous les deux). Les composants sont copiés
+dans `client/src/components/ui/` : c'est notre code, on peut les modifier. Tout est visible sur `/composants`,
+avec pour chaque composant un exemple vivant et son code à copier (« Voir le code ») : les exemples sont dans `client/src/demos/`.
+La section « Vitrine » montre des blocks prêts à reprendre (tableau de bord, connexion), des graphiques aux couleurs du thème et les effets Magic UI.
+
+```js
+import { Button } from '@/components/ui/button';   // @/ = client/src/
+import { toast } from 'sonner';                     // toast.success('Enregistré !')
+```
+
+**Ajouter un composant** (liste sur le site de shadcn) : `cd client` puis `npx shadcn@latest add select`
+(remplacer `select`), ou `npx shadcn@latest add @magicui/marquee` pour Magic UI. Il arrive en `.jsx` dans `components/ui/`, déjà aux couleurs du thème.
+Couleurs : `client/src/index.css` ; en classes : `bg-primary`, `text-muted-foreground`, `text-destructive`, `text-success`...
+
+## Images
+
+`POST /api/uploads` (connecté, formulaire avec un champ `image`) : jpg, png, webp ou gif, 5 Mo max. Renvoie `{ id, url, username, created_at }`.
+`GET /api/uploads` : le feed, toutes les images envoyées (table `images`), affiché sur la page `/images`.
+Côté front : `<ImageUpload onUploaded={(image) => ...} />` (`@/components/ImageUpload.jsx`) (exemple sur `/composants`), ou `api.uploadImage(file)`.
+On enregistre l'URL en base (ex. colonne `image_url text`), pas l'image.
+
+- **En local** : les images vont dans `.local-uploads/` (ignoré par Git), servies sous `/uploads/...`.
+- **En ligne** : Supabase Storage, bucket public `images` (créé par migration ou au premier envoi).
 
 ## Les deux sites
 
@@ -116,7 +162,9 @@ Les PR vont vers `dev`. `dev` part sur `main` par le workflow « Livraison dev �
 Chaque fusion sur `main` (prod) ou `dev` (site de dev) est déployée automatiquement. Railway lit `railway.json` :
 build `npm run build`, démarrage `npm start`, test de santé sur `/api/health`.
 Avant chaque déploiement, Railway applique les migrations (`npm run db:migrate:deploy`).
-Variable à définir dans Railway : `DATABASE_URL` (Railway fournit `PORT`).
+Variables à définir dans Railway : `DATABASE_URL`, plus `SUPABASE_URL` et `SUPABASE_SERVICE_ROLE_KEY` pour les images
+(Supabase > Project Settings > API Keys : clé `service_role` ou `secret`). Sans ces deux-là, les images partent sur le disque de Railway et disparaissent au déploiement suivant.
+Railway fournit `PORT`.
 Sur le site de dev (tout environnement Railway autre que `production`), le déploiement ajoute aussi
 les données de démo et les comptes de test.
 Chaque environnement a sa propre base Supabase.

@@ -36,3 +36,5 @@ La CI rejoue toutes les migrations sur une base vide. Rouge = SQL faux : à corr
 2. Toujours `enable row level security` sur une nouvelle table
 
 `npm run db:status` : voir quelles migrations sont appliquées.
+
+**Voir sa base** : pendant `npm run dev`, branche DBeaver, pgAdmin, TablePlus ou l'extension VS Code sur `postgres://postgres@localhost:5433/postgres` (mot de passe : n'importe lequel).

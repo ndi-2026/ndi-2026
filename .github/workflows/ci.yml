@@ -2,6 +2,7 @@ name: CI
 
 on:
   pull_request:
+  workflow_dispatch: # bouton « Run workflow » dans l'onglet Actions, pour relancer à la main
   push:
     branches: [main, dev]
 

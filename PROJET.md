@@ -36,7 +36,7 @@ Livrable : une application web en ligne, sous licence libre (MIT).
 | Interface | React 19 + Vite, JavaScript (pas TypeScript), react-router, CSS simple (`client/src/index.css`) | [react.dev](https://fr.react.dev/learn) |
 | Serveur | Node 22 + Express 5, modules ES (`import`), dans `server/` | [expressjs.com](https://expressjs.com/fr/guide/routing.html) |
 | Base | PostgreSQL en SQL (`db.query`). En ligne : Supabase. En local : PGlite (`.local-db/`) | [docs/05-migrations.md](docs/05-migrations.md) |
-| Connexion | Supabase Auth (`server/supabase.js`), seulement si `SUPABASE_URL` est défini | [supabase.com/docs](https://supabase.com/docs/guides/auth) |
+| Comptes | Maison : tables `users` + `sessions`, mots de passe hachés (scrypt), rôles `user` / `admin`. Connexion par nom d'utilisateur ou email | `server/routes/auth.js` |
 | Hébergement | Railway : `npm run build` compile le front, `npm start` lance Express qui sert tout | [docs.railway.com](https://docs.railway.com) |
 | Tests / CI | `node --test` (`server/test/`), GitHub Actions à chaque PR | `.github/workflows/` |
 
@@ -51,7 +51,8 @@ Livrable : une application web en ligne, sous licence libre (MIT).
 - Interface : réutiliser `client/src/components/ui` (Button, Field, Card, Alert, Loading, EmptyState, Modal)
   et le hook `useApi` pour charger des données.
 - Erreurs de l'API : `{ "error": "message en français" }` avec le bon code HTTP.
-- Route réservée aux connectés : `requireAuth` (`server/middleware/requireAuth.js`), utilisateur dans `req.user`.
+- Route réservée aux connectés : `requireAuth` ; aux admins : `requireAdmin` (`server/middleware/requireAuth.js`).
+  L'utilisateur est dans `req.user` = `{ id, username, email, role }`.
 - Textes en français. Un label par champ, tout utilisable au clavier.
 - Aucun secret dans le code : tout passe par `.env` (modèle : `.env.example`).
 

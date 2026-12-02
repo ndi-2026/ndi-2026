@@ -1,17 +1,21 @@
-// À ajouter devant une route pour la réserver aux utilisateurs connectés :
+// À mettre devant une route pour la réserver :
 //   router.post('/', requireAuth, async (req, res) => { ... req.user.id ... })
-import { supabase } from '../supabase.js';
+//   router.delete('/:id', requireAdmin, ...)   // admins seulement
+// req.user = { id, username, email, role }
+import { userFromToken } from '../auth.js';
+
+export const tokenFrom = (req) => req.headers.authorization?.replace(/^Bearer /, '') || null;
 
 export async function requireAuth(req, res, next) {
-  if (!supabase) {
-    return res.status(503).json({ error: 'Authentification indisponible : Supabase non configuré.' });
-  }
-  const token = req.headers.authorization?.replace(/^Bearer /, '');
-  if (!token) return res.status(401).json({ error: 'Connexion requise.' });
-
-  const { data, error } = await supabase.auth.getUser(token);
-  if (error || !data.user) return res.status(401).json({ error: 'Session invalide ou expirée.' });
-
-  req.user = data.user;
+  const user = await userFromToken(tokenFrom(req));
+  if (!user) return res.status(401).json({ error: 'Connexion requise.' });
+  req.user = user;
   next();
+}
+
+export async function requireAdmin(req, res, next) {
+  await requireAuth(req, res, () => {
+    if (req.user.role !== 'admin') return res.status(403).json({ error: 'Réservé aux administrateurs.' });
+    next();
+  });
 }

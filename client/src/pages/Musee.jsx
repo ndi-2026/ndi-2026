@@ -1,0 +1,334 @@
+// Le jeu : accueil (intro + billet) → couloir (la salle de jeu est sur l'écran titre, avant) → œuvres / tablette → sortie (bilan).
+// Plein écran, sans header ni footer du site. Mode jury : /musee?jury=1 (jetons illimités).
+import { useCallback, useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import {
+  DropdownMenu,
+  DropdownMenuCheckboxItem,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { cn } from '@/lib/utils';
+import Bilan from '@/musee/composants/Bilan.jsx';
+import Couloir2D from '@/musee/composants/Couloir2D.jsx';
+import Intro from '@/musee/composants/Intro.jsx';
+import Jetons from '@/musee/composants/Jetons.jsx';
+import Tablette from '@/musee/composants/Tablette.jsx';
+import VueOeuvre from '@/musee/composants/VueOeuvre.jsx';
+import Chat from '@/musee/mascotte/Chat.jsx';
+import Mascotte from '@/musee/mascotte/Mascotte.jsx';
+import { actions, oeuvres, oeuvresDeSection, sections, useMusee } from '@/musee/store.js';
+
+// Transition entre salles : l'année défile (la version 3D a sa propre transition).
+function Transition({ de, vers, section, reduire, onFin }) {
+  const [annee, setAnnee] = useState(de);
+  useEffect(() => {
+    if (reduire) {
+      const t = setTimeout(onFin, 200);
+      return () => clearTimeout(t);
+    }
+    const pas = vers > de ? 1 : -1;
+    let fin;
+    const id = setInterval(() => {
+      setAnnee((a) => {
+        if (a === vers) {
+          clearInterval(id);
+          fin = setTimeout(onFin, 700);
+          return a;
+        }
+        return a + pas;
+      });
+    }, 70);
+    return () => {
+      clearInterval(id);
+      clearTimeout(fin);
+    };
+  }, [de, vers, reduire, onFin]);
+  return (
+    <div className="theme-nuit fixed inset-0 z-40 flex flex-col items-center justify-center gap-4" role="status">
+      <span className="font-mono text-[clamp(4rem,14vw,10rem)] leading-none tracking-[0.08em] tabular-nums">
+        {reduire ? vers : annee}
+      </span>
+      <span className="etiquette opacity-60">
+        Salle {section.numero} · {section.nom}
+      </span>
+    </div>
+  );
+}
+
+function PetitEcran({ onContinuer }) {
+  return (
+    <div className="theme-nuit fixed inset-0 z-[60] flex flex-col items-center justify-center gap-5 p-8 text-center md:hidden">
+      <p className="etiquette m-0 opacity-60">Écran trop petit</p>
+      <p className="titre-serif m-0 max-w-xs text-2xl leading-snug">Le musée se visite sur un ordinateur.</p>
+      <p className="m-0 max-w-xs text-sm opacity-70">
+        Sur téléphone, le couloir est à l'étroit et certains textes seront coupés.
+      </p>
+      <button
+        type="button"
+        onClick={onContinuer}
+        className="border border-current/40 px-5 py-2.5 font-mono text-xs tracking-[0.18em] uppercase"
+      >
+        Entrer quand même
+      </button>
+      <Link to="/" className="font-mono text-xs text-current uppercase opacity-60">
+        ← Retour
+      </Link>
+    </div>
+  );
+}
+
+// Les deux remises à zéro du menu Options (et du bilan), confirmées avant d'effacer.
+const EFFACEMENTS = {
+  tout: {
+    titre: 'Recommencer la visite ?',
+    texte: 'Vos cartes, jetons et le chat seront effacés. On ne peut pas revenir en arrière.',
+    bouton: 'Tout effacer et recommencer',
+    faire: actions.recommencer,
+  },
+  cartes: {
+    titre: 'Effacer toutes les cartes ?',
+    texte: 'Les descriptions se verrouillent à nouveau. Jetons, salles visitées et chat sont gardés.',
+    bouton: 'Effacer les cartes',
+    faire: actions.effacerCartes,
+  },
+};
+
+const boutonBarre =
+  'inline-flex h-8 items-center gap-2 px-2.5 font-mono text-xs tracking-[0.1em] whitespace-nowrap uppercase hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-white aria-pressed:bg-white/15';
+
+export default function Musee() {
+  const { sectionIndex, cartes, reduireEffets, son, jury, introVue, finVisite } = useMusee();
+  const section = sections[sectionIndex];
+  const [oeuvreOuverte, setOeuvreOuverte] = useState(null);
+  const [tablette, setTablette] = useState(false);
+  const [transition, setTransition] = useState(null);
+  const [confirmer, setConfirmer] = useState(false);
+  const [aEffacer, setAEffacer] = useState('tout'); // gardé à la fermeture : le texte ne change pas pendant l'animation
+  const demanderEffacement = (quoi) => {
+    setAEffacer(quoi);
+    setConfirmer(true);
+  };
+  const [mobileOk, setMobileOk] = useState(false);
+
+  const fermerTablette = useCallback(() => setTablette(false), []);
+  const finTransition = useCallback(() => setTransition(null), []);
+
+  useEffect(() => {
+    document.title = !introVue
+      ? 'Accueil · Musée 2046'
+      : finVisite
+        ? 'Fin de visite · Musée 2046'
+        : `Salle ${section.numero} · Musée 2046`;
+  }, [section.numero, finVisite, introVue]);
+
+  // Raccourci T : sortir/ranger la tablette (sauf en train d'écrire ou hors du couloir).
+  useEffect(() => {
+    if (!introVue || finVisite) return;
+    const touche = (e) => {
+      if (e.target.closest('input, textarea, [contenteditable]') || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key === 't' || e.key === 'T') {
+        setOeuvreOuverte(null);
+        setTablette((t) => !t);
+      }
+    };
+    window.addEventListener('keydown', touche);
+    return () => window.removeEventListener('keydown', touche);
+  }, [introVue, finVisite]);
+
+  function changerSection(vers) {
+    if (vers < 0 || vers >= sections.length || vers === sectionIndex) return;
+    const debut = (p) => Number(p.periode.split('-')[0]);
+    setTransition({ de: debut(section), vers: debut(sections[vers]), section: sections[vers] });
+    actions.allerSection(vers);
+  }
+
+  function fermerOeuvre() {
+    setOeuvreOuverte(null);
+  }
+
+  const recommencer = (
+    <Dialog open={confirmer} onOpenChange={setConfirmer}>
+      <DialogContent className="rounded-none">
+        <DialogHeader>
+          <DialogTitle className="titre-serif text-2xl">{EFFACEMENTS[aEffacer].titre}</DialogTitle>
+          <DialogDescription>{EFFACEMENTS[aEffacer].texte}</DialogDescription>
+        </DialogHeader>
+        <DialogFooter>
+          <DialogClose asChild>
+            <Button variant="outline" className="rounded-none">
+              Annuler
+            </Button>
+          </DialogClose>
+          <Button
+            variant="destructive"
+            className="rounded-none"
+            onClick={() => {
+              EFFACEMENTS[aEffacer].faire();
+              setConfirmer(false);
+              setTablette(false);
+            }}
+          >
+            {EFFACEMENTS[aEffacer].bouton}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+
+  if (!introVue) return <Intro onEntrer={actions.entrer} />;
+  if (finVisite)
+    return (
+      <>
+        <Bilan onRecommencer={() => demanderEffacement('tout')} />
+        {recommencer}
+      </>
+    );
+
+  return (
+    <div className="theme-nuit flex h-svh flex-col overflow-hidden">
+      {!mobileOk && <PetitEcran onContinuer={() => setMobileOk(true)} />}
+
+      {/* Barre du haut */}
+      <header className="relative z-20 flex h-12 shrink-0 items-center gap-2 border-b border-white/10 bg-[#0c0c0b] px-3">
+        <Link to="/" className={cn(boutonBarre, 'text-current no-underline hover:no-underline')}>
+          ← Quitter
+        </Link>
+        <span className="mx-1 h-5 w-px bg-white/15" aria-hidden />
+        <div className="flex min-w-0 items-baseline gap-3">
+          <h1 className="m-0 font-mono text-[13px] font-medium tracking-[0.14em] whitespace-nowrap uppercase">
+            Salle {section.numero} · {section.periode}
+          </h1>
+          <span className="hidden truncate font-serif text-[15px] italic opacity-70 lg:inline">{section.nom}</span>
+        </div>
+        <ol className="m-0 mx-4 hidden flex-1 items-center gap-1 p-0 xl:flex" aria-label="Progression dans le couloir">
+          {sections.map((s, i) => (
+            <li
+              key={s.id}
+              className={cn('h-[3px] flex-1 list-none', i <= sectionIndex ? 'bg-[#ebe7de]' : 'bg-white/15')}
+              aria-current={i === sectionIndex ? 'step' : undefined}
+              title={`Salle ${s.numero} · ${s.periode}`}
+            />
+          ))}
+        </ol>
+        <div className="ml-auto flex items-center gap-1">
+          <span className="hidden px-2 font-mono text-xs whitespace-nowrap tabular-nums opacity-75 lg:inline">
+            {cartes.length}/{oeuvres.length} cartes
+          </span>
+          <Jetons className="px-2" />
+          <button
+            type="button"
+            className={boutonBarre}
+            onClick={() => {
+              fermerOeuvre();
+              setTablette((t) => !t);
+            }}
+            aria-pressed={tablette}
+            aria-keyshortcuts="T"
+          >
+            Tablette <kbd className="border border-white/30 px-1 text-[11px] opacity-80">T</kbd>
+          </button>
+          <button
+            type="button"
+            className={boutonBarre}
+            onClick={actions.basculerSon}
+            aria-pressed={son}
+            title="Le son arrive bientôt"
+          >
+            Son {son ? 'on' : 'off'}
+          </button>
+          <DropdownMenu>
+            <DropdownMenuTrigger className={boutonBarre}>Options</DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="theme-nuit w-64 rounded-none">
+              <DropdownMenuLabel className="etiquette opacity-60">Accessibilité</DropdownMenuLabel>
+              <DropdownMenuCheckboxItem checked={reduireEffets} onCheckedChange={actions.basculerEffets}>
+                Réduire les effets
+              </DropdownMenuCheckboxItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuLabel className="etiquette opacity-60">Présentation</DropdownMenuLabel>
+              <DropdownMenuCheckboxItem checked={jury} onCheckedChange={actions.basculerJury}>
+                Mode jury (jetons illimités)
+              </DropdownMenuCheckboxItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuLabel className="etiquette opacity-60">Collection</DropdownMenuLabel>
+              <DropdownMenuItem onSelect={actions.debloquerCartes} disabled={cartes.length === oeuvres.length}>
+                Débloquer toutes les cartes
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                variant="destructive"
+                onSelect={() => demanderEffacement('cartes')}
+                disabled={!cartes.length}
+              >
+                Effacer toutes les cartes
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onSelect={actions.sortir}>Terminer la visite</DropdownMenuItem>
+              <DropdownMenuItem variant="destructive" onSelect={() => demanderEffacement('tout')}>
+                Recommencer depuis le début
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
+      </header>
+
+      {/* Écran large : Unit-46 en grand dans la colonne du guide, à gauche du couloir (la tablette sort à droite).
+          Le couloir : Couloir2D est un placeholder, à remplacer par la scène 3D (mêmes props). */}
+      <div className="relative flex min-h-0 flex-1">
+        <Chat
+          portrait
+          alerte={sectionIndex / (sections.length - 1)}
+          className="hidden w-[17rem] shrink-0 border-0 border-r shadow-none lg:flex xl:w-[23rem]"
+        />
+        <div className="relative flex min-h-0 min-w-0 flex-1 flex-col">
+          <Couloir2D
+            section={section}
+            oeuvres={oeuvresDeSection(section.id)}
+            cartes={cartes}
+            reduireEffets={reduireEffets}
+            onChoisirOeuvre={setOeuvreOuverte}
+            onSuivante={() =>
+              sectionIndex === sections.length - 1 ? actions.sortir() : changerSection(sectionIndex + 1)
+            }
+            onPrecedente={() => changerSection(sectionIndex - 1)}
+            estPremiere={sectionIndex === 0}
+            estDerniere={sectionIndex === sections.length - 1}
+          />
+        </div>
+        {/* Écran plus petit : Unit-46 flotte en bas à gauche. Toujours monté : c'est lui qui réagit aux salles. */}
+        <Mascotte className="absolute bottom-5 left-5 z-30 lg:hidden" />
+      </div>
+
+      <VueOeuvre
+        oeuvre={oeuvreOuverte}
+        onFermer={fermerOeuvre}
+        onOuvrirTablette={() => {
+          fermerOeuvre();
+          setTablette(true);
+        }}
+      />
+      <Tablette
+        ouverte={tablette}
+        onFermer={fermerTablette}
+        onAller={(i) => {
+          setTablette(false);
+          changerSection(i);
+        }}
+      />
+      {transition && <Transition {...transition} reduire={reduireEffets} onFin={finTransition} />}
+      {recommencer}
+    </div>
+  );
+}

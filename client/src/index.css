@@ -7,64 +7,81 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
 @import '@fontsource-variable/inter';
+@import '@fontsource-variable/newsreader/opsz.css';
+@import '@fontsource-variable/newsreader/opsz-italic.css';
+@import '@fontsource/ibm-plex-mono/400.css';
+@import '@fontsource/ibm-plex-mono/500.css';
+@import '@fontsource/vt323/400.css';
 
-/* Nos couleurs (mode clair). Pour changer le look de tout le site : c'est ici. */
+/* Direction artistique « musée » : papier, encre, et un seul rouge, celui de la machine.
+   Le rouge (--signal) est réservé à l'IA et à ce qui dérape : ne pas l'utiliser pour décorer.
+   Mode clair = le musée institutionnel. Mode sombre = la même chose, éclairage de nuit. */
 :root {
-  --radius: 0.5rem;
-  --background: #f7f7fb;
-  --foreground: #1b1d29;
-  --card: #ffffff;
-  --card-foreground: #1b1d29;
-  --popover: #ffffff;
-  --popover-foreground: #1b1d29;
-  --primary: #3554d1;
-  --primary-foreground: #ffffff;
-  --secondary: #eceef5;
-  --secondary-foreground: #1b1d29;
-  --muted: #eceef5;
-  --muted-foreground: #5d6275;
-  --accent: #eceef5;
-  --accent-foreground: #1b1d29;
-  --destructive: #b3261e;
-  --success: #1f7a4d;
-  --border: #dcdfe8;
-  --input: #dcdfe8;
-  --ring: #3554d1;
+  --radius: 0.25rem;
+  --background: #f2efe8;
+  --foreground: #161514;
+  --card: #f8f6f1;
+  --card-foreground: #161514;
+  --popover: #f8f6f1;
+  --popover-foreground: #161514;
+  --primary: #161514;
+  --primary-foreground: #f2efe8;
+  --secondary: #e4dfd4;
+  --secondary-foreground: #161514;
+  --muted: #e4dfd4;
+  --muted-foreground: #615c52;
+  --accent: #e4dfd4;
+  --accent-foreground: #161514;
+  --destructive: #b3121f;
+  --success: #2f6b45;
+  --border: #d3ccbd;
+  --input: #c9c1b0;
+  --ring: #161514;
+  --signal: #c8102e;
+  /* Raretés */
+  --commune: #8a8478;
+  --rare: #2c55c9;
+  --epique: #7a3cc2;
+  --legendaire: #c9930c;
   /* Graphiques (components/ui/chart) */
-  --chart-1: #3554d1;
-  --chart-2: #1f9d6b;
-  --chart-3: #e8a33d;
-  --chart-4: #c2410c;
-  --chart-5: #8b5cf6;
+  --chart-1: #161514;
+  --chart-2: #2c55c9;
+  --chart-3: #c9930c;
+  --chart-4: #c8102e;
+  --chart-5: #7a3cc2;
 }
 
-/* Mode sombre : suit le réglage du système. */
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #12141c;
-    --foreground: #e8eaf2;
-    --card: #1c1f2b;
-    --card-foreground: #e8eaf2;
-    --popover: #1c1f2b;
-    --popover-foreground: #e8eaf2;
-    --primary: #8ea2ff;
-    --primary-foreground: #12141c;
-    --secondary: #2a2e3d;
-    --secondary-foreground: #e8eaf2;
-    --muted: #2a2e3d;
-    --muted-foreground: #a0a5b8;
-    --accent: #2a2e3d;
-    --accent-foreground: #e8eaf2;
-    --destructive: #ff8a80;
-    --success: #6fd39f;
-    --border: #2e3344;
-    --input: #2e3344;
-    --ring: #8ea2ff;
-    --chart-1: #8ea2ff;
-    --chart-2: #6fd39f;
-    --chart-3: #f5c26b;
-    --chart-4: #fb923c;
-    --chart-5: #c4b5fd;
+    --background: #0f0f0e;
+    --foreground: #ebe7de;
+    --card: #171615;
+    --card-foreground: #ebe7de;
+    --popover: #1b1a18;
+    --popover-foreground: #ebe7de;
+    --primary: #ebe7de;
+    --primary-foreground: #0f0f0e;
+    --secondary: #252320;
+    --secondary-foreground: #ebe7de;
+    --muted: #252320;
+    --muted-foreground: #9c968a;
+    --accent: #252320;
+    --accent-foreground: #ebe7de;
+    --destructive: #ff6b6b;
+    --success: #7cc79a;
+    --border: #2d2b27;
+    --input: #3a3732;
+    --ring: #ebe7de;
+    --signal: #ff3b4e;
+    --commune: #a39d90;
+    --rare: #6f93ff;
+    --epique: #b383f0;
+    --legendaire: #f0bd3a;
+    --chart-1: #ebe7de;
+    --chart-2: #6f93ff;
+    --chart-3: #f0bd3a;
+    --chart-4: #ff3b4e;
+    --chart-5: #b383f0;
   }
 }
 
@@ -94,7 +111,15 @@
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
+  --color-signal: var(--signal);
+  --color-commune: var(--commune);
+  --color-rare: var(--rare);
+  --color-epique: var(--epique);
+  --color-legendaire: var(--legendaire);
   --font-sans: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-serif: 'Newsreader Variable', Georgia, 'Times New Roman', serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  --font-pixel: 'VT323', 'IBM Plex Mono', ui-monospace, monospace;
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -174,7 +199,7 @@
   }
   /* Tailwind remet les titres à zéro : on garde des tailles lisibles par défaut. */
   h1 {
-    @apply mb-6 text-3xl font-bold tracking-tight;
+    @apply mb-6 text-3xl font-semibold tracking-tight;
   }
   h2 {
     @apply mb-3 text-xl font-semibold;
@@ -184,12 +209,454 @@
   }
   /* Liens dans le texte (pas les boutons-liens <Button asChild>, qui ont data-slot). */
   a:not([data-slot]) {
-    @apply text-primary underline-offset-4 hover:underline;
+    @apply text-foreground underline decoration-foreground/30 underline-offset-4 hover:decoration-foreground;
   }
   code {
     @apply rounded bg-muted px-1 py-0.5 text-[0.875em];
   }
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-ring;
+  }
+}
+
+/* Motifs maison du musée. */
+@layer components {
+  /* Petite étiquette en capitales (cartels, numéros d'inventaire, rubriques). */
+  .etiquette {
+    @apply font-mono text-[0.75rem] font-medium tracking-[0.12em] uppercase;
+  }
+  /* Titres éditoriaux. */
+  .titre-serif {
+    @apply font-serif font-normal tracking-[-0.02em];
+    font-optical-sizing: auto;
+  }
+  /* Filet fin, comme sur les cartels de musée. */
+  .filet {
+    @apply border-t border-foreground/80;
+  }
+}
+
+/* Animations du musée (toutes coupées par « réduire les effets » ou prefers-reduced-motion). */
+@keyframes clignote {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes balayage {
+  from {
+    transform: translateY(-100%);
+  }
+  to {
+    transform: translateY(100%);
+  }
+}
+@keyframes pulse-signal {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 0.7;
+  }
+}
+@keyframes tremble {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  25% {
+    transform: translate(0.5px, -0.5px);
+  }
+  50% {
+    transform: translate(-0.5px, 0.5px);
+  }
+  75% {
+    transform: translate(0.5px, 0.5px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Thème « nuit » forcé sur une zone (le jeu, la tablette), quel que soit le réglage du système. */
+.theme-nuit {
+  --background: #0f0f0e;
+  --foreground: #ebe7de;
+  --card: #171615;
+  --card-foreground: #ebe7de;
+  --popover: #1b1a18;
+  --popover-foreground: #ebe7de;
+  --primary: #ebe7de;
+  --primary-foreground: #0f0f0e;
+  --secondary: #252320;
+  --secondary-foreground: #ebe7de;
+  --muted: #252320;
+  --muted-foreground: #9c968a;
+  --accent: #252320;
+  --accent-foreground: #ebe7de;
+  --border: #2d2b27;
+  --input: #3a3732;
+  --ring: #ebe7de;
+  --signal: #ff3b4e;
+  --commune: #a39d90;
+  --rare: #6f93ff;
+  --epique: #b383f0;
+  --legendaire: #f0bd3a;
+  background-color: var(--background);
+  color: var(--foreground);
+}
+
+/* Zones toujours sombres (tapis de la roue, carte gagnée en plein écran) : couleurs de rareté de la version nuit
+   quel que soit le thème (en thème clair, « Rare » tombait à 2:1 de contraste sur le vert). */
+.raretes-nuit {
+  --commune: #a39d90;
+  --rare: #6f93ff;
+  --epique: #b383f0;
+  --legendaire: #f0bd3a;
+}
+
+/* Moniteur cathodique de l'écran titre : trame, vignette et lueur du phosphore.
+   .crt-anime ajoute le scintillement et la ligne de balayage (retirés si « réduire les effets »). */
+.crt-ecran {
+  --phosphore: #ece4cf;
+  position: relative;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 45%, #1b1a17 0%, #0d0c0b 70%, #050505 100%);
+  color: var(--phosphore);
+  text-shadow:
+    0 0 1px rgb(236 228 207 / 0.9),
+    0 0 10px rgb(236 228 207 / 0.25);
+}
+.crt-ecran::before,
+.crt-ecran::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+}
+.crt-ecran::before {
+  background: repeating-linear-gradient(to bottom, rgb(0 0 0 / 0.28) 0 1px, transparent 1px 3px);
+}
+.crt-ecran::after {
+  background: radial-gradient(ellipse at center, transparent 55%, rgb(0 0 0 / 0.65) 100%);
+  box-shadow: inset 0 0 70px rgb(0 0 0 / 0.8);
+}
+.crt-anime {
+  animation: crt-scintille 6s steps(1) infinite;
+}
+.crt-balayage {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 18%;
+  pointer-events: none;
+  z-index: 4;
+  background: linear-gradient(to bottom, transparent, rgb(236 228 207 / 0.05), transparent);
+  animation: crt-descend 7s linear infinite;
+}
+@keyframes crt-descend {
+  from {
+    top: -20%;
+  }
+  to {
+    top: 110%;
+  }
+}
+@keyframes crt-scintille {
+  0%,
+  96%,
+  100% {
+    opacity: 1;
+  }
+  97% {
+    opacity: 0.93;
+  }
+  98% {
+    opacity: 0.98;
+  }
+}
+@keyframes crt-allume {
+  0% {
+    transform: scale(1, 0.004);
+    filter: brightness(4);
+  }
+  40% {
+    transform: scale(1, 0.004);
+    filter: brightness(4);
+  }
+  70% {
+    transform: scale(1, 1);
+    filter: brightness(1.6);
+  }
+  100% {
+    transform: scale(1, 1);
+    filter: brightness(1);
+  }
+}
+.crt-allumage {
+  animation: crt-allume 700ms ease-out both;
+}
+
+/* --- Cartes à collectionner : un style par rareté (Carte.jsx, data-rarete) ---
+   commune : cadre uni · rare : cadre guilloché · épique : cadre en losanges + un reflet à l'apparition
+   légendaire : feuille d'or qui ondule, reflet en boucle, halo ; dans la popup : rayons et éclats.
+   Les animations ne sont posées que si « réduire les effets » est coupé (classe .carte-anime). */
+.carte-face[data-rarete='rare'] {
+  background-image: repeating-linear-gradient(135deg, rgb(255 255 255 / 0.13) 0 1px, transparent 1px 5px);
+}
+.carte-face[data-rarete='epique'] {
+  background-image:
+    repeating-linear-gradient(45deg, rgb(255 255 255 / 0.12) 0 1px, transparent 1px 7px),
+    repeating-linear-gradient(-45deg, rgb(255 255 255 / 0.12) 0 1px, transparent 1px 7px);
+}
+.carte-face[data-rarete='legendaire'] {
+  background-image: linear-gradient(
+    115deg,
+    #7a5605,
+    #f3d27a 20%,
+    #a8770a 38%,
+    #fbe9b0 52%,
+    #9c6d08 70%,
+    #f0c44c 88%,
+    #7a5605
+  );
+  background-size: 300% 300%;
+  background-position: 0% 50%;
+}
+.carte-anime .carte-face[data-rarete='legendaire'] {
+  animation: carte-or 7s ease-in-out infinite alternate;
+}
+@keyframes carte-or {
+  to {
+    background-position: 100% 50%;
+  }
+}
+
+/* Reflet : une bande de lumière qui traverse la carte. */
+.carte-reflet {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  border-radius: inherit;
+  overflow: hidden;
+}
+.carte-reflet::before {
+  content: '';
+  position: absolute;
+  inset: -20% -60%;
+  background: linear-gradient(100deg, transparent 42%, rgb(255 255 255 / 0.55) 50%, transparent 58%);
+  mix-blend-mode: soft-light;
+  transform: translateX(-80%);
+}
+.carte-anime .carte-reflet[data-rarete='epique']::before {
+  animation: carte-reflet 2.4s 0.6s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+.carte-anime .carte-reflet[data-rarete='legendaire']::before {
+  animation: carte-reflet 4.2s 0.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+@keyframes carte-reflet {
+  0% {
+    transform: translateX(-80%);
+  }
+  40%,
+  100% {
+    transform: translateX(80%);
+  }
+}
+
+/* Halo derrière la carte. */
+.carte-anime .carte-halo[data-rarete='epique'] {
+  animation: carte-halo 3s ease-in-out infinite;
+  --halo: rgb(179 131 240 / 0.45);
+}
+.carte-anime .carte-halo[data-rarete='legendaire'] {
+  animation: carte-halo 2.4s ease-in-out infinite;
+  --halo: rgb(240 189 58 / 0.55);
+}
+@keyframes carte-halo {
+  0%,
+  100% {
+    box-shadow:
+      0 30px 80px rgb(0 0 0 / 0.6),
+      0 0 30px var(--halo);
+  }
+  50% {
+    box-shadow:
+      0 30px 80px rgb(0 0 0 / 0.6),
+      0 0 70px var(--halo);
+  }
+}
+
+/* Survol : la carte penche vers la souris, se soulève, et une lueur suit le pointeur (Carte.jsx). */
+.carte-inclinaison {
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 500ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.carte-anime .carte-inclinaison[data-survol] {
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(1.03);
+  transition: transform 120ms ease-out;
+}
+.carte-lueur {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  border-radius: inherit;
+  background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgb(255 255 255 / 0.4), transparent 45%);
+  mix-blend-mode: soft-light;
+  opacity: 0;
+  transition: opacity 300ms;
+}
+.carte-anime [data-survol] .carte-lueur {
+  opacity: 1;
+}
+
+/* Popup : la carte arrive de profil et pivote face au joueur ; plus haut et plus fort pour épique et légendaire.
+   Ensuite elle flotte doucement (arrêté au survol, où elle suit la souris). */
+.carte-anime .carte-arrivee {
+  animation:
+    carte-arrivee 900ms cubic-bezier(0.2, 0.8, 0.2, 1) both,
+    carte-flotte 5s 900ms ease-in-out infinite;
+}
+.carte-anime .carte-arrivee[data-rarete='epique'],
+.carte-anime .carte-arrivee[data-rarete='legendaire'] {
+  animation:
+    carte-arrivee-forte 1300ms cubic-bezier(0.2, 0.8, 0.2, 1) both,
+    carte-flotte 5s 1300ms ease-in-out infinite;
+}
+.carte-anime .carte-arrivee:hover {
+  animation-play-state: running, paused;
+}
+@keyframes carte-arrivee {
+  0% {
+    opacity: 0;
+    transform: perspective(1200px) translateY(70px) rotateY(-85deg) rotateZ(-6deg) scale(0.85);
+  }
+  60% {
+    opacity: 1;
+    transform: perspective(1200px) translateY(-6px) rotateY(8deg) rotateZ(1deg) scale(1.01);
+  }
+  100% {
+    transform: perspective(1200px);
+  }
+}
+@keyframes carte-arrivee-forte {
+  0% {
+    opacity: 0;
+    transform: perspective(1200px) translateY(160px) rotateY(-90deg) rotateZ(-12deg) scale(0.45);
+    filter: brightness(3);
+  }
+  45% {
+    opacity: 1;
+    transform: perspective(1200px) translateY(-24px) rotateY(14deg) rotateZ(2deg) scale(1.08);
+    filter: brightness(1.5);
+  }
+  70% {
+    transform: perspective(1200px) translateY(4px) rotateY(-4deg) rotateZ(-0.5deg) scale(0.99);
+  }
+  100% {
+    transform: perspective(1200px);
+    filter: none;
+  }
+}
+@keyframes carte-flotte {
+  0%,
+  100% {
+    translate: 0 0;
+    rotate: 0deg;
+  }
+  50% {
+    translate: 0 -8px;
+    rotate: 0.6deg;
+  }
+}
+
+/* Légendaire : éclair blanc, rayons qui tournent, éclats qui montent. */
+.carte-eclair {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: #fff7dc;
+  animation: carte-eclair 700ms ease-out both;
+}
+@keyframes carte-eclair {
+  from {
+    opacity: 0.85;
+  }
+  to {
+    opacity: 0;
+  }
+}
+.carte-rayons {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 150vmax;
+  height: 150vmax;
+  margin: -75vmax 0 0 -75vmax;
+  pointer-events: none;
+  background: repeating-conic-gradient(rgb(240 189 58 / 0.13) 0deg 6deg, transparent 6deg 18deg);
+  mask-image: radial-gradient(circle, #000 8%, transparent 45%);
+  animation:
+    carte-tourne 40s linear infinite,
+    carte-apparait 1.2s ease-out both;
+}
+@keyframes carte-tourne {
+  to {
+    rotate: 360deg;
+  }
+}
+@keyframes carte-apparait {
+  from {
+    opacity: 0;
+    scale: 0.6;
+  }
+}
+.carte-eclat {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  rotate: 45deg;
+  background: #f7d779;
+  box-shadow: 0 0 8px #f0bd3a;
+  pointer-events: none;
+  opacity: 0;
+  animation: carte-eclat var(--duree, 3s) var(--delai, 0s) ease-out infinite;
+}
+@keyframes carte-eclat {
+  0% {
+    opacity: 0;
+    transform: translateY(0) scale(0.4);
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-140px) scale(1);
+  }
+}
+
+/* Chat : chargement du modèle / attente du premier token (Chat.jsx, <Points>). */
+@keyframes points-charge {
+  0% {
+    opacity: 1;
+  }
+  33%,
+  100% {
+    opacity: 0.2;
   }
 }

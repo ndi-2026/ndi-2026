@@ -2,7 +2,7 @@
 // Recto : numéro, rareté, image, année, titre, auteur. Verso : la description (même longue, elle défile) et l'article.
 // Pas de salle sur la carte. Le design dépend seulement de la rareté (cadre, pastilles, reflets : index.css, .carte-face).
 // Clic, Entrée ou Espace sur la carte : la retourne. « Réduire les effets » : pas de rotation, simple bascule.
-import { useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { cn } from '@/lib/utils';
 import { LIBELLES_RARETE } from '../regles.js';
 import Cadre from './Cadre.jsx';
@@ -30,7 +30,7 @@ function Face({ rarete, couleur, encre, pied, className, children }) {
     <div
       data-rarete={rarete}
       className={cn(
-        'carte-face absolute inset-0 flex flex-col overflow-hidden rounded-[18px] p-[10px] pb-0 [backface-visibility:hidden]',
+        'carte-face absolute inset-0 flex flex-col overflow-hidden rounded-[18px] p-[10px] pb-0 [-webkit-backface-visibility:hidden] [backface-visibility:hidden]',
         className,
       )}
       style={{ backgroundColor: couleur }}
@@ -65,6 +65,16 @@ export default function Carte({ oeuvre, retournee = false, onRetourner, reduire 
   // Couleur du texte sur le papier : l'or pur est trop clair pour être lu, on prend un or bruni.
   const encre = rarete === 'legendaire' ? '#8a6206' : couleur;
   const libelle = LIBELLES_RARETE[oeuvre.rarete];
+
+  // Face affichée : l'autre face est masquée à mi-rotation, quand la carte est de profil (transition symétrique,
+  // 300 ms sur 600). On ne compte pas seulement sur backface-visibility, que certains navigateurs ignorent
+  // (on voyait alors le recto à l'envers).
+  const [faceVerso, setFaceVerso] = useState(retournee);
+  useEffect(() => {
+    if (reduire) return setFaceVerso(retournee);
+    const id = setTimeout(() => setFaceVerso(retournee), 300);
+    return () => clearTimeout(id);
+  }, [retournee, reduire]);
 
   // Survol : la carte penche vers la souris et une lueur suit le pointeur (variables CSS lues par index.css).
   const inclinaison = useRef(null);
@@ -121,7 +131,7 @@ export default function Carte({ oeuvre, retournee = false, onRetourner, reduire 
           className="carte-halo relative size-full cursor-pointer rounded-[18px] shadow-[0_30px_80px_rgba(0,0,0,0.6)] outline-none [transform-style:preserve-3d] focus-visible:ring-2 focus-visible:ring-[#ebe7de] focus-visible:ring-offset-4 focus-visible:ring-offset-[#050505]"
           style={{
             transform: !reduire && retournee ? 'rotateY(180deg)' : 'none',
-            transition: reduire ? 'none' : 'transform 600ms cubic-bezier(0.3, 0.7, 0.2, 1)',
+            transition: reduire ? 'none' : 'transform 600ms cubic-bezier(0.65, 0, 0.35, 1)',
           }}
         >
           {/* --- Recto --- */}
@@ -135,7 +145,7 @@ export default function Carte({ oeuvre, retournee = false, onRetourner, reduire 
                 <span aria-hidden>Retourner ↻</span>
               </>
             }
-            className={cn(reduire && retournee && 'invisible')}
+            className={cn(faceVerso && 'invisible')}
           >
             <header className="flex items-center justify-between px-4 pt-4 pb-2.5 font-mono text-[11px] tracking-[0.16em] uppercase">
               <span>{numeroCarte(oeuvre)}</span>
@@ -171,7 +181,7 @@ export default function Carte({ oeuvre, retournee = false, onRetourner, reduire 
                 <span aria-hidden>↻</span>
               </>
             }
-            className={cn(!reduire && '[transform:rotateY(180deg)]', reduire && !retournee && 'invisible')}
+            className={cn(!reduire && '[transform:rotateY(180deg)]', !faceVerso && 'invisible')}
           >
             <header
               className="flex items-center justify-between border-b px-4 pt-4 pb-2.5 font-mono text-[11px] tracking-[0.16em] uppercase"

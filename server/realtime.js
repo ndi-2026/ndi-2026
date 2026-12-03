@@ -35,6 +35,7 @@ export function attachRealtime(httpServer, app) {
       const message = {
         id: randomUUID(),
         auteur: socket.data.user?.username ?? 'Anonyme',
+        socketId: socket.id, // pour que l'auteur reconnaisse ses messages
         texte: propre,
         envoyeLe: new Date().toISOString(),
       };

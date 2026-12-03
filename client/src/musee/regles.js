@@ -50,10 +50,17 @@ export function tourDeRoue(oeuvres, cartes, probabilites, alea1 = Math.random(),
   return { rarete, oeuvre: pool[Math.floor(alea2 * pool.length)] };
 }
 
+// Le croupier perd patience quand le joueur a plus de la moitié des cartes : modèle « nova-croupier-enerve »
+// côté LLM, Unit-46 dessiné fâché et répliques écrites bougonnes.
+export function croupierEnerve(cartes, oeuvres) {
+  return cartes.length > oeuvres.length / 2;
+}
+
 // Recharge : +1 jeton toutes les `rechargeSecondes`, plafonné à `jetonsMax`.
 // `depuis` = date (ms) du dernier gain compté. Renvoie le nouveau nombre et la nouvelle date de référence.
+// Plein : rien ne change (le chrono repart au premier jeton dépensé, voir actions.tournerRoue).
 export function recharger({ jetons, depuis }, { jetonsMax, rechargeSecondes }, maintenant = Date.now()) {
-  if (jetons >= jetonsMax) return { jetons, depuis: maintenant };
+  if (jetons >= jetonsMax) return { jetons, depuis };
   const pas = rechargeSecondes * 1000;
   const gagnes = Math.floor((maintenant - depuis) / pas);
   if (gagnes <= 0) return { jetons, depuis };

@@ -90,6 +90,22 @@ function PetitEcran({ onContinuer }) {
   );
 }
 
+// Les deux remises à zéro du menu Options (et du bilan), confirmées avant d'effacer.
+const EFFACEMENTS = {
+  tout: {
+    titre: 'Recommencer la visite ?',
+    texte: 'Vos cartes, jetons et le chat seront effacés. On ne peut pas revenir en arrière.',
+    bouton: 'Tout effacer et recommencer',
+    faire: actions.recommencer,
+  },
+  cartes: {
+    titre: 'Effacer toutes les cartes ?',
+    texte: 'Les descriptions se verrouillent à nouveau. Jetons, salles visitées et chat sont gardés.',
+    bouton: 'Effacer les cartes',
+    faire: actions.effacerCartes,
+  },
+};
+
 const boutonBarre =
   'inline-flex h-8 items-center gap-2 px-2.5 font-mono text-[11px] tracking-[0.12em] uppercase hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-white aria-pressed:bg-white/15';
 
@@ -100,14 +116,23 @@ export default function Musee() {
   const [tablette, setTablette] = useState(false);
   const [transition, setTransition] = useState(null);
   const [confirmer, setConfirmer] = useState(false);
+  const [aEffacer, setAEffacer] = useState('tout'); // gardé à la fermeture : le texte ne change pas pendant l'animation
+  const demanderEffacement = (quoi) => {
+    setAEffacer(quoi);
+    setConfirmer(true);
+  };
   const [mobileOk, setMobileOk] = useState(false);
 
   const fermerTablette = useCallback(() => setTablette(false), []);
   const finTransition = useCallback(() => setTransition(null), []);
 
   useEffect(() => {
-    document.title = finVisite ? 'Fin de visite · Musée 2046' : `Salle ${section.numero} · Musée 2046`;
-  }, [section.numero, finVisite]);
+    document.title = !introVue
+      ? 'Accueil · Musée 2046'
+      : finVisite
+        ? 'Fin de visite · Musée 2046'
+        : `Salle ${section.numero} · Musée 2046`;
+  }, [section.numero, finVisite, introVue]);
 
   // Raccourci T : sortir/ranger la tablette (sauf en train d'écrire ou hors du couloir).
   useEffect(() => {
@@ -138,10 +163,8 @@ export default function Musee() {
     <Dialog open={confirmer} onOpenChange={setConfirmer}>
       <DialogContent className="rounded-none">
         <DialogHeader>
-          <DialogTitle className="titre-serif text-2xl">Recommencer la visite ?</DialogTitle>
-          <DialogDescription>
-            Vos cartes, jetons et le chat seront effacés. On ne peut pas revenir en arrière.
-          </DialogDescription>
+          <DialogTitle className="titre-serif text-2xl">{EFFACEMENTS[aEffacer].titre}</DialogTitle>
+          <DialogDescription>{EFFACEMENTS[aEffacer].texte}</DialogDescription>
         </DialogHeader>
         <DialogFooter>
           <DialogClose asChild>
@@ -153,12 +176,12 @@ export default function Musee() {
             variant="destructive"
             className="rounded-none"
             onClick={() => {
-              actions.recommencer();
+              EFFACEMENTS[aEffacer].faire();
               setConfirmer(false);
               setTablette(false);
             }}
           >
-            Tout effacer et recommencer
+            {EFFACEMENTS[aEffacer].bouton}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -169,7 +192,7 @@ export default function Musee() {
   if (finVisite)
     return (
       <>
-        <Bilan onRecommencer={() => setConfirmer(true)} />
+        <Bilan onRecommencer={() => demanderEffacement('tout')} />
         {recommencer}
       </>
     );
@@ -239,8 +262,20 @@ export default function Musee() {
                 Mode jury (jetons illimités)
               </DropdownMenuCheckboxItem>
               <DropdownMenuSeparator />
+              <DropdownMenuLabel className="etiquette opacity-60">Collection</DropdownMenuLabel>
+              <DropdownMenuItem onSelect={actions.debloquerCartes} disabled={cartes.length === oeuvres.length}>
+                Débloquer toutes les cartes
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                variant="destructive"
+                onSelect={() => demanderEffacement('cartes')}
+                disabled={!cartes.length}
+              >
+                Effacer toutes les cartes
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
               <DropdownMenuItem onSelect={actions.sortir}>Terminer la visite</DropdownMenuItem>
-              <DropdownMenuItem variant="destructive" onSelect={() => setConfirmer(true)}>
+              <DropdownMenuItem variant="destructive" onSelect={() => demanderEffacement('tout')}>
                 Recommencer depuis le début
               </DropdownMenuItem>
             </DropdownMenuContent>

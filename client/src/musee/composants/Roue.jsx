@@ -10,7 +10,7 @@
 import { useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { replique } from '../mascotte/mascotteApi.js';
+import { annonceCroupier, repliqueCroupier } from '../mascotte/mascotteApi.js';
 import { LIBELLES_RARETE, probabilitesEnJeu, RARETES } from '../regles.js';
 import { actions, oeuvres, reglesRoue, useMusee } from '../store.js';
 import CartePopup from './CartePopup.jsx';
@@ -83,7 +83,7 @@ export default function Roue({ compact = false, className }) {
   function tourner() {
     const res = actions.tournerRoue();
     if (!res) {
-      actions.messageMascotte(replique('croupier.vide'));
+      actions.messageMascotte(repliqueCroupier('vide'), 'croupier');
       return;
     }
     if (!res.oeuvre) return;
@@ -96,7 +96,7 @@ export default function Roue({ compact = false, className }) {
     setCartesDessin(cartes);
     setRotation(base + tours * 360 + (360 - cible));
     setEnCours(true);
-    actions.messageMascotte(replique('croupier.lance'));
+    annonceCroupier('tour'); // « Rien ne va plus » du LLM, ou réplique écrite s'il tarde
     // Pas lié au montage du composant : si on range la tablette en plein tour, la carte est quand même gagnée.
     setTimeout(() => {
       actions.validerTirage(res); // pas de message au résultat : la carte parle d'elle-même
@@ -116,7 +116,7 @@ export default function Roue({ compact = false, className }) {
   return (
     <div className={cn('flex w-full flex-col items-center gap-3', className)}>
       <div
-        className="relative grid w-full justify-items-center gap-4 rounded-[18px] border border-black/60 px-4 pt-5 pb-4 text-[#ebe7de] shadow-[inset_0_0_60px_rgba(0,0,0,0.55)]"
+        className="tapis-roue relative grid w-full justify-items-center gap-4 rounded-[18px] border border-black/60 px-4 pt-5 pb-4 text-[#ebe7de] shadow-[inset_0_0_60px_rgba(0,0,0,0.55)]"
         style={{
           backgroundColor: '#14392b',
           backgroundImage:
@@ -236,8 +236,9 @@ export default function Roue({ compact = false, className }) {
                 : 'Lancer · 1 jeton'}
         </Button>
 
-        {/* Probabilités fixes ; une rareté épuisée est barrée (elle n'est plus sur la roue). */}
-        <dl className="m-0 grid w-full grid-cols-4 border-t border-white/15 pt-3 text-center">
+        {/* Probabilités fixes ; une rareté épuisée est barrée (elle n'est plus sur la roue).
+            Fond assombri sous les petits libellés colorés : contraste ≥ 5:1. */}
+        <dl className="m-0 grid w-full grid-cols-4 rounded-md bg-black/30 py-2 text-center">
           {RARETES.map((r) => {
             const epuisee = !(r in probas);
             return (

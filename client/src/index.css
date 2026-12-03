@@ -317,6 +317,15 @@
   color: var(--foreground);
 }
 
+/* Tapis de la roue : toujours sombre, donc toujours les couleurs de rareté de la version nuit
+   (en thème clair, « Rare » tombait à 2:1 de contraste sur le vert). */
+.tapis-roue {
+  --commune: #a39d90;
+  --rare: #6f93ff;
+  --epique: #b383f0;
+  --legendaire: #f0bd3a;
+}
+
 /* Moniteur cathodique de l'écran titre : trame, vignette et lueur du phosphore.
    .crt-anime ajoute le scintillement et la ligne de balayage (retirés si « réduire les effets »). */
 .crt-ecran {

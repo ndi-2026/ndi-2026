@@ -1,6 +1,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { tirerRarete, raretesEnJeu, probabilitesEnJeu, tourDeRoue, recharger, secondesAvantJeton } from './regles.js';
+import {
+  tirerRarete,
+  raretesEnJeu,
+  probabilitesEnJeu,
+  tourDeRoue,
+  recharger,
+  secondesAvantJeton,
+  croupierEnerve,
+} from './regles.js';
 
 const P = { commune: 50, rare: 30, epique: 15, legendaire: 5 };
 const O = [
@@ -40,10 +48,17 @@ test('pas de doublon : une carte obtenue ne ressort jamais', () => {
   assert.deepEqual(tourDeRoue(O, [1, 2, 3, 4], P), { rarete: null, oeuvre: null });
 });
 
+test('le croupier s’énerve au-delà de la moitié des cartes', () => {
+  assert.equal(croupierEnerve([1, 2], O), false); // pile la moitié : pas encore
+  assert.equal(croupierEnerve([1, 2, 3], O), true);
+});
+
 test('recharge : 1 jeton par minute, plafond', () => {
   assert.deepEqual(recharger({ jetons: 3, depuis: 0 }, R, 59_000), { jetons: 3, depuis: 0 });
   assert.deepEqual(recharger({ jetons: 3, depuis: 0 }, R, 150_000), { jetons: 5, depuis: 120_000 });
   assert.equal(recharger({ jetons: 9, depuis: 0 }, R, 600_000).jetons, 10);
+  // plein : rien ne change, sinon le store réécrirait la sauvegarde à chaque seconde
+  assert.deepEqual(recharger({ jetons: 10, depuis: 5 }, R, 600_000), { jetons: 10, depuis: 5 });
   assert.equal(secondesAvantJeton({ jetons: 3, depuis: 0 }, R, 15_000), 45);
   assert.equal(secondesAvantJeton({ jetons: 10, depuis: 0 }, R, 15_000), null);
 });

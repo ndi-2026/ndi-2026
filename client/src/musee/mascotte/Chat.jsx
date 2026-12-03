@@ -1,11 +1,13 @@
 // Le chat avec Unit-46 : historique (sauvegardé dans le store), messages de la mascotte et du visiteur, saisie.
-// Unit-46 écrit quand on arrive et quand on lance la roue ; il répond au visiteur avec le LLM de l'équipe.
-// Tout s'affiche au fil des tokens : la réponse du LLM arrive en flux, les répliques écrites sont « streamées » (flux.js).
+// Unit-46 écrit quand on arrive et quand on lance la roue ; il répond au visiteur avec le LLM de l'équipe,
+// en croupier à la roue (prop croupier) et en guide dans le couloir.
+// Tout s'affiche au fil des mots (flux.js), réponses du LLM comme répliques écrites.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { cn } from '@/lib/utils';
-import { actions, getEtat, mascotte, useMusee } from '../store.js';
+import { croupierEnerve } from '../regles.js';
+import { actions, mascotte, oeuvres, useMusee } from '../store.js';
 import { doitStreamer, marquerAffiche, useFlux } from './flux.js';
-import { discuterMascotte, prechargerMascotte, REPONSES_ACTIVES, useModele } from './mascotteApi.js';
+import { MAX_CARACTERES, repondre, REPONSES_ACTIVES, useStatutMascotte } from './mascotteApi.js';
 import Robot from './Robot.jsx';
 
 const heure = (d) => new Date(d).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
@@ -14,7 +16,7 @@ const Curseur = () => (
   <span aria-hidden className="ml-0.5 inline-block h-3 w-1.5 translate-y-0.5 animate-pulse bg-current" />
 );
 
-// Trois carrés qui s'allument tour à tour : le modèle charge ou réfléchit (fixes si « réduire les effets »).
+// Trois carrés qui s'allument tour à tour : Unit-46 réfléchit (fixes si « réduire les effets »).
 function Points({ reduire }) {
   return (
     <span aria-hidden className="inline-flex items-center gap-1 align-middle">
@@ -46,16 +48,11 @@ export default function Chat({ croupier = false, alerte = 0, onFermer, className
   const chat = useMusee((s) => s.chat);
   const reduire = useMusee((s) => s.reduireEffets);
   const [message, setMessage] = useState('');
-  // Réponse du LLM en train d'arriver : null = rien en cours, '' = on attend le premier token.
-  const [direct, setDirect] = useState(null);
-  const enCours = direct !== null;
-  // Le modèle est chargé au premier affichage du chat ; d'ici là, chargement et saisie bloquée.
-  const modele = useModele();
-  const charge = modele === 'chargement';
-  useEffect(() => {
-    prechargerMascotte();
-  }, []);
-  const annuler = useRef(null);
+  // Une réponse est en route (message du visiteur, arrivée à la roue, tour) : « écrit… », saisie en attente.
+  const { enLigne, ecrit } = useStatutMascotte();
+  const enCours = ecrit > 0;
+  // Au-delà de la moitié des cartes, le croupier est à bout (dessin fâché, modèle énervé côté LLM).
+  const enerve = useMusee((s) => croupier && croupierEnerve(s.cartes, oeuvres));
   const liste = useRef(null);
 
   // Le texte qui arrive pousse la liste : on reste collé en bas.
@@ -69,27 +66,16 @@ export default function Chat({ croupier = false, alerte = 0, onFermer, className
     if (el) el.scrollTo({ top: el.scrollHeight, behavior: reduire ? 'auto' : 'smooth' });
   }, [chat.length, reduire]);
   useEffect(() => {
-    if (direct) suivre();
-  }, [direct, suivre]);
-  // Chat fermé pendant une réponse : on coupe la requête (ce qui est déjà arrivé est gardé).
-  useEffect(() => () => annuler.current?.abort(), []);
+    if (enCours) suivre();
+  }, [enCours, suivre]);
 
-  async function envoyer(e) {
+  function envoyer(e) {
     e.preventDefault();
     const texte = message.trim();
-    if (!texte || enCours || charge) return;
+    if (!texte || enCours) return;
     setMessage('');
     actions.messageVisiteur(texte);
-    if (!REPONSES_ACTIVES) return;
-    setDirect('');
-    annuler.current = new AbortController();
-    const { texte: reponse, source } = await discuterMascotte(getEtat().chat, {
-      onToken: setDirect,
-      signal: annuler.current.signal,
-    });
-    const date = actions.messageMascotte(reponse);
-    if (source === 'llm') marquerAffiche(date); // déjà affichée token par token
-    setDirect(null);
+    if (REPONSES_ACTIVES) repondre(texte, croupier ? 'croupier' : 'guide');
   }
 
   return (
@@ -101,7 +87,14 @@ export default function Chat({ croupier = false, alerte = 0, onFermer, className
       )}
     >
       <header className="flex shrink-0 items-center gap-3 border-b border-[#ebe7de]/15 px-3 py-2">
-        <Robot croupier={croupier} alerte={alerte} parle={enCours} anime={!reduire} className="w-9 shrink-0" />
+        <Robot
+          croupier={croupier}
+          enervee={croupier ? enerve : undefined}
+          alerte={alerte}
+          parle={enCours}
+          anime={!reduire}
+          className="w-9 shrink-0"
+        />
         <div className="min-w-0 flex-1">
           <p className="m-0 text-sm">{mascotte.nom}</p>
           <p className="m-0 flex items-center gap-1.5 text-[10px] tracking-[0.14em] uppercase opacity-60">
@@ -109,18 +102,18 @@ export default function Chat({ croupier = false, alerte = 0, onFermer, className
               aria-hidden
               className={cn(
                 'size-1.5 rounded-full',
-                charge ? 'bg-[#e0c27a]' : modele === 'indisponible' ? 'bg-[#ebe7de]/40' : 'bg-[#5fd068]',
+                enLigne ? 'bg-[#5fd068]' : 'bg-[#ebe7de]/40',
               )}
             />
-            {charge
-              ? 'connexion…'
-              : enCours
-                ? 'écrit…'
-                : modele === 'indisponible'
-                  ? 'hors ligne'
-                  : croupier
-                    ? 'croupier · en ligne'
-                    : 'conservateur · en ligne'}
+            {enCours
+              ? 'écrit…'
+              : !enLigne
+                ? 'hors ligne'
+                : croupier
+                  ? enerve
+                    ? 'croupier · à cran'
+                    : 'croupier · en ligne'
+                  : 'conservateur · en ligne'}
           </p>
         </div>
         {onFermer && (
@@ -140,7 +133,7 @@ export default function Chat({ croupier = false, alerte = 0, onFermer, className
         aria-live="polite"
         aria-relevant="additions"
       >
-        {!chat.length && !enCours && !charge && (
+        {!chat.length && !enCours && (
           <li className="m-auto list-none text-center text-xs opacity-50">{mascotte.nom} n'a encore rien dit.</li>
         )}
         {chat.map((m, i) => {
@@ -164,24 +157,11 @@ export default function Chat({ croupier = false, alerte = 0, onFermer, className
             </li>
           );
         })}
-        {charge && (
-          <li className="flex list-none items-center gap-3 border border-dashed border-[#ebe7de]/20 px-3 py-2.5 text-xs opacity-80">
-            <Points reduire={reduire} />
-            <span>{mascotte.nom} se réveille · chargement du modèle</span>
-          </li>
-        )}
         {enCours && (
           <li className="flex max-w-[88%] list-none flex-col gap-0.5" aria-busy="true">
             <span className="text-[10px] tracking-wider opacity-45">{mascotte.nom} · maintenant</span>
-            <span className="border border-[#ebe7de]/15 bg-[#ebe7de]/[0.06] px-3 py-2 whitespace-pre-line">
-              {direct ? (
-                <>
-                  {direct}
-                  <Curseur />
-                </>
-              ) : (
-                <Points reduire={reduire} />
-              )}
+            <span className="border border-[#ebe7de]/15 bg-[#ebe7de]/[0.06] px-3 py-2">
+              <Points reduire={reduire} />
             </span>
           </li>
         )}
@@ -199,15 +179,14 @@ export default function Chat({ croupier = false, alerte = 0, onFermer, className
           value={message}
           onChange={(e) => setMessage(e.target.value)}
           onKeyDown={(e) => e.stopPropagation()}
-          placeholder={charge ? 'chargement du modèle…' : `écrire à ${mascotte.nom}`}
-          disabled={charge}
-          maxLength={1000}
+          placeholder={`écrire à ${mascotte.nom}`}
+          maxLength={MAX_CARACTERES}
           autoComplete="off"
-          className="min-w-0 flex-1 bg-transparent px-2 py-2.5 outline-none placeholder:text-[#ebe7de]/30 disabled:cursor-wait"
+          className="min-w-0 flex-1 bg-transparent px-2 py-2.5 outline-none placeholder:text-[#ebe7de]/30"
         />
         <button
           type="submit"
-          disabled={enCours || charge || !message.trim()}
+          disabled={enCours || !message.trim()}
           className="border-l border-[#ebe7de]/15 px-3 text-[11px] tracking-[0.14em] uppercase hover:bg-[#ebe7de]/10 disabled:opacity-40"
         >
           Envoyer

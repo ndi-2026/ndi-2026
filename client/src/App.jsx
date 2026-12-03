@@ -14,6 +14,9 @@ import Exemple from './pages/Exemple.jsx';
 import NotFound from './pages/NotFound.jsx';
 import APropos from './pages/APropos.jsx';
 
+// Titre de l'onglet des pages « site » (l'écran titre et le musée ont le leur).
+const TITRES = { '/a-propos': 'À propos', '/equipe': 'L’équipe', '/exemple': 'Exemple API', '/composants': 'Composants' };
+
 // Page lourde (toute la démo du design system) : chargée seulement quand on l'ouvre.
 const Composants = lazy(() => import('./pages/Composants.jsx'));
 // Le jeu, en plein écran (sans header ni footer).
@@ -27,6 +30,9 @@ function Site() {
     if (hash) document.getElementById(hash.slice(1))?.scrollIntoView();
     else window.scrollTo(0, 0);
   }, [pathname, hash]);
+  useEffect(() => {
+    document.title = `${TITRES[pathname] ?? 'Salle introuvable'} · Musée 2046`;
+  }, [pathname]);
   return (
     <div className="flex min-h-svh flex-col">
       <Header />

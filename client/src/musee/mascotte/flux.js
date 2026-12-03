@@ -1,5 +1,5 @@
-// Affichage « au fil des tokens » : les répliques écrites de Unit-46 apparaissent morceau par morceau,
-// comme une réponse de LLM qui arrive en flux (les vraies réponses du LLM, elles, arrivent déjà ainsi).
+// Affichage « au fil des tokens » : les messages de Unit-46 (réponses du LLM, qui arrivent d'un bloc, et répliques
+// écrites) apparaissent morceau par morceau, comme une réponse de LLM qui arrive en flux.
 import { useEffect, useState } from 'react';
 
 // Découpe à la manière d'un tokenizer : mots avec leur espace, les mots longs en morceaux de 2 à 5 lettres.

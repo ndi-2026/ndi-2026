@@ -57,8 +57,9 @@ export default function App() {
               </Suspense>
             }
           />
+          {/* L'écran titre, plein écran lui aussi */}
+          <Route path="/" element={<Home />} />
           <Route element={<Site />}>
-            <Route path="/" element={<Home />} />
             <Route path="/a-propos" element={<APropos />} />
             <Route path="/equipe" element={<Equipe />} />
             <Route path="/exemple" element={<Exemple />} />

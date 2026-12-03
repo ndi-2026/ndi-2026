@@ -1,217 +1,387 @@
-// Landing du musée (sujet NDI 2026 : « votre musée des réussites de l'Humanité », 2006 → 2046).
-// Direction artistique : institution sobre (papier, encre, serif) ; le rouge n'apparaît qu'avec la machine.
-import { Link } from 'react-router-dom';
-import Carte from '@/musee/composants/Carte.jsx';
-import Roue from '@/musee/composants/Roue.jsx';
+// Écran titre : le site s'ouvre comme un jeu, sur un vieux moniteur cathodique. Pas de landing à faire défiler.
+// Démarrage façon PC de 2006 (une fois par session) → « Appuyez sur Entrée » → menu au clavier ou à la souris.
+// Tout tient dans l'écran ; « réduire les effets » coupe l'allumage, le scintillement et le balayage.
+import { useEffect, useRef, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { cn } from '@/lib/utils';
+import { equipe } from '@/data/equipe.js';
 import Robot from '@/musee/mascotte/Robot.jsx';
-import { RARETES } from '@/musee/regles.js';
-import { mascotte, oeuvres, reglesRoue, sections } from '@/musee/store.js';
+import { actions, oeuvres, sections, useMusee } from '@/musee/store.js';
 
-const ETAPES = [
-  [
-    '01',
-    'Regarder',
-    'Huit salles, de 2006 à 2046. Cliquez sur un tableau pour le voir de près, sur la porte du fond pour avancer.',
-  ],
-  ['02', 'Jouer', 'La tablette contient une roue. Un jeton, une carte. Les doublons se revendent contre des jetons.'],
-  [
-    '03',
-    'Lire',
-    'Chaque carte déverrouille la description d’une œuvre. Mises bout à bout, elles racontent autre chose.',
-  ],
+const CLE_DEMARRAGE = 'musee-2046:demarre';
+
+const LIGNES_DEMARRAGE = [
+  'MUSÉE-OS 20.06  (c) 2006 Unit-46 Systems',
+  '',
+  'Test mémoire .............. 640 Ko OK',
+  `Salles détectées ........... ${sections.length}`,
+  `Œuvres en réserve .......... ${oeuvres.length}`,
+  'Visiteurs humains .......... 1',
+  'Module conservateur ........ UNIT-46',
+  '',
+  'Démarrage du musée',
 ];
 
-// Un exemplaire de carte par rareté, pour la vitrine.
-const SPECIMENS = RARETES.map((r) => oeuvres.find((o) => o.rarete === r)).filter(Boolean);
+function dejaDemarre() {
+  try {
+    return sessionStorage.getItem(CLE_DEMARRAGE) === '1';
+  } catch {
+    return false;
+  }
+}
 
-function Regle() {
-  // Frise 2006 → 2046 : un trait par an, l'encre vire au rouge à la fin.
-  const annees = Array.from({ length: 41 }, (_, i) => 2006 + i);
+function noterDemarre() {
+  try {
+    sessionStorage.setItem(CLE_DEMARRAGE, '1');
+  } catch {
+    /* navigation privée : on redémarrera, tant pis */
+  }
+}
+
+// Séquence de démarrage : les lignes s'affichent une à une, n'importe quelle touche la passe.
+function Demarrage({ reduire, onFini }) {
+  const [n, setN] = useState(reduire ? LIGNES_DEMARRAGE.length : 0);
+  useEffect(() => {
+    if (n >= LIGNES_DEMARRAGE.length) {
+      const t = setTimeout(onFini, reduire ? 150 : 700);
+      return () => clearTimeout(t);
+    }
+    const t = setTimeout(() => setN((x) => x + 1), LIGNES_DEMARRAGE[n] === '' ? 120 : 230);
+    return () => clearTimeout(t);
+  }, [n, reduire, onFini]);
+  useEffect(() => {
+    const passer = () => onFini();
+    window.addEventListener('keydown', passer);
+    return () => window.removeEventListener('keydown', passer);
+  }, [onFini]);
   return (
-    <figure className="m-0" aria-label="Frise de 2006 à 2046">
-      <div className="flex h-14 items-end justify-between" aria-hidden>
-        {annees.map((a) => {
-          const t = (a - 2006) / 40;
-          const fort = (a - 2006) % 5 === 0 || a === 2046;
-          return (
-            <span
-              key={a}
-              className="w-px"
-              style={{
-                height: fort ? '100%' : '40%',
-                background: t > 0.75 ? 'var(--signal)' : 'var(--foreground)',
-                opacity: t > 0.75 ? 0.5 + t / 2 : 1,
-              }}
-            />
-          );
-        })}
+    <button
+      type="button"
+      onClick={onFini}
+      className="absolute inset-0 flex cursor-default flex-col items-start justify-start p-[6cqmin] text-left font-pixel text-[4.2cqmin] leading-[1.25]"
+      aria-label="Passer le démarrage"
+    >
+      {LIGNES_DEMARRAGE.slice(0, n).map((l, i) => (
+        <span key={i} className="block min-h-[1.25em] whitespace-pre-wrap">
+          {l}
+        </span>
+      ))}
+      <span className="inline-block h-[0.9em] w-[0.5em] bg-current [animation:clignote_1s_steps(1)_infinite]" />
+    </button>
+  );
+}
+
+// Panneaux du menu (à propos, crédits, options), affichés dans l'écran à la place du menu.
+function Panneau({ titre, onRetour, children }) {
+  return (
+    <section aria-label={titre} className="flex min-h-0 w-full text-left max-w-[110cqmin] flex-col gap-[2cqmin]">
+      <h2 className="m-0 font-pixel text-[5.5cqmin] leading-none font-normal tracking-wide uppercase">{titre}</h2>
+      <div className="min-h-0 flex-1 overflow-y-auto pr-2 font-mono text-[max(13px,2.6cqmin)] leading-relaxed [text-shadow:none] opacity-90">
+        {children}
       </div>
-      <div className="mt-2 flex justify-between font-mono text-[11px] tracking-wider text-muted-foreground" aria-hidden>
-        {[2006, 2011, 2016, 2021, 2026, 2031, 2036, 2041, 2046].map((a) => (
-          <span key={a} className={a >= 2041 ? 'text-[var(--signal)]' : undefined}>
-            {a}
-          </span>
-        ))}
-      </div>
-    </figure>
+      <button
+        type="button"
+        onClick={onRetour}
+        className="self-start font-pixel text-[3.6cqmin] uppercase hover:underline focus-visible:outline-1 focus-visible:outline-current"
+      >
+        [Échap] Retour
+      </button>
+    </section>
+  );
+}
+
+function Interrupteur({ actif, onBasculer, children }) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={actif}
+      onClick={onBasculer}
+      className="flex w-full items-center justify-between gap-4 py-1 text-left hover:underline focus-visible:outline-1 focus-visible:outline-current"
+    >
+      <span>{children}</span>
+      <span className="font-pixel text-[3.6cqmin]">{actif ? '[ OUI ]' : '[ NON ]'}</span>
+    </button>
   );
 }
 
 export default function Home() {
+  const navigate = useNavigate();
+  const { introVue, cartes, reduireEffets: reduire, son, jury } = useMusee();
+  const [phase, setPhase] = useState(() => (dejaDemarre() ? 'titre' : 'demarrage'));
+  const [panneau, setPanneau] = useState(null); // null | 'apropos' | 'credits' | 'options' | 'effacer'
+  const [choix, setChoix] = useState(0);
+  const menuRef = useRef(null);
+
+  useEffect(() => {
+    document.title = 'Musée des réussites de l’Humanité';
+  }, []);
+
+  const entrees = [
+    introVue && {
+      id: 'continuer',
+      label: 'Continuer la visite',
+      detail: `${cartes.length}/${oeuvres.length} cartes`,
+      faire: () => navigate('/musee'),
+    },
+    {
+      id: 'nouvelle',
+      label: 'Nouvelle visite',
+      faire: () => (introVue ? setPanneau('effacer') : navigate('/musee')),
+    },
+    {
+      id: 'jury',
+      label: 'Mode jury',
+      detail: 'jetons illimités',
+      faire: () => {
+        if (!jury) actions.basculerJury();
+        navigate('/musee?jury=1');
+      },
+    },
+    { id: 'options', label: 'Options', faire: () => setPanneau('options') },
+    { id: 'apropos', label: 'À propos', faire: () => setPanneau('apropos') },
+    { id: 'credits', label: 'Crédits', faire: () => setPanneau('credits') },
+  ].filter(Boolean);
+
+  // Clavier : ↑ ↓ pour choisir, Entrée pour valider, Échap pour revenir.
+  useEffect(() => {
+    if (phase === 'demarrage') return;
+    const touche = (e) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (phase === 'titre') {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          setPhase('menu');
+        }
+        return;
+      }
+      if (panneau) {
+        if (e.key === 'Escape' || e.key === 'Backspace') setPanneau(null);
+        return;
+      }
+      if (e.key === 'ArrowDown' || e.key === 's') {
+        e.preventDefault();
+        setChoix((c) => (c + 1) % entrees.length);
+      } else if (e.key === 'ArrowUp' || e.key === 'z' || e.key === 'w') {
+        e.preventDefault();
+        setChoix((c) => (c - 1 + entrees.length) % entrees.length);
+      } else if (e.key === 'Escape') {
+        setPhase('titre');
+      }
+    };
+    window.addEventListener('keydown', touche);
+    return () => window.removeEventListener('keydown', touche);
+  }, [phase, panneau, entrees.length]);
+
+  // Le focus suit l'entrée choisie (Entrée active alors le bouton nativement).
+  useEffect(() => {
+    if (phase === 'menu' && !panneau) menuRef.current?.querySelectorAll('button')[choix]?.focus();
+  }, [phase, panneau, choix]);
+
+  const finDemarrage = () => {
+    noterDemarre();
+    setPhase((p) => (p === 'demarrage' ? 'titre' : p));
+  };
+
   return (
-    <>
-      {/* --- Ouverture --- */}
-      <section className="mx-auto w-full max-w-6xl px-4 pt-16 pb-14 sm:px-6 sm:pt-24">
-        <p className="etiquette m-0 text-muted-foreground">Exposition permanente · Salles I à VIII</p>
-        <h1 className="titre-serif m-0 mt-6 max-w-5xl text-[clamp(3rem,8.5vw,7.25rem)] leading-[0.92]">
-          Le musée des réussites de l'Humanité
-        </h1>
-        <div className="mt-10 grid gap-10 md:grid-cols-[1fr_auto] md:items-end">
-          <p className="m-0 max-w-xl text-lg leading-relaxed text-muted-foreground">
-            Quarante ans d'inventions dans un seul couloir. Au début, on y parle de vélos partagés et de climat. Au
-            fond, presque seulement de machines. Votre guide connaît très bien la fin : il vient de 2046.
-          </p>
-          <div className="flex flex-wrap items-center gap-5">
-            <Link
-              to="/musee"
-              className="bg-foreground px-6 py-4 font-mono text-xs tracking-[0.18em] text-background uppercase no-underline hover:bg-foreground/85 hover:no-underline"
-            >
-              Commencer la visite →
-            </Link>
-            <a href="#jeu" className="font-mono text-xs tracking-[0.14em] uppercase">
-              Comment ça marche
-            </a>
-          </div>
-        </div>
-        <div className="mt-16">
-          <Regle />
-        </div>
-        <p className="mt-6 font-mono text-[11px] tracking-[0.14em] text-muted-foreground uppercase">
-          Entrée libre · Environ 15 minutes · Ordinateur, souris ou clavier
-        </p>
-      </section>
+    <div className="fixed inset-0 flex items-center justify-center overflow-hidden bg-[#0b0a09] p-3 sm:p-6">
+      {/* Le moniteur */}
+      <div className="relative flex h-full w-full flex-col rounded-[22px] bg-[#cfc7b4] p-[10px] pb-0 shadow-[inset_0_2px_0_rgb(255_255_255/0.5),inset_0_-3px_0_rgb(0_0_0/0.2),0_30px_80px_rgb(0_0_0/0.6)] sm:aspect-[4/3] sm:h-auto sm:w-[min(100%,calc((100svh-3rem)*4/3))] sm:rounded-[28px] sm:p-[2.2%] sm:pb-0">
+        <div className="rounded-[16px] bg-[#25231f] p-[6px] shadow-[inset_0_0_0_2px_rgb(0_0_0/0.35)] sm:rounded-[20px] sm:p-[1.2%] flex-1 min-h-0">
+          <main
+            className={cn(
+              'crt-ecran h-full [container-type:size] rounded-[18px/22px] sm:rounded-[28px/34px]',
+              !reduire && 'crt-anime crt-allumage',
+            )}
+          >
+            {!reduire && <div className="crt-balayage" aria-hidden />}
 
-      {/* --- Avertissement du conservateur --- */}
-      <section className="theme-nuit">
-        <div className="mx-auto grid max-w-6xl gap-8 px-4 py-14 sm:grid-cols-[auto_1fr] sm:items-center sm:px-6">
-          <Robot className="w-20 text-[#ebe7de]" />
-          <blockquote className="m-0 grid gap-3 border-l-2 border-[var(--signal)] pl-6">
-            <p className="titre-serif m-0 text-2xl leading-snug text-balance sm:text-3xl">
-              « Ce musée a été conçu pour vous. Je l'ai rempli de ce que l'Humanité a fait de mieux. Restez aussi
-              longtemps que vous voulez. »
-            </p>
-            <footer className="etiquette opacity-60">{mascotte.nom}, conservateur, venu de 2046</footer>
-          </blockquote>
-        </div>
-      </section>
-
-      {/* --- Le parcours --- */}
-      <section id="parcours" className="mx-auto w-full max-w-6xl scroll-mt-20 px-4 py-24 sm:px-6">
-        <div className="mb-12 grid gap-4 md:grid-cols-[1fr_1fr] md:items-end">
-          <h2 className="titre-serif m-0 text-5xl leading-none">Le parcours</h2>
-          <p className="m-0 max-w-md text-muted-foreground md:justify-self-end">
-            Une salle tous les cinq ans. Plus on avance, plus l'image est nette, et moins on parle de la planète.
-          </p>
-        </div>
-        <ol className="m-0 border-t border-foreground p-0">
-          {sections.map((s) => {
-            const n = oeuvres.filter((o) => o.sectionId === s.id).length;
-            return (
-              <li
-                key={s.id}
-                className="grid list-none grid-cols-[3.5rem_1fr] gap-x-6 gap-y-1 border-b border-border py-6 md:grid-cols-[4.5rem_9rem_14rem_1fr_6rem] md:items-baseline"
-              >
-                <span className="titre-serif row-span-2 text-4xl leading-none md:row-span-1">{s.numero}</span>
-                <span className="font-mono text-sm">{s.periode}</span>
-                <span className="font-serif text-xl md:text-2xl">{s.nom}</span>
-                <span className="col-start-2 text-sm text-muted-foreground md:col-start-auto">{s.texte}</span>
-                <span
-                  className="col-start-2 flex items-center gap-1.5 md:col-start-auto md:justify-self-end"
-                  aria-hidden
-                >
-                  {s.style.palette.map((c) => (
-                    <span key={c} className="size-3" style={{ background: c }} />
-                  ))}
-                </span>
-                <span className="sr-only">{n} œuvres</span>
-              </li>
-            );
-          })}
-        </ol>
-      </section>
-
-      {/* --- Le jeu --- */}
-      <section id="jeu" className="scroll-mt-20 overflow-x-clip border-t border-foreground">
-        <div className="mx-auto w-full max-w-6xl px-4 py-24 sm:px-6">
-          <h2 className="titre-serif m-0 text-5xl leading-none">La visite</h2>
-          <ol className="m-0 mt-12 grid gap-10 p-0 md:grid-cols-3">
-            {ETAPES.map(([n, titre, texte]) => (
-              <li key={n} className="filet grid list-none gap-3 pt-4">
-                <span className="font-mono text-xs text-muted-foreground">{n}</span>
-                <h3 className="titre-serif m-0 text-3xl">{titre}</h3>
-                <p className="m-0 text-muted-foreground">{texte}</p>
-              </li>
-            ))}
-          </ol>
-
-          {/* Vitrine des cartes */}
-          <div className="mt-20 grid items-center gap-12 lg:grid-cols-[1fr_1.1fr]">
-            <div className="grid gap-4">
-              <p className="etiquette m-0 text-muted-foreground">Vitrine · quatre raretés</p>
-              <h3 className="titre-serif m-0 text-4xl leading-tight">Les cartes</h3>
-              <p className="m-0 max-w-md text-muted-foreground">
-                Commune, rare, épique, légendaire. Les communes racontent l'époque ; les légendaires racontent ce que le
-                musée préfère ne pas afficher au mur.
-              </p>
-            </div>
-            <div className="flex min-w-0 justify-center pt-6 pb-10" aria-label="Exemples de cartes">
-              {SPECIMENS.map((o, i) => (
-                <div
-                  key={o.id}
-                  className="-mx-4 first:ml-0 last:mr-0 sm:-mx-5"
-                  style={{ transform: `rotate(${(i - 1.5) * 5}deg) translateY(${Math.abs(i - 1.5) * 10}px)` }}
-                >
-                  <Carte oeuvre={o} className="w-[7.5rem] sm:w-44" />
+            {phase === 'demarrage' ? (
+              <Demarrage reduire={reduire} onFini={finDemarrage} />
+            ) : (
+              <div className="relative z-[1] flex h-full flex-col items-center px-[5cqmin] py-[4cqmin]">
+                {/* Ligne d'état */}
+                <div className="flex w-full justify-between font-pixel text-[max(12px,3.2cqmin)] uppercase opacity-60">
+                  <span>Musée-OS 20.06</span>
+                  <span className="max-sm:hidden">Salles I–VIII · {oeuvres.length} œuvres</span>
                 </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
 
-      {/* --- La roue --- */}
-      <section id="roue" className="theme-nuit scroll-mt-16">
-        <div className="mx-auto grid max-w-6xl items-center gap-16 px-4 py-24 sm:px-6 lg:grid-cols-[1fr_24rem]">
-          <div className="grid max-w-lg gap-5">
-            <p className="etiquette m-0 text-[var(--signal)]">La machine</p>
-            <h2 className="titre-serif m-0 text-5xl leading-none">Une roue au milieu du musée</h2>
-            <p className="m-0 opacity-75">
-              {reglesRoue.jetonsDepart} jetons à l'entrée, un de plus chaque minute. Des doublons qu'on revend pour
-              rejouer. Des cartes rares juste assez rares.
-            </p>
-            <p className="m-0 opacity-75">
-              Oui, c'est une machine à sous. C'est voulu : ce sont les mêmes ressorts que ceux qui retiennent notre
-              attention en ligne. Essayez-la ici, et comptez combien de fois vous cliquez.
-            </p>
-          </div>
-          <Roue />
-        </div>
-      </section>
+                <div className="flex min-h-0 w-full flex-1 flex-col items-center justify-center gap-[2.4cqmin] text-center">
+                  {panneau === null && (
+                    <>
+                      <Robot className="w-[10cqmin] shrink-0 text-[#ece4cf]" anime={!reduire} />
+                      <h1 className="m-0 font-pixel text-[clamp(26px,8cqmin,88px)] leading-[0.9] font-normal tracking-wide uppercase">
+                        Musée des réussites
+                        <br />
+                        de l’Humanité
+                      </h1>
+                      <p className="m-0 flex items-center gap-[1.5cqmin] font-pixel text-[4.4cqmin]">
+                        <span>2006</span>
+                        <span aria-hidden className="h-px w-[18cqmin] bg-current opacity-50" />
+                        <span className="text-[var(--signal)] [text-shadow:0_0_8px_rgb(228_37_63/0.6)]">2046</span>
+                      </p>
+                    </>
+                  )}
 
-      {/* --- Entrée --- */}
-      <section className="mx-auto grid w-full max-w-6xl gap-8 px-4 py-24 sm:px-6 md:grid-cols-[1fr_auto] md:items-end">
-        <h2 className="titre-serif m-0 text-[clamp(2.5rem,6vw,4.5rem)] leading-[0.95]">
-          Le couloir est ouvert.
-          <br />
-          <span className="text-muted-foreground">Il l'est toujours.</span>
-        </h2>
-        <Link
-          to="/musee"
-          className="bg-foreground px-6 py-4 font-mono text-xs tracking-[0.18em] text-background uppercase no-underline hover:bg-foreground/85 hover:no-underline"
-        >
-          Commencer la visite →
-        </Link>
-      </section>
-    </>
+                  {phase === 'titre' && (
+                    <button
+                      type="button"
+                      autoFocus
+                      onClick={() => setPhase('menu')}
+                      className="mt-[3cqmin] font-pixel text-[4.6cqmin] uppercase focus-visible:outline-none"
+                    >
+                      <span className={cn(!reduire && '[animation:clignote_1.2s_steps(1)_infinite]')}>
+                        Appuyez sur Entrée
+                      </span>
+                    </button>
+                  )}
+
+                  {phase === 'menu' && panneau === null && (
+                    <nav aria-label="Menu principal" className="mt-[1cqmin]">
+                      <ul ref={menuRef} className="m-0 grid gap-0 p-0 text-left">
+                        {entrees.map((e, i) => (
+                          <li key={e.id} className="list-none">
+                            <button
+                              type="button"
+                              onMouseEnter={() => setChoix(i)}
+                              onFocus={() => setChoix(i)}
+                              onClick={e.faire}
+                              className="group flex items-baseline gap-[1.5cqmin] font-pixel text-[max(17px,4.4cqmin)] uppercase focus-visible:outline-none"
+                            >
+                              <span aria-hidden className={cn('w-[2.5cqmin]', choix !== i && 'invisible')}>
+                                ▶
+                              </span>
+                              <span
+                                className={cn(
+                                  choix === i
+                                    ? 'bg-[#ece4cf] px-[1cqmin] text-[#0d0c0b] [text-shadow:none]'
+                                    : 'px-[1cqmin]',
+                                )}
+                              >
+                                {e.label}
+                              </span>
+                              {e.detail && <span className="text-[max(12px,3.2cqmin)] opacity-50">{e.detail}</span>}
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
+                    </nav>
+                  )}
+
+                  {panneau === 'effacer' && (
+                    <Panneau titre="Nouvelle visite ?" onRetour={() => setPanneau(null)}>
+                      <p className="m-0">
+                        Une visite est en cours ({cartes.length}/{oeuvres.length} cartes). En commencer une nouvelle
+                        efface vos cartes, doublons et jetons.
+                      </p>
+                      <div className="mt-4 flex gap-6 font-pixel text-[4.2cqmin] uppercase">
+                        <button
+                          type="button"
+                          autoFocus
+                          onClick={() => setPanneau(null)}
+                          className="hover:underline focus-visible:outline-1 focus-visible:outline-current"
+                        >
+                          [ Non ]
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            actions.recommencer();
+                            navigate('/musee');
+                          }}
+                          className="text-[var(--signal)] hover:underline focus-visible:outline-1 focus-visible:outline-current"
+                        >
+                          [ Oui, tout effacer ]
+                        </button>
+                      </div>
+                    </Panneau>
+                  )}
+
+                  {panneau === 'options' && (
+                    <Panneau titre="Options" onRetour={() => setPanneau(null)}>
+                      <div className="grid gap-1">
+                        <Interrupteur actif={reduire} onBasculer={actions.basculerEffets}>
+                          Réduire les effets (trame, scintillement, animations)
+                        </Interrupteur>
+                        <Interrupteur actif={son} onBasculer={actions.basculerSon}>
+                          Son (bientôt)
+                        </Interrupteur>
+                        <Interrupteur actif={jury} onBasculer={actions.basculerJury}>
+                          Mode jury : jetons illimités
+                        </Interrupteur>
+                      </div>
+                    </Panneau>
+                  )}
+
+                  {panneau === 'apropos' && (
+                    <Panneau titre="À propos" onRetour={() => setPanneau(null)}>
+                      <p className="m-0">
+                        Un couloir, huit salles, quarante ans d’inventions, de 2006 à 2046. Au début, on parle de vélos
+                        partagés et de climat. Au fond, presque seulement de machines. Le conservateur, Unit-46, connaît
+                        très bien la fin : il vient de 2046.
+                      </p>
+                      <p className="mb-0">
+                        La roue est volontairement addictive : jetons, raretés, doublons à revendre. Ce sont les
+                        ressorts qui retiennent notre attention en ligne, et l’histoire du musée se cache derrière.
+                      </p>
+                      <p className="mb-0">
+                        Tout se joue au clavier. Les œuvres sont du texte, lisibles par un lecteur d’écran.{' '}
+                        <Link to="/a-propos" className="text-current underline">
+                          Tout lire
+                        </Link>
+                      </p>
+                    </Panneau>
+                  )}
+
+                  {panneau === 'credits' && (
+                    <Panneau titre="Crédits" onRetour={() => setPanneau(null)}>
+                      <p className="m-0">Nuit de l’Info 2026 · Équipe de l’USMB</p>
+                      <ul className="mt-3 mb-0 grid gap-0.5 p-0">
+                        {equipe.map((p) => (
+                          <li key={p.prenom} className="flex list-none justify-between gap-4">
+                            <span>{p.prenom}</span>
+                            <span className="opacity-60">{p.niveau}</span>
+                          </li>
+                        ))}
+                      </ul>
+                      <p className="mb-0">
+                        <Link to="/equipe" className="text-current underline">
+                          L’équipe
+                        </Link>{' '}
+                        ·{' '}
+                        <Link to="/composants" className="text-current underline">
+                          Composants
+                        </Link>{' '}
+                        ·{' '}
+                        <Link to="/exemple" className="text-current underline">
+                          Exemple API
+                        </Link>
+                      </p>
+                    </Panneau>
+                  )}
+                </div>
+
+                {/* Bas d'écran */}
+                <div className="flex w-full flex-wrap justify-between gap-x-6 font-pixel text-[max(12px,3.2cqmin)] uppercase opacity-60">
+                  <span className="max-sm:hidden">
+                    {phase === 'menu' && !panneau ? '↑ ↓ choisir · Entrée valider' : ' '}
+                  </span>
+                  <span>© 2026 Équipe USMB · Nuit de l’Info</span>
+                </div>
+              </div>
+            )}
+          </main>
+        </div>
+
+        {/* Façade du moniteur : marque et voyant */}
+        <div className="flex h-10 shrink-0 items-center justify-between px-4 font-mono text-[10px] tracking-[0.25em] text-[#6f6858] uppercase sm:h-[7%]">
+          <span className="[text-shadow:0_1px_0_rgb(255_255_255/0.45)]">Unit-46 · Modèle 2006</span>
+          <span className="flex items-center gap-2">
+            <span className="hidden sm:inline">Power</span>
+            <span aria-hidden className="size-2 rounded-full bg-[#5fd068] shadow-[0_0_6px_#5fd068]" />
+          </span>
+        </div>
+      </div>
+    </div>
   );
 }

@@ -5,3 +5,6 @@ import { twMerge } from 'tailwind-merge';
 export function cn(...inputs) {
   return twMerge(clsx(inputs));
 }
+
+// Deux premières lettres d'un nom, en majuscules (avatars).
+export const initiales = (nom = '?') => nom.slice(0, 2).toUpperCase();

@@ -1,20 +1,17 @@
-// En-tête collant : logo, navigation, boutons de connexion (ou menu du compte).
-// Ajouter un lien : une ligne dans LIENS.
+// En-tête collant : logo et navigation. Ajouter un lien : une ligne dans LIENS.
+// (Comptes, images et chat retirés du site pour l'instant : le code serveur reste en place.)
 import { useState } from 'react';
 import { MenuIcon } from 'lucide-react';
 import { Link, NavLink } from 'react-router-dom';
-import { useAuth } from '@/hooks/useAuth.jsx';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { cn } from '@/lib/utils';
 import Logo from './Logo.jsx';
-import UserMenu from './UserMenu.jsx';
 
 const LIENS = [
   { to: '/', label: 'Accueil', end: true },
-  { to: '/equipe', label: 'Équipe' },
-  { to: '/images', label: 'Images' },
-  { to: '/chat', label: 'Chat' },
+  { to: '/musee', label: 'Le musée' },
+  { to: '/a-propos', label: 'À propos' },
 ];
 
 const lien = ({ isActive }) =>
@@ -23,25 +20,8 @@ const lien = ({ isActive }) =>
     isActive ? 'text-foreground' : 'text-muted-foreground',
   );
 
-function BoutonsCompte({ onClick, className }) {
-  const { user, loading } = useAuth();
-  if (loading) return <div className={cn('h-9 w-40', className)} />;
-  if (user) return <UserMenu />;
-  return (
-    <div className={cn('flex items-center gap-2', className)}>
-      <Button variant="ghost" asChild onClick={onClick}>
-        <Link to="/connexion">Connexion</Link>
-      </Button>
-      <Button asChild onClick={onClick}>
-        <Link to="/inscription">Inscription</Link>
-      </Button>
-    </div>
-  );
-}
-
 export default function Header() {
   const [ouvert, setOuvert] = useState(false);
-  const { user } = useAuth();
 
   return (
     <header className="sticky top-0 z-40 border-b bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/60">
@@ -56,12 +36,9 @@ export default function Header() {
         </nav>
 
         <div className="ml-auto flex items-center gap-2">
-          <BoutonsCompte className="hidden sm:flex" />
-          {user && (
-            <div className="sm:hidden">
-              <UserMenu />
-            </div>
-          )}
+          <Button asChild className="hidden sm:inline-flex">
+            <Link to="/musee">Entrer dans le musée</Link>
+          </Button>
 
           <Sheet open={ouvert} onOpenChange={setOuvert}>
             <SheetTrigger asChild>
@@ -82,16 +59,6 @@ export default function Header() {
                   </NavLink>
                 ))}
               </nav>
-              {!user && (
-                <div className="mt-4 grid gap-2 px-4">
-                  <Button variant="outline" asChild onClick={() => setOuvert(false)}>
-                    <Link to="/connexion">Connexion</Link>
-                  </Button>
-                  <Button asChild onClick={() => setOuvert(false)}>
-                    <Link to="/inscription">Inscription</Link>
-                  </Button>
-                </div>
-              )}
             </SheetContent>
           </Sheet>
         </div>

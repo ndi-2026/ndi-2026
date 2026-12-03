@@ -9,17 +9,10 @@ const COLONNES = [
     titre: 'Site',
     liens: [
       { to: '/', label: 'Accueil' },
+      { to: '/musee', label: 'Le musée' },
+      { to: '/musee?jury=1', label: 'Mode jury' },
+      { to: '/a-propos', label: 'À propos' },
       { to: '/equipe', label: 'Équipe' },
-      { to: '/images', label: 'Images' },
-      { to: '/chat', label: 'Chat' },
-    ],
-  },
-  {
-    titre: 'Compte',
-    liens: [
-      { to: '/connexion', label: 'Connexion' },
-      { to: '/inscription', label: 'Inscription' },
-      { to: '/compte', label: 'Mon compte' },
     ],
   },
   {
@@ -38,11 +31,11 @@ const style = 'text-sm text-muted-foreground no-underline hover:text-foreground 
 export default function Footer() {
   return (
     <footer className="mt-auto border-t bg-card/50">
-      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-[2fr_1fr_1fr_1fr]">
+      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-[2fr_1fr_1fr]">
         <div className="grid content-start gap-3">
           <Logo />
           <p className="max-w-xs text-sm text-muted-foreground">
-            Le projet de l'équipe USMB pour la Nuit de l'Info 2026. Codé en une nuit, avec beaucoup de café.
+            Le musée des réussites de l'Humanité, 2006 → 2046. Projet de l'équipe USMB pour la Nuit de l'Info 2026.
           </p>
         </div>
         {COLONNES.map((c) => (

@@ -141,3 +141,13 @@ test('envoi d\'image : connecté, image servie ensuite', async () => {
   assert.equal(feed[0].url, url);
   assert.equal(feed[0].username, 'user');
 });
+
+test('POST /api/mascotte sans LLM branché : 503 (le front prend ses répliques)', async () => {
+  delete process.env.MASCOT_API_URL;
+  const res = await fetch(`${base}/api/mascotte`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ message: 'bonjour' }),
+  });
+  assert.equal(res.status, 503);
+});

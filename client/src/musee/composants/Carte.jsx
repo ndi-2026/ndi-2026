@@ -1,4 +1,5 @@
-// Une carte gagnée (affichée à la révélation de la roue).
+// Une carte d'invention (révélation de la roue, doublons).
+// Design propre à chaque invention : champ `carte` de musee.json (image du recto). null = design par défaut ci-dessous.
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import { LIBELLES_RARETE } from '../regles.js';
@@ -7,6 +8,15 @@ import { COULEURS_RARETE } from './rarete.js';
 import Cadre from './Cadre.jsx';
 
 export default function Carte({ oeuvre, className }) {
+  if (oeuvre.carte) {
+    return (
+      <img
+        src={oeuvre.carte}
+        alt={`Carte ${LIBELLES_RARETE[oeuvre.rarete].toLowerCase()} : ${oeuvre.titre}`}
+        className={cn('w-56 rounded-xl shadow-lg', className)}
+      />
+    );
+  }
   const section = sections.find((s) => s.id === oeuvre.sectionId);
   return (
     <div

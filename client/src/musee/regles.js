@@ -37,14 +37,32 @@ export function rareteDisponible(oeuvres, cartes, rarete) {
   return null;
 }
 
-// Un tour de roue complet : rareté tirée, rareté réellement donnée, œuvre gagnée (ou null).
+// Un tour de roue complet : rareté tirée, rareté réellement donnée, œuvre gagnée (ou null), doublon ou non.
 // La carte est tirée parmi TOUTES les époques, pas seulement celles déjà visitées.
-export function tourDeRoue(oeuvres, cartes, probabilites, alea1 = Math.random(), alea2 = Math.random()) {
+// doublons = true : n'importe quelle œuvre de la rareté (une carte déjà obtenue devient un doublon, revendable).
+// doublons = false : seulement les cartes pas encore obtenues (rareté complète → rareté inférieure).
+export function tourDeRoue(
+  oeuvres,
+  cartes,
+  probabilites,
+  { doublons = false } = {},
+  alea1 = Math.random(),
+  alea2 = Math.random(),
+) {
   const tiree = tirerRarete(probabilites, alea1);
-  const donnee = rareteDisponible(oeuvres, cartes, tiree);
-  if (!donnee) return { tiree, donnee: null, oeuvre: null };
-  const choix = restantes(oeuvres, cartes, donnee);
-  return { tiree, donnee, oeuvre: choix[Math.floor(alea2 * choix.length)] };
+  const donnee = doublons ? rareteNonVide(oeuvres, tiree) : rareteDisponible(oeuvres, cartes, tiree);
+  if (!donnee) return { tiree, donnee: null, oeuvre: null, doublon: false };
+  const choix = doublons ? oeuvres.filter((o) => o.rarete === donnee) : restantes(oeuvres, cartes, donnee);
+  const oeuvre = choix[Math.floor(alea2 * choix.length)];
+  return { tiree, donnee, oeuvre, doublon: cartes.includes(oeuvre.id) };
+}
+
+// Rareté tirée, ou la plus proche en dessous qui contient au moins une œuvre.
+function rareteNonVide(oeuvres, rarete) {
+  for (let i = RARETES.indexOf(rarete); i >= 0; i--) {
+    if (oeuvres.some((o) => o.rarete === RARETES[i])) return RARETES[i];
+  }
+  return null;
 }
 
 // Recharge : +1 jeton toutes les `rechargeSecondes`, plafonné à `jetonsMax`.

@@ -184,7 +184,8 @@ export default function Home() {
                 : reglesRoue.rechargeSecondes % 60 === 0
                   ? `${reglesRoue.rechargeSecondes / 60} minutes`
                   : `${reglesRoue.rechargeSecondes} secondes`}
-              . Les cartes légendaires racontent ce que le musée préfère taire.
+              . Une carte en double ? Revendez-la contre des jetons. Les cartes légendaires racontent ce que le musée
+              préfère taire.
             </p>
             <ul className="m-0 grid grid-cols-2 gap-3 p-0">
               {RARETES.map((r) => (

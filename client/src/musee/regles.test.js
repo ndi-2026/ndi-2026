@@ -41,3 +41,12 @@ test('recharge : 1 jeton par minute, plafond', () => {
   assert.equal(secondesAvantJeton({ jetons: 3, depuis: 0 }, R, 15_000), 45);
   assert.equal(secondesAvantJeton({ jetons: 10, depuis: 0 }, R, 15_000), null);
 });
+
+test('avec doublons : une carte obtenue peut revenir, marquée doublon', () => {
+  const r = tourDeRoue(O, ['a', 'b'], P, { doublons: true }, 0, 0);
+  assert.equal(r.oeuvre.id, 'a');
+  assert.equal(r.doublon, true);
+  const e = tourDeRoue(O, [], P, { doublons: true }, 0.9, 0); // épique vide → rare
+  assert.equal(e.donnee, 'rare');
+  assert.equal(e.doublon, false);
+});

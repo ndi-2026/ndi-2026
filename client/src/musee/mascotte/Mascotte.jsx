@@ -22,6 +22,7 @@ export default function Mascotte({ className }) {
         setBulle(replique('nouvelleSection', { periode: section.periode })),
       ),
       onEvenement('tirage', () => setBulle(replique('tirage'))),
+      onEvenement('doublon', () => setBulle(replique('doublon'))),
       onEvenement('carte-gagnee', ({ oeuvre }) => {
         if (oeuvre.rarete === 'legendaire') setBulle(replique('legendaire'));
       }),

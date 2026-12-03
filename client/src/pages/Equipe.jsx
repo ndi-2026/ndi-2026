@@ -5,7 +5,7 @@ import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import PageHeader from '@/components/PageHeader.jsx';
-import { initiales } from '@/components/UserMenu.jsx';
+import { initiales } from '@/lib/utils';
 
 export default function Equipe() {
   return (

@@ -5,12 +5,12 @@
 //   <Roue />            taille normale
 //   <Roue compact />    version tablette
 import { useRef, useState } from 'react';
-import { SparklesIcon } from 'lucide-react';
+import { CoinsIcon, SparklesIcon } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { LIBELLES_RARETE, RARETES } from '../regles.js';
-import { actions, reglesRoue, useMusee } from '../store.js';
+import { actions, oeuvres, reglesRoue, useMusee } from '../store.js';
 import Carte from './Carte.jsx';
 import Jetons from './Jetons.jsx';
 import { COULEURS_RARETE } from './rarete.js';
@@ -36,6 +36,25 @@ function arc(debut, fin, rayon = 100) {
   const [x1, y1] = [rayon * Math.cos(rad(debut)), rayon * Math.sin(rad(debut))];
   const [x2, y2] = [rayon * Math.cos(rad(fin)), rayon * Math.sin(rad(fin))];
   return `M0 0 L${x1} ${y1} A${rayon} ${rayon} 0 ${fin - debut > 180 ? 1 : 0} 1 ${x2} ${y2} Z`;
+}
+
+// Revendre un doublon contre des jetons (prix selon la rareté, musee.json > roue.prixRevente).
+export function BoutonVendre({ id, size = 'sm', court = false }) {
+  const n = useMusee((s) => s.doublons[id] ?? 0);
+  const oeuvre = oeuvres.find((o) => o.id === id);
+  const prix = reglesRoue.prixRevente?.[oeuvre.rarete] ?? 1;
+  if (!n) return null;
+  return (
+    <Button
+      size={size}
+      variant="outline"
+      className="shrink-0"
+      onClick={() => actions.vendreDoublon(id)}
+      aria-label={`Revendre ${oeuvre.titre} contre ${prix} jeton${prix > 1 ? 's' : ''}`}
+    >
+      <CoinsIcon /> {court ? `+${prix}` : `Revendre · +${prix} jeton${prix > 1 ? 's' : ''}`}
+    </Button>
+  );
 }
 
 export default function Roue({ compact = false, className }) {
@@ -142,7 +161,14 @@ export default function Roue({ compact = false, className }) {
                 {LIBELLES_RARETE[resultat.donnee].toLowerCase()}.
               </p>
             )}
-            <p className="m-0 text-sm font-medium">Carte obtenue !</p>
+            {resultat.doublon ? (
+              <div className="grid justify-items-center gap-2">
+                <p className="m-0 text-sm font-medium">Doublon ! Vous l'aviez déjà.</p>
+                <BoutonVendre id={resultat.oeuvre.id} />
+              </div>
+            ) : (
+              <p className="m-0 text-sm font-medium">Carte obtenue !</p>
+            )}
             <Carte
               oeuvre={resultat.oeuvre}
               className={cn(!reduire && 'animate-in zoom-in-75 fade-in duration-500', compact && 'w-48')}

@@ -16,18 +16,8 @@ const COLONNES = [
     ],
   },
   {
-    titre: 'Compte',
-    liens: [
-      { to: '/connexion', label: 'Connexion' },
-      { to: '/inscription', label: 'Inscription' },
-      { to: '/compte', label: 'Mon compte' },
-    ],
-  },
-  {
     titre: 'Développeurs',
     liens: [
-      { to: '/images', label: 'Images' },
-      { to: '/chat', label: 'Chat' },
       { to: '/composants', label: 'Composants' },
       { to: '/exemple', label: 'Exemple API' },
       { href: 'https://ui.shadcn.com/docs/components', label: 'shadcn/ui' },
@@ -41,7 +31,7 @@ const style = 'text-sm text-muted-foreground no-underline hover:text-foreground 
 export default function Footer() {
   return (
     <footer className="mt-auto border-t bg-card/50">
-      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-[2fr_1fr_1fr_1fr]">
+      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-[2fr_1fr_1fr]">
         <div className="grid content-start gap-3">
           <Logo />
           <p className="max-w-xs text-sm text-muted-foreground">

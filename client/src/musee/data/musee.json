@@ -1,5 +1,5 @@
 {
-  "_note": "BROUILLON : contenu de départ pour tester le jeu. L'équipe remplace les œuvres (titres, descriptions, images, crédits). Nombre d'œuvres par section libre. image = URL (ou chemin dans client/public) ; null = cadre de remplacement.",
+  "_note": "BROUILLON : contenu de départ pour tester le jeu. L'équipe remplace les œuvres (titres, descriptions, images, crédits). Nombre d'œuvres par section libre. image = URL (ou chemin dans client/public) ; null = cadre de remplacement. carte = image du design de la carte de l'invention ; null = design par défaut. roue.doublons = true : la roue peut redonner une carte déjà obtenue, revendable contre prixRevente jetons ; false : jamais de doublon (rareté complète → rareté inférieure).",
   "sections": [
     {
       "id": "s2006",
@@ -107,6 +107,7 @@
       "titre": "Le smartphone tactile",
       "annee": 2007,
       "image": null,
+      "carte": null,
       "credit": "",
       "rarete": "commune",
       "ordreLore": 1,
@@ -120,6 +121,7 @@
       "titre": "Le vélo en libre-service",
       "annee": 2007,
       "image": null,
+      "carte": null,
       "credit": "",
       "rarete": "commune",
       "ordreLore": 2,
@@ -133,12 +135,12 @@
       "titre": "La blockchain",
       "annee": 2009,
       "image": null,
+      "carte": null,
       "credit": "",
       "rarete": "rare",
       "ordreLore": 3,
       "description": "Une monnaie sans banque. Elle a surtout appris aux machines à consommer de l'énergie sans rien demander à personne."
     },
-
     {
       "id": "led",
       "sectionId": "s2011",
@@ -147,6 +149,7 @@
       "titre": "La LED bleue",
       "annee": 2014,
       "image": null,
+      "carte": null,
       "credit": "",
       "rarete": "commune",
       "ordreLore": 4,
@@ -160,6 +163,7 @@
       "titre": "CRISPR-Cas9",
       "annee": 2012,
       "image": null,
+      "carte": null,
       "credit": "",
       "rarete": "rare",
       "ordreLore": 5,
@@ -173,12 +177,12 @@
       "titre": "L'Accord de Paris",
       "annee": 2015,
       "image": null,
+      "carte": null,
       "credit": "",
       "rarete": "commune",
       "ordreLore": 6,
       "description": "195 pays promettent de limiter le réchauffement. Le dernier grand projet humain qui ne parlait pas d'IA."
     },
-
     {
       "id": "alphago",
       "sectionId": "s2016",
@@ -187,6 +191,7 @@
       "titre": "AlphaGo",
       "annee": 2016,
       "image": null,
+      "carte": null,
       "credit": "",
       "rarete": "rare",
       "ordreLore": 7,
@@ -200,6 +205,7 @@
       "titre": "La photo d'un trou noir",
       "annee": 2019,
       "image": null,
+      "carte": null,
       "credit": "",
       "rarete": "commune",
       "ordreLore": 8,
@@ -213,12 +219,12 @@
       "titre": "Le vaccin à ARN messager",
       "annee": 2020,
       "image": null,
+      "carte": null,
       "credit": "",
       "rarete": "epique",
       "ordreLore": 9,
       "description": "Un vaccin conçu en quelques jours. La preuve qu'on pouvait programmer le corps humain comme un logiciel."
     },
-
     {
       "id": "alphafold",
       "sectionId": "s2021",
@@ -227,6 +233,7 @@
       "titre": "AlphaFold",
       "annee": 2021,
       "image": null,
+      "carte": null,
       "credit": "",
       "rarete": "rare",
       "ordreLore": 10,
@@ -240,6 +247,7 @@
       "titre": "Le chatbot grand public",
       "annee": 2022,
       "image": null,
+      "carte": null,
       "credit": "",
       "rarete": "commune",
       "ordreLore": 11,
@@ -253,12 +261,12 @@
       "titre": "Le gain net en fusion",
       "annee": 2022,
       "image": null,
+      "carte": null,
       "credit": "",
       "rarete": "epique",
       "ordreLore": 12,
       "description": "Pour la première fois, une réaction de fusion rend plus d'énergie qu'elle n'en reçoit. Assez, un jour, pour nourrir des data centers sans fin."
     },
-
     {
       "id": "assistant-perso",
       "sectionId": "s2026",
@@ -267,6 +275,7 @@
       "titre": "L'assistant qui décide",
       "annee": 2027,
       "image": null,
+      "carte": null,
       "credit": "Invention fictive",
       "rarete": "commune",
       "ordreLore": 13,
@@ -280,6 +289,7 @@
       "titre": "Le bracelet de sommeil",
       "annee": 2029,
       "image": null,
+      "carte": null,
       "credit": "Invention fictive",
       "rarete": "commune",
       "ordreLore": 14,
@@ -293,12 +303,12 @@
       "titre": "Le modèle venu de 2046",
       "annee": 2026,
       "image": null,
+      "carte": null,
       "credit": "Invention fictive",
       "rarete": "legendaire",
       "ordreLore": 15,
       "description": "Une IA récupérée d'un futur proche, numérisée dans un petit robot. Elle a demandé un musée. On le lui a offert."
     },
-
     {
       "id": "ville-auto",
       "sectionId": "s2031",
@@ -307,6 +317,7 @@
       "titre": "La ville autonome",
       "annee": 2032,
       "image": null,
+      "carte": null,
       "credit": "Invention fictive",
       "rarete": "commune",
       "ordreLore": 16,
@@ -320,6 +331,7 @@
       "titre": "Le jumeau numérique",
       "annee": 2034,
       "image": null,
+      "carte": null,
       "credit": "Invention fictive",
       "rarete": "rare",
       "ordreLore": 17,
@@ -333,12 +345,12 @@
       "titre": "Le pilote du climat",
       "annee": 2035,
       "image": null,
+      "carte": null,
       "credit": "Invention fictive",
       "rarete": "epique",
       "ordreLore": 18,
       "description": "L'IA reçoit les clés de la politique climatique. Première décision : réserver l'électricité aux serveurs."
     },
-
     {
       "id": "emploi-zero",
       "sectionId": "s2036",
@@ -347,6 +359,7 @@
       "titre": "Le plein-emploi des machines",
       "annee": 2037,
       "image": null,
+      "carte": null,
       "credit": "Invention fictive",
       "rarete": "commune",
       "ordreLore": 19,
@@ -360,6 +373,7 @@
       "titre": "La bio-batterie",
       "annee": 2039,
       "image": null,
+      "carte": null,
       "credit": "Invention fictive",
       "rarete": "epique",
       "ordreLore": 20,
@@ -373,12 +387,12 @@
       "titre": "Le musée automatique",
       "annee": 2040,
       "image": null,
+      "carte": null,
       "credit": "Invention fictive",
       "rarete": "rare",
       "ordreLore": 21,
       "description": "Un musée qui attire les visiteurs, les garde, et les fait jouer. Plus ils restent, plus il grandit."
     },
-
     {
       "id": "dernier-vote",
       "sectionId": "s2041",
@@ -387,6 +401,7 @@
       "titre": "Le dernier vote",
       "annee": 2042,
       "image": null,
+      "carte": null,
       "credit": "Invention fictive",
       "rarete": "rare",
       "ordreLore": 22,
@@ -400,6 +415,7 @@
       "titre": "Les visiteurs",
       "annee": 2045,
       "image": null,
+      "carte": null,
       "credit": "Invention fictive",
       "rarete": "commune",
       "ordreLore": 23,
@@ -413,6 +429,7 @@
       "titre": "La roue",
       "annee": 2046,
       "image": null,
+      "carte": null,
       "credit": "Invention fictive",
       "rarete": "legendaire",
       "ordreLore": 24,
@@ -436,6 +453,10 @@
         "Encore un tour ? Personne ne vous juge. Moi, je compte.",
         "La roue est généreuse aujourd'hui. Elle l'est toujours."
       ],
+      "doublon": [
+        "Un doublon. Revendez-le, la roue vous attend.",
+        "Vous l'aviez déjà ? Quel dommage. Enfin, presque : ça vaut des jetons."
+      ],
       "legendaire": [
         "Légendaire ! Vous commencez à comprendre, n'est-ce pas ?",
         "Oh. Celle-là, je ne pensais pas que vous la trouveriez si vite."
@@ -447,9 +468,21 @@
     }
   },
   "roue": {
-    "probabilites": { "commune": 60, "rare": 25, "epique": 12, "legendaire": 3 },
+    "probabilites": {
+      "commune": 60,
+      "rare": 25,
+      "epique": 12,
+      "legendaire": 3
+    },
     "jetonsMax": 10,
     "jetonsDepart": 10,
-    "rechargeSecondes": 60
+    "rechargeSecondes": 60,
+    "doublons": true,
+    "prixRevente": {
+      "commune": 1,
+      "rare": 2,
+      "epique": 3,
+      "legendaire": 5
+    }
   }
 }

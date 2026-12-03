@@ -21,9 +21,9 @@ export default function APropos() {
       <section className="grid gap-3">
         <h2 className="m-0 text-xl font-semibold">Pourquoi une machine à sous ?</h2>
         <p className="m-0 text-muted-foreground">
-          La roue est volontairement addictive : jetons qui se rechargent, raretés, animation de révélation. Ce sont les
-          mêmes mécaniques que celles qui retiennent notre attention en ligne. Le musée vous les montre en les
-          utilisant.
+          La roue est volontairement addictive : jetons qui se rechargent, raretés, doublons à revendre pour rejouer,
+          animation de révélation. Ce sont les mêmes mécaniques que celles qui retiennent notre attention en ligne. Le
+          musée vous les montre en les utilisant.
         </p>
       </section>
 

@@ -9,12 +9,7 @@ import Header from './components/Header.jsx';
 import Footer from './components/Footer.jsx';
 import Loading from './components/Loading.jsx';
 import Home from './pages/Home.jsx';
-import Login from './pages/Login.jsx';
-import Register from './pages/Register.jsx';
-import Compte from './pages/Compte.jsx';
 import Equipe from './pages/Equipe.jsx';
-import Images from './pages/Images.jsx';
-import Chat from './pages/Chat.jsx';
 import Exemple from './pages/Exemple.jsx';
 import NotFound from './pages/NotFound.jsx';
 import APropos from './pages/APropos.jsx';
@@ -59,13 +54,8 @@ export default function App() {
           <Route element={<Site />}>
             <Route path="/" element={<Home />} />
             <Route path="/a-propos" element={<APropos />} />
-            <Route path="/connexion" element={<Login />} />
-            <Route path="/inscription" element={<Register />} />
-            <Route path="/compte" element={<Compte />} />
             <Route path="/equipe" element={<Equipe />} />
-            <Route path="/images" element={<Images />} />
             <Route path="/exemple" element={<Exemple />} />
-            <Route path="/chat" element={<Chat />} />
             <Route
               path="/composants"
               element={

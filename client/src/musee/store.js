@@ -22,8 +22,11 @@ function lire() {
 
 function ecrire(s) {
   try {
-    const { jetons, depuis, cartes, sectionIndex, son, reduireEffets, introVue } = s;
-    localStorage.setItem(CLE, JSON.stringify({ jetons, depuis, cartes, sectionIndex, son, reduireEffets, introVue }));
+    const { jetons, depuis, cartes, doublons, sectionIndex, son, reduireEffets, introVue } = s;
+    localStorage.setItem(
+      CLE,
+      JSON.stringify({ jetons, depuis, cartes, doublons, sectionIndex, son, reduireEffets, introVue }),
+    );
   } catch {
     /* pas de sauvegarde possible : le jeu continue en mémoire */
   }
@@ -43,6 +46,7 @@ function etatInitial() {
     jetons: roue.jetonsDepart,
     depuis: Date.now(),
     cartes: [], // ids des œuvres débloquées
+    doublons: {}, // { idOeuvre: nombre de doublons à revendre }
     sectionIndex: 0,
     son: false, // coupé par défaut (lecture auto bloquée par les navigateurs)
     reduireEffets: !!reduire,
@@ -66,7 +70,7 @@ function emettre(type, detail) {
 }
 
 // S'abonner à un événement du jeu. Renvoie la fonction de désabonnement (pratique dans useEffect).
-// Événements : 'carte-gagnee' { oeuvre, tiree, donnee }, 'section-changee' { section }, 'tirage' {}.
+// Événements : 'carte-gagnee' et 'doublon' { oeuvre, tiree, donnee, doublon }, 'section-changee' { section }, 'tirage'.
 export function onEvenement(type, f) {
   if (!ecouteurs.has(type)) ecouteurs.set(type, new Set());
   ecouteurs.get(type).add(f);
@@ -101,7 +105,7 @@ export const actions = {
   tournerRoue() {
     actions.recharger();
     if (!etat.jury && etat.jetons <= 0) return null;
-    const res = tourDeRoue(donnees.oeuvres, etat.cartes, roue.probabilites);
+    const res = tourDeRoue(donnees.oeuvres, etat.cartes, roue.probabilites, { doublons: roue.doublons });
     if (res.oeuvre && !etat.jury) {
       const plein = etat.jetons >= roue.jetonsMax;
       // Le chrono de recharge démarre quand on passe sous le plafond.
@@ -112,9 +116,28 @@ export const actions = {
   },
 
   validerTirage(res) {
-    if (!res?.oeuvre || etat.cartes.includes(res.oeuvre.id)) return;
-    changer({ cartes: [...etat.cartes, res.oeuvre.id] });
+    if (!res?.oeuvre) return;
+    const id = res.oeuvre.id;
+    if (etat.cartes.includes(id)) {
+      // Déjà obtenue : la carte part dans les doublons, revendables contre des jetons.
+      changer({ doublons: { ...etat.doublons, [id]: (etat.doublons[id] ?? 0) + 1 } });
+      emettre('doublon', res);
+      return;
+    }
+    changer({ cartes: [...etat.cartes, id] });
     emettre('carte-gagnee', res);
+  },
+
+  // Revend UN doublon contre des jetons (prixRevente dans musee.json). Peut dépasser le plafond de recharge.
+  vendreDoublon(id) {
+    const n = etat.doublons[id] ?? 0;
+    const oeuvre = oeuvres.find((o) => o.id === id);
+    if (n <= 0 || !oeuvre) return 0;
+    const prix = roue.prixRevente?.[oeuvre.rarete] ?? 1;
+    const doublons = { ...etat.doublons, [id]: n - 1 };
+    if (doublons[id] === 0) delete doublons[id];
+    changer({ doublons, jetons: etat.jetons + prix });
+    return prix;
   },
 
   allerSection(index) {

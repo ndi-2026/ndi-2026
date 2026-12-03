@@ -1,8 +1,9 @@
 // Unit-46 dessiné en SVG (placeholder du futur modèle 3D / sprite).
 // `alerte` (0 → 1) : plus on avance vers 2046, plus ses yeux virent au rouge.
+// `croupier` : visière verte et nœud papillon, pour la roue.
 import { cn } from '@/lib/utils';
 
-export default function Robot({ alerte = 0, parle = false, anime = true, className }) {
+export default function Robot({ alerte = 0, parle = false, anime = true, croupier = false, className }) {
   const oeil = alerte > 0.5 ? 'var(--signal)' : '#e9f2ff';
   return (
     <svg viewBox="0 0 64 72" className={cn('h-auto w-14', className)} aria-hidden>
@@ -33,6 +34,16 @@ export default function Robot({ alerte = 0, parle = false, anime = true, classNa
       <text x="32" y="63.5" textAnchor="middle" fontSize="7" fontFamily="IBM Plex Mono, monospace" fill="#e9f2ff">
         46
       </text>
+      {croupier && (
+        <>
+          {/* visière de croupier */}
+          <path d="M6 18 Q32 4 58 18 L54 22 Q32 12 10 22 Z" fill="#1f6b4a" opacity="0.9" />
+          <path d="M6 18 Q32 4 58 18" fill="none" stroke="#0f3a28" strokeWidth="1.2" />
+          {/* nœud papillon */}
+          <path d="M32 54 L23 49.5 L23 58.5 Z M32 54 L41 49.5 L41 58.5 Z" fill="var(--signal)" />
+          <rect x="30" y="52" width="4" height="4" rx="1" fill="#7a0d1c" />
+        </>
+      )}
     </svg>
   );
 }

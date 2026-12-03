@@ -11,11 +11,7 @@
       "style": {
         "resolution": 0.25,
         "filtreRetro": 1,
-        "palette": [
-          "#5b8c5a",
-          "#d9c27e",
-          "#3b4a6b"
-        ],
+        "palette": ["#5b8c5a", "#d9c27e", "#3b4a6b"],
         "eclairage": "plat",
         "decor": "musee-ps1"
       }
@@ -30,11 +26,7 @@
       "style": {
         "resolution": 0.35,
         "filtreRetro": 0.8,
-        "palette": [
-          "#4f9d8f",
-          "#e2d39a",
-          "#36506f"
-        ],
+        "palette": ["#4f9d8f", "#e2d39a", "#36506f"],
         "eclairage": "plat",
         "decor": "musee-ps1"
       }
@@ -49,11 +41,7 @@
       "style": {
         "resolution": 0.5,
         "filtreRetro": 0.6,
-        "palette": [
-          "#4a90a4",
-          "#e6e0c4",
-          "#2f4560"
-        ],
+        "palette": ["#4a90a4", "#e6e0c4", "#2f4560"],
         "eclairage": "doux",
         "decor": "musee-classique"
       }
@@ -68,11 +56,7 @@
       "style": {
         "resolution": 0.65,
         "filtreRetro": 0.4,
-        "palette": [
-          "#5b7fb0",
-          "#ececec",
-          "#2a3550"
-        ],
+        "palette": ["#5b7fb0", "#ececec", "#2a3550"],
         "eclairage": "doux",
         "decor": "musee-classique"
       }
@@ -87,11 +71,7 @@
       "style": {
         "resolution": 0.8,
         "filtreRetro": 0.2,
-        "palette": [
-          "#6a6fb8",
-          "#d8d8e8",
-          "#232740"
-        ],
+        "palette": ["#6a6fb8", "#d8d8e8", "#232740"],
         "eclairage": "neon",
         "decor": "musee-moderne"
       }
@@ -106,11 +86,7 @@
       "style": {
         "resolution": 0.9,
         "filtreRetro": 0.1,
-        "palette": [
-          "#7c5bb8",
-          "#c9c3dc",
-          "#1d1833"
-        ],
+        "palette": ["#7c5bb8", "#c9c3dc", "#1d1833"],
         "eclairage": "neon",
         "decor": "musee-moderne"
       }
@@ -125,11 +101,7 @@
       "style": {
         "resolution": 1,
         "filtreRetro": 0,
-        "palette": [
-          "#9a3d6b",
-          "#b8a9b8",
-          "#170f1f"
-        ],
+        "palette": ["#9a3d6b", "#b8a9b8", "#170f1f"],
         "eclairage": "froid",
         "decor": "dystopie"
       }
@@ -144,11 +116,7 @@
       "style": {
         "resolution": 1,
         "filtreRetro": 0,
-        "palette": [
-          "#b3261e",
-          "#8a8a8a",
-          "#0b0b0f"
-        ],
+        "palette": ["#b3261e", "#8a8a8a", "#0b0b0f"],
         "eclairage": "froid",
         "decor": "dystopie"
       }
@@ -526,7 +494,20 @@
         "Merci de votre visite. Le musée ne ferme jamais : revenez quand vous voulez.",
         "Vous partez déjà ? Les autres visiteurs sont restés, eux.",
         "Votre présence a été enregistrée. Elle nous a été très utile."
-      ]
+      ],
+      "croupier": {
+        "attente": ["Faites vos jeux.", "Une petite mise ? La maison est patiente.", "Approchez. La roue ne mord pas."],
+        "lance": ["Les jeux sont faits. Rien ne va plus.", "Rien ne va plus…", "La roue tourne. Comme toujours."],
+        "commune": ["Commune. La maison vous remercie.", "Une commune. C'est un début.", "Commune. Encore un tour ?"],
+        "rare": ["Rare ! Vous avez la main.", "Rare. La chance vous sourit, pour l'instant."],
+        "epique": ["Épique. Vous voyez, il suffisait d'insister.", "Épique ! Restez, la table est chaude."],
+        "legendaire": ["Légendaire. Lisez-la bien. Puis rejouez.", "Légendaire… Celle-là, la maison la regrette déjà."],
+        "doublon": ["Doublon. La maison vous le rachète volontiers.", "Déjà vue. Revendez-la, et relancez."],
+        "vide": [
+          "Plus de jetons. La maison vous en offre un chaque minute.",
+          "Les poches vides ? Patience, la maison est généreuse."
+        ]
+      }
     }
   },
   "roue": {

@@ -14,6 +14,7 @@ const LIENS = [
   { to: '/', label: 'Accueil', end: true },
   { to: '/equipe', label: 'Équipe' },
   { to: '/images', label: 'Images' },
+  { to: '/chat', label: 'Chat' },
 ];
 
 const lien = ({ isActive }) =>

@@ -68,6 +68,7 @@ client/              React + Vite
   src/hooks/useAuth.jsx  utilisateur connecté partout : const { user, login, signup, logout } = useAuth()
   src/index.css      Tailwind + couleurs du thème (clair et sombre)
   src/hooks/useApi.js charger des données avec chargement + erreur
+  src/hooks/useSocket.js temps réel : useSocket(), useSocketEvent('evenement', handler)
   src/data/          données statiques (equipe.js)
   src/api.js         TOUS les appels au back (fetch /api/...)
 server/              Node + Express
@@ -76,7 +77,8 @@ server/              Node + Express
   routes/            une route par ressource (health, items, auth, uploads)
   middleware/        requireAuth / requireAdmin : réserver une route
   db.js              la base (db.query en SQL) ; auth.js : mots de passe et sessions
-  test/              tests de l'API (node --test)
+  realtime.js        temps réel (Socket.IO) : chat d'exemple et personnes en ligne
+  test/              tests de l'API et du temps réel (node --test)
 db/migrations/       changements de la base, datés, appliqués dans l'ordre (0001_items.sql, 0002_users.sql, puis 2026...)
 db/seed.sql          données de démo
 scripts/             db.mjs (migrations), verifier.mjs (poste prêt ?)
@@ -102,10 +104,11 @@ instructionia.md     comment l'IA doit répondre (à coller avec PROJET.md)
 | `/connexion`, `/inscription` | `Login.jsx`, `Register.jsx` | connexion et création de compte, puis `/compte` |
 | `/compte` | `Compte.jsx` | profil ; un admin y voit la liste des comptes |
 | `/equipe`, `/images` | `Equipe.jsx`, `Images.jsx` | l'équipe ; le fil des images envoyées |
+| `/chat` | `Chat.jsx` | chat en direct (websockets, voir « Temps réel ») |
 | `/exemple` | `Exemple.jsx` | modèle complet front + API + base (items) |
 | `/composants` | `Composants.jsx` | design system (lien dans le pied de page) |
 
-En-tête (`Header.jsx`) : Accueil, Équipe, Images, puis Connexion / Inscription ou le menu du compte ; menu
+En-tête (`Header.jsx`) : Accueil, Équipe, Images, Chat, puis Connexion / Inscription ou le menu du compte ; menu
 latéral sur mobile. Pied de page (`Footer.jsx`) : liens secondaires dont Composants et Exemple API.
 
 ## Authentification
@@ -137,6 +140,26 @@ import { toast } from 'sonner';                     // toast.success('Enregistr�
 **Ajouter un composant** (liste sur le site de shadcn) : `cd client` puis `npx shadcn@latest add select`
 (remplacer `select`), ou `npx shadcn@latest add @magicui/marquee` pour Magic UI. Il arrive en `.jsx` dans `components/ui/`, déjà aux couleurs du thème.
 Couleurs : `client/src/index.css` ; en classes : `bg-primary`, `text-muted-foreground`, `text-destructive`, `text-success`...
+
+## Temps réel (websockets)
+
+[Socket.IO](https://socket.io/fr/docs/v4/) sur le même port que l'API : rien à configurer, en local comme sur Railway.
+Exemple : la page `/chat` (et une version courte sur `/composants`), à ouvrir dans deux onglets. Serveur : `server/realtime.js`.
+
+```js
+// serveur (realtime.js, dans io.on('connection')) : recevoir puis prévenir tout le monde
+socket.on('vote', (choix, ack) => { /* ... */ io.emit('votes', total); ack?.({ ok: true }); });
+// depuis une route Express
+req.app.get('io').emit('items:nouveau', item);
+
+// React
+const socket = useSocket();                 // @/hooks/useSocket.js
+useSocketEvent('votes', (total) => setTotal(total));
+socket.emit('vote', 2);
+```
+
+Si on est connecté, le serveur connaît l'utilisateur : `socket.data.user` (sinon `null`).
+Les messages du chat sont gardés en mémoire (30 derniers) : à mettre en base si on doit les garder.
 
 ## Images
 

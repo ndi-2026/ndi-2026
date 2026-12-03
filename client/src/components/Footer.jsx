@@ -11,6 +11,7 @@ const COLONNES = [
       { to: '/', label: 'Accueil' },
       { to: '/equipe', label: 'Équipe' },
       { to: '/images', label: 'Images' },
+      { to: '/chat', label: 'Chat' },
     ],
   },
   {

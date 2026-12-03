@@ -2,15 +2,17 @@
 import './env.js'; // en premier, avant tout ce qui lit process.env
 const { app } = await import('./app.js');
 const { dbMode, localDb } = await import('./db.js');
+const { attachRealtime } = await import('./realtime.js');
 
 const port = Number(process.env.PORT) || 3001;
 
-app.listen(port, () => {
+const server = app.listen(port, () => {
   console.log(`API prête sur http://localhost:${port} (base : ${dbMode})`);
   if (dbMode === 'locale') {
     console.log('Base locale dans .local-db/ (npm run db:reset pour la remettre à zéro).');
   }
 });
+attachRealtime(server, app); // websockets (Socket.IO) sur le même port, voir realtime.js
 
 // En local : ouvre la base aux outils SQL (DBeaver, pgAdmin, TablePlus, extension VS Code...).
 // Connexion : postgres://postgres@localhost:5433/postgres (mot de passe : n'importe lequel).

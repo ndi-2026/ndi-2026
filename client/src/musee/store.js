@@ -9,7 +9,8 @@ import { useSyncExternalStore } from 'react';
 import donnees from './data/musee.json';
 import { recharger, tourDeRoue } from './regles.js';
 
-const CLE = 'musee-2046:v1';
+// v2 : ids des œuvres devenus des numéros (les sauvegardes v1 sont abandonnées).
+const CLE = 'musee-2046:v2';
 const { roue } = donnees;
 
 function lire() {

@@ -1,25 +1,16 @@
 // Une carte d'invention, façon carte de collection.
-// Design propre à chaque invention : champ `carte` de musee.json (image du recto). null = design par défaut.
+// Le design dépend seulement de la rareté (couleur du liseré, pastilles).
 import { cn } from '@/lib/utils';
 import { LIBELLES_RARETE } from '../regles.js';
 import { sections } from '../store.js';
 import Cadre from './Cadre.jsx';
 import Pastilles from './Pastilles.jsx';
-import { COULEUR_RARETE, numeroInventaire } from './rarete.js';
+import { COULEUR_RARETE, numeroCarte } from './rarete.js';
 
 export default function Carte({ oeuvre, className }) {
   const section = sections.find((s) => s.id === oeuvre.sectionId);
   const couleur = COULEUR_RARETE[oeuvre.rarete];
 
-  if (oeuvre.carte) {
-    return (
-      <img
-        src={oeuvre.carte}
-        alt={`Carte ${LIBELLES_RARETE[oeuvre.rarete].toLowerCase()} : ${oeuvre.titre}`}
-        className={cn('aspect-[5/7] w-56 rounded-md object-cover shadow-xl', className)}
-      />
-    );
-  }
   return (
     <article
       className={cn(
@@ -39,9 +30,12 @@ export default function Carte({ oeuvre, className }) {
       </div>
       <div className="mt-2.5 flex flex-1 flex-col">
         <p className="m-0 font-serif text-[1.15rem] leading-[1.1] text-balance">{oeuvre.titre}</p>
-        <p className="m-0 mt-1 font-mono text-[0.65rem] text-[#615c52]">{oeuvre.annee}</p>
+        <p className="m-0 mt-1 font-mono text-[0.65rem] leading-snug text-[#615c52]">
+          <span className="text-[#161514]">{oeuvre.annee}</span>
+          {oeuvre.inventeur && <span className="block truncate">{oeuvre.inventeur}</span>}
+        </p>
         <div className="mt-auto flex items-end justify-between border-t border-[#161514]/70 pt-1.5">
-          <span className="font-mono text-[0.55rem] tracking-wider text-[#615c52]">{numeroInventaire(oeuvre)}</span>
+          <span className="font-mono text-[0.55rem] tracking-wider text-[#615c52]">{numeroCarte(oeuvre)}</span>
           <span className="etiquette text-[0.55rem]" style={{ color: couleur }}>
             {LIBELLES_RARETE[oeuvre.rarete]}
           </span>

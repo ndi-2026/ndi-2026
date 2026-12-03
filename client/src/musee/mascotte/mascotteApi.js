@@ -11,7 +11,8 @@ function auHasard(liste) {
 
 // Réplique écrite pour un contexte : 'accueil' | 'nouvelleSection' | 'tirage' | 'legendaire' | 'erreur'.
 export function replique(contexte, variables = {}) {
-  const liste = mascotte.repliques[contexte] ?? mascotte.repliques.erreur;
+  // « croupier.lance » va chercher repliques.croupier.lance.
+  const liste = contexte.split('.').reduce((o, k) => o?.[k], mascotte.repliques) ?? mascotte.repliques.erreur;
   return auHasard(liste).replace(/\{(\w+)\}/g, (_, k) => variables[k] ?? '');
 }
 

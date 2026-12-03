@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { actions, sections, useMusee } from '../store.js';
 import Cadre from './Cadre.jsx';
 import Pastilles from './Pastilles.jsx';
-import { numeroInventaire } from './rarete.js';
+import { numeroCarte } from './rarete.js';
 
 // Texte « crypté » de même longueur : la vraie description n'est pas dans la page.
 function crypter(texte) {
@@ -45,12 +45,25 @@ export default function VueOeuvre({ oeuvre, onFermer, onOuvrirTablette }) {
               <DialogTitle className="titre-serif m-0 text-4xl leading-[1.05]">{oeuvre.titre}</DialogTitle>
               <DialogDescription className="m-0 mt-2 font-mono text-sm text-[#615c52]">
                 {oeuvre.annee}
+                {oeuvre.inventeur ? ` · ${oeuvre.inventeur}` : ''}
                 {oeuvre.credit ? ` · ${oeuvre.credit}` : ''}
               </DialogDescription>
             </div>
 
             {obtenue ? (
-              <p className="m-0 font-serif text-lg leading-relaxed">{oeuvre.description}</p>
+              <div className="grid gap-3">
+                <p className="m-0 font-serif text-lg leading-relaxed">{oeuvre.description}</p>
+                {oeuvre.article && (
+                  <a
+                    href={oeuvre.article}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="justify-self-start font-mono text-xs tracking-wider text-[#161514] uppercase underline underline-offset-4"
+                  >
+                    Lire l’article ↗
+                  </a>
+                )}
+              </div>
             ) : (
               <div className="grid gap-3">
                 <p
@@ -67,8 +80,8 @@ export default function VueOeuvre({ oeuvre, onFermer, onOuvrirTablette }) {
 
             <dl className="mt-auto grid grid-cols-2 gap-x-6 gap-y-3 border-t border-[#161514]/20 pt-4 font-mono text-xs">
               <div>
-                <dt className="etiquette text-[#615c52]">Inventaire</dt>
-                <dd className="m-0 mt-0.5">{numeroInventaire(oeuvre)}</dd>
+                <dt className="etiquette text-[#615c52]">N° de carte</dt>
+                <dd className="m-0 mt-0.5">{numeroCarte(oeuvre)}</dd>
               </div>
               <div>
                 <dt className="etiquette text-[#615c52]">Carte</dt>

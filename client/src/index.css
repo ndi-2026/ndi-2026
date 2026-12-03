@@ -11,6 +11,7 @@
 @import '@fontsource-variable/newsreader/opsz-italic.css';
 @import '@fontsource/ibm-plex-mono/400.css';
 @import '@fontsource/ibm-plex-mono/500.css';
+@import '@fontsource/vt323/400.css';
 
 /* Direction artistique « musée » : papier, encre, et un seul rouge, celui de la machine.
    Le rouge (--signal) est réservé à l'IA et à ce qui dérape : ne pas l'utiliser pour décorer.
@@ -118,6 +119,7 @@
   --font-sans: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-serif: 'Newsreader Variable', Georgia, 'Times New Roman', serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  --font-pixel: 'VT323', 'IBM Plex Mono', ui-monospace, monospace;
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -313,4 +315,87 @@
   --legendaire: #f0bd3a;
   background-color: var(--background);
   color: var(--foreground);
+}
+
+/* Moniteur cathodique de l'écran titre : trame, vignette et lueur du phosphore.
+   .crt-anime ajoute le scintillement et la ligne de balayage (retirés si « réduire les effets »). */
+.crt-ecran {
+  --phosphore: #ece4cf;
+  position: relative;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 45%, #1b1a17 0%, #0d0c0b 70%, #050505 100%);
+  color: var(--phosphore);
+  text-shadow:
+    0 0 1px rgb(236 228 207 / 0.9),
+    0 0 10px rgb(236 228 207 / 0.25);
+}
+.crt-ecran::before,
+.crt-ecran::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+}
+.crt-ecran::before {
+  background: repeating-linear-gradient(to bottom, rgb(0 0 0 / 0.28) 0 1px, transparent 1px 3px);
+}
+.crt-ecran::after {
+  background: radial-gradient(ellipse at center, transparent 55%, rgb(0 0 0 / 0.65) 100%);
+  box-shadow: inset 0 0 70px rgb(0 0 0 / 0.8);
+}
+.crt-anime {
+  animation: crt-scintille 6s steps(1) infinite;
+}
+.crt-balayage {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 18%;
+  pointer-events: none;
+  z-index: 4;
+  background: linear-gradient(to bottom, transparent, rgb(236 228 207 / 0.05), transparent);
+  animation: crt-descend 7s linear infinite;
+}
+@keyframes crt-descend {
+  from {
+    top: -20%;
+  }
+  to {
+    top: 110%;
+  }
+}
+@keyframes crt-scintille {
+  0%,
+  96%,
+  100% {
+    opacity: 1;
+  }
+  97% {
+    opacity: 0.93;
+  }
+  98% {
+    opacity: 0.98;
+  }
+}
+@keyframes crt-allume {
+  0% {
+    transform: scale(1, 0.004);
+    filter: brightness(4);
+  }
+  40% {
+    transform: scale(1, 0.004);
+    filter: brightness(4);
+  }
+  70% {
+    transform: scale(1, 1);
+    filter: brightness(1.6);
+  }
+  100% {
+    transform: scale(1, 1);
+    filter: brightness(1);
+  }
+}
+.crt-allumage {
+  animation: crt-allume 700ms ease-out both;
 }

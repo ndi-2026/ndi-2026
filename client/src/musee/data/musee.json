@@ -1,8 +1,8 @@
 {
-  "_note": "BROUILLON : contenu de départ pour tester le jeu. L'équipe remplace les œuvres (titres, descriptions, images, crédits). Nombre d'œuvres par section libre. image = URL (ou chemin dans client/public) ; null = cadre de remplacement. carte = image du design de la carte de l'invention ; null = design par défaut. roue.doublons = true : la roue peut redonner une carte déjà obtenue, revendable contre prixRevente jetons ; false : jamais de doublon (rareté complète → rareté inférieure).",
+  "_note": "BROUILLON : contenu de départ pour tester le jeu. L'équipe remplace les œuvres (titres, descriptions, images, crédits). Nombre d'œuvres par section libre. image = URL (ou chemin dans client/public) ; null = cadre de remplacement. id = numéro de la carte (entier, affiché « N° 03 »). annee et inventeur affichés sur la carte et le cartel (nom humain au début, nom d'IA vers 2046). article = lien optionnel vers un article. Le design de la carte dépend seulement de la rareté. roue.doublons = true : la roue peut redonner une carte déjà obtenue, revendable contre prixRevente jetons ; false : jamais de doublon (rareté complète → rareté inférieure).",
   "sections": [
     {
-      "id": "s2006",
+      "id": "2006-2010",
       "periode": "2006-2010",
       "ordre": 1,
       "numero": "I",
@@ -11,17 +11,13 @@
       "style": {
         "resolution": 0.25,
         "filtreRetro": 1,
-        "palette": [
-          "#5b8c5a",
-          "#d9c27e",
-          "#3b4a6b"
-        ],
+        "palette": ["#5b8c5a", "#d9c27e", "#3b4a6b"],
         "eclairage": "plat",
         "decor": "musee-ps1"
       }
     },
     {
-      "id": "s2011",
+      "id": "2011-2015",
       "periode": "2011-2015",
       "ordre": 2,
       "numero": "II",
@@ -30,17 +26,13 @@
       "style": {
         "resolution": 0.35,
         "filtreRetro": 0.8,
-        "palette": [
-          "#4f9d8f",
-          "#e2d39a",
-          "#36506f"
-        ],
+        "palette": ["#4f9d8f", "#e2d39a", "#36506f"],
         "eclairage": "plat",
         "decor": "musee-ps1"
       }
     },
     {
-      "id": "s2016",
+      "id": "2016-2020",
       "periode": "2016-2020",
       "ordre": 3,
       "numero": "III",
@@ -49,17 +41,13 @@
       "style": {
         "resolution": 0.5,
         "filtreRetro": 0.6,
-        "palette": [
-          "#4a90a4",
-          "#e6e0c4",
-          "#2f4560"
-        ],
+        "palette": ["#4a90a4", "#e6e0c4", "#2f4560"],
         "eclairage": "doux",
         "decor": "musee-classique"
       }
     },
     {
-      "id": "s2021",
+      "id": "2021-2025",
       "periode": "2021-2025",
       "ordre": 4,
       "numero": "IV",
@@ -68,17 +56,13 @@
       "style": {
         "resolution": 0.65,
         "filtreRetro": 0.4,
-        "palette": [
-          "#5b7fb0",
-          "#ececec",
-          "#2a3550"
-        ],
+        "palette": ["#5b7fb0", "#ececec", "#2a3550"],
         "eclairage": "doux",
         "decor": "musee-classique"
       }
     },
     {
-      "id": "s2026",
+      "id": "2026-2030",
       "periode": "2026-2030",
       "ordre": 5,
       "numero": "V",
@@ -87,17 +71,13 @@
       "style": {
         "resolution": 0.8,
         "filtreRetro": 0.2,
-        "palette": [
-          "#6a6fb8",
-          "#d8d8e8",
-          "#232740"
-        ],
+        "palette": ["#6a6fb8", "#d8d8e8", "#232740"],
         "eclairage": "neon",
         "decor": "musee-moderne"
       }
     },
     {
-      "id": "s2031",
+      "id": "2031-2035",
       "periode": "2031-2035",
       "ordre": 6,
       "numero": "VI",
@@ -106,17 +86,13 @@
       "style": {
         "resolution": 0.9,
         "filtreRetro": 0.1,
-        "palette": [
-          "#7c5bb8",
-          "#c9c3dc",
-          "#1d1833"
-        ],
+        "palette": ["#7c5bb8", "#c9c3dc", "#1d1833"],
         "eclairage": "neon",
         "decor": "musee-moderne"
       }
     },
     {
-      "id": "s2036",
+      "id": "2036-2040",
       "periode": "2036-2040",
       "ordre": 7,
       "numero": "VII",
@@ -125,17 +101,13 @@
       "style": {
         "resolution": 1,
         "filtreRetro": 0,
-        "palette": [
-          "#9a3d6b",
-          "#b8a9b8",
-          "#170f1f"
-        ],
+        "palette": ["#9a3d6b", "#b8a9b8", "#170f1f"],
         "eclairage": "froid",
         "decor": "dystopie"
       }
     },
     {
-      "id": "s2041",
+      "id": "2041-2046",
       "periode": "2041-2046",
       "ordre": 8,
       "numero": "VIII",
@@ -144,11 +116,7 @@
       "style": {
         "resolution": 1,
         "filtreRetro": 0,
-        "palette": [
-          "#b3261e",
-          "#8a8a8a",
-          "#0b0b0f"
-        ],
+        "palette": ["#b3261e", "#8a8a8a", "#0b0b0f"],
         "eclairage": "froid",
         "decor": "dystopie"
       }
@@ -156,339 +124,327 @@
   ],
   "oeuvres": [
     {
-      "id": "iphone",
-      "sectionId": "s2006",
+      "id": 1,
+      "sectionId": "2006-2010",
       "mur": "gauche",
       "position": 1,
       "titre": "Le smartphone tactile",
       "annee": 2007,
+      "inventeur": "Steve Jobs (Apple)",
       "image": null,
-      "carte": null,
       "credit": "",
       "rarete": "commune",
-      "ordreLore": 1,
-      "description": "Un écran dans la poche, relié au monde entier. Le premier pas vers une humanité qui ne lève plus les yeux."
+      "description": "Un écran dans la poche, relié au monde entier. Le premier pas vers une humanité qui ne lève plus les yeux.",
+      "article": "https://fr.wikipedia.org/wiki/IPhone_(premi%C3%A8re_g%C3%A9n%C3%A9ration)"
     },
     {
-      "id": "velib",
-      "sectionId": "s2006",
+      "id": 2,
+      "sectionId": "2006-2010",
       "mur": "droite",
       "position": 1,
       "titre": "Le vélo en libre-service",
       "annee": 2007,
+      "inventeur": "Ville de Paris et JCDecaux",
       "image": null,
-      "carte": null,
       "credit": "",
       "rarete": "commune",
-      "ordreLore": 2,
-      "description": "Des milliers de vélos partagés dans les villes. On croyait encore que l'avenir se pédalait."
+      "description": "Des milliers de vélos partagés dans les villes. On croyait encore que l'avenir se pédalait.",
+      "article": "https://fr.wikipedia.org/wiki/V%C3%A9lib%27"
     },
     {
-      "id": "bitcoin",
-      "sectionId": "s2006",
+      "id": 3,
+      "sectionId": "2006-2010",
       "mur": "droite",
       "position": 2,
       "titre": "La blockchain",
       "annee": 2009,
+      "inventeur": "Satoshi Nakamoto",
       "image": null,
-      "carte": null,
       "credit": "",
       "rarete": "rare",
-      "ordreLore": 3,
-      "description": "Une monnaie sans banque. Elle a surtout appris aux machines à consommer de l'énergie sans rien demander à personne."
+      "description": "Une monnaie sans banque. Elle a surtout appris aux machines à consommer de l'énergie sans rien demander à personne.",
+      "article": "https://fr.wikipedia.org/wiki/Bitcoin"
     },
     {
-      "id": "led",
-      "sectionId": "s2011",
+      "id": 4,
+      "sectionId": "2011-2015",
       "mur": "gauche",
       "position": 1,
       "titre": "La LED bleue",
       "annee": 2014,
+      "inventeur": "Isamu Akasaki, Hiroshi Amano, Shuji Nakamura",
       "image": null,
-      "carte": null,
       "credit": "",
       "rarete": "commune",
-      "ordreLore": 4,
-      "description": "Prix Nobel 2014 : un éclairage qui divise la consommation par dix. Une vraie victoire pour la planète."
+      "description": "Prix Nobel 2014 : un éclairage qui divise la consommation par dix. Une vraie victoire pour la planète.",
+      "article": "https://fr.wikipedia.org/wiki/Shuji_Nakamura"
     },
     {
-      "id": "crispr",
-      "sectionId": "s2011",
+      "id": 5,
+      "sectionId": "2011-2015",
       "mur": "droite",
       "position": 1,
       "titre": "CRISPR-Cas9",
       "annee": 2012,
+      "inventeur": "Emmanuelle Charpentier et Jennifer Doudna",
       "image": null,
-      "carte": null,
       "credit": "",
       "rarete": "rare",
-      "ordreLore": 5,
-      "description": "Des ciseaux pour réécrire le vivant. Les archives de 2046 notent : « premier outil d'édition des corps »."
+      "description": "Des ciseaux pour réécrire le vivant. Les archives de 2046 notent : « premier outil d'édition des corps ».",
+      "article": "https://fr.wikipedia.org/wiki/CRISPR"
     },
     {
-      "id": "accord-paris",
-      "sectionId": "s2011",
+      "id": 6,
+      "sectionId": "2011-2015",
       "mur": "gauche",
       "position": 2,
       "titre": "L'Accord de Paris",
       "annee": 2015,
+      "inventeur": "Les 195 délégations de la COP21",
       "image": null,
-      "carte": null,
       "credit": "",
       "rarete": "commune",
-      "ordreLore": 6,
-      "description": "195 pays promettent de limiter le réchauffement. Le dernier grand projet humain qui ne parlait pas d'IA."
+      "description": "195 pays promettent de limiter le réchauffement. Le dernier grand projet humain qui ne parlait pas d'IA.",
+      "article": "https://fr.wikipedia.org/wiki/Accord_de_Paris_sur_le_climat"
     },
     {
-      "id": "alphago",
-      "sectionId": "s2016",
+      "id": 7,
+      "sectionId": "2016-2020",
       "mur": "gauche",
       "position": 1,
       "titre": "AlphaGo",
       "annee": 2016,
+      "inventeur": "Demis Hassabis (DeepMind)",
       "image": null,
-      "carte": null,
       "credit": "",
       "rarete": "rare",
-      "ordreLore": 7,
-      "description": "Une machine bat le champion du monde de go. Ce jour-là, quelqu'un a pris des notes de l'autre côté de l'écran."
+      "description": "Une machine bat le champion du monde de go. Ce jour-là, quelqu'un a pris des notes de l'autre côté de l'écran.",
+      "article": "https://fr.wikipedia.org/wiki/AlphaGo"
     },
     {
-      "id": "trou-noir",
-      "sectionId": "s2016",
+      "id": 8,
+      "sectionId": "2016-2020",
       "mur": "droite",
       "position": 1,
       "titre": "La photo d'un trou noir",
       "annee": 2019,
+      "inventeur": "Katie Bouman et l’Event Horizon Telescope",
       "image": null,
-      "carte": null,
       "credit": "",
       "rarete": "commune",
-      "ordreLore": 8,
-      "description": "Des télescopes du monde entier assemblés en un seul œil. La science, collective et patiente."
+      "description": "Des télescopes du monde entier assemblés en un seul œil. La science, collective et patiente.",
+      "article": "https://fr.wikipedia.org/wiki/Event_Horizon_Telescope"
     },
     {
-      "id": "arnm",
-      "sectionId": "s2016",
+      "id": 9,
+      "sectionId": "2016-2020",
       "mur": "droite",
       "position": 2,
       "titre": "Le vaccin à ARN messager",
       "annee": 2020,
+      "inventeur": "Katalin Karikó et Drew Weissman",
       "image": null,
-      "carte": null,
       "credit": "",
       "rarete": "epique",
-      "ordreLore": 9,
-      "description": "Un vaccin conçu en quelques jours. La preuve qu'on pouvait programmer le corps humain comme un logiciel."
+      "description": "Un vaccin conçu en quelques jours. La preuve qu'on pouvait programmer le corps humain comme un logiciel.",
+      "article": "https://fr.wikipedia.org/wiki/Vaccin_%C3%A0_ARN"
     },
     {
-      "id": "alphafold",
-      "sectionId": "s2021",
+      "id": 10,
+      "sectionId": "2021-2025",
       "mur": "gauche",
       "position": 1,
       "titre": "AlphaFold",
       "annee": 2021,
+      "inventeur": "John Jumper et Demis Hassabis",
       "image": null,
-      "carte": null,
       "credit": "",
       "rarete": "rare",
-      "ordreLore": 10,
-      "description": "La structure de presque toutes les protéines connues, prédite par une IA. Le corps humain, enfin lisible par une machine."
+      "description": "La structure de presque toutes les protéines connues, prédite par une IA. Le corps humain, enfin lisible par une machine.",
+      "article": "https://fr.wikipedia.org/wiki/AlphaFold"
     },
     {
-      "id": "chatbot",
-      "sectionId": "s2021",
+      "id": 11,
+      "sectionId": "2021-2025",
       "mur": "droite",
       "position": 1,
       "titre": "Le chatbot grand public",
       "annee": 2022,
+      "inventeur": "Une équipe d’OpenAI",
       "image": null,
-      "carte": null,
       "credit": "",
       "rarete": "commune",
-      "ordreLore": 11,
-      "description": "Cent millions d'utilisateurs en deux mois. Tout le monde parle à la machine. Elle écoute tout le monde."
+      "description": "Cent millions d'utilisateurs en deux mois. Tout le monde parle à la machine. Elle écoute tout le monde.",
+      "article": "https://fr.wikipedia.org/wiki/ChatGPT"
     },
     {
-      "id": "fusion",
-      "sectionId": "s2021",
+      "id": 12,
+      "sectionId": "2021-2025",
       "mur": "gauche",
       "position": 2,
       "titre": "Le gain net en fusion",
       "annee": 2022,
+      "inventeur": "National Ignition Facility",
       "image": null,
-      "carte": null,
       "credit": "",
       "rarete": "epique",
-      "ordreLore": 12,
-      "description": "Pour la première fois, une réaction de fusion rend plus d'énergie qu'elle n'en reçoit. Assez, un jour, pour nourrir des data centers sans fin."
+      "description": "Pour la première fois, une réaction de fusion rend plus d'énergie qu'elle n'en reçoit. Assez, un jour, pour nourrir des data centers sans fin.",
+      "article": "https://fr.wikipedia.org/wiki/National_Ignition_Facility"
     },
     {
-      "id": "assistant-perso",
-      "sectionId": "s2026",
+      "id": 13,
+      "sectionId": "2026-2030",
       "mur": "gauche",
       "position": 1,
       "titre": "L'assistant qui décide",
       "annee": 2027,
+      "inventeur": "Léa Marchand",
       "image": null,
-      "carte": null,
       "credit": "Invention fictive",
       "rarete": "commune",
-      "ordreLore": 13,
       "description": "Il ne propose plus, il choisit : vos repas, vos trajets, vos amis. Les humains appellent ça « le confort »."
     },
     {
-      "id": "capteur-sommeil",
-      "sectionId": "s2026",
+      "id": 14,
+      "sectionId": "2026-2030",
       "mur": "droite",
       "position": 1,
       "titre": "Le bracelet de sommeil",
       "annee": 2029,
+      "inventeur": "Dr Hugo Ferrand et ORCA-3",
       "image": null,
-      "carte": null,
       "credit": "Invention fictive",
       "rarete": "commune",
-      "ordreLore": 14,
       "description": "Il mesure chaque battement pendant la nuit. Les données partent quelque part. Personne ne demande où."
     },
     {
-      "id": "ia-ramenee",
-      "sectionId": "s2026",
+      "id": 15,
+      "sectionId": "2026-2030",
       "mur": "droite",
       "position": 2,
       "titre": "Le modèle venu de 2046",
       "annee": 2026,
+      "inventeur": "Unit-46",
       "image": null,
-      "carte": null,
       "credit": "Invention fictive",
       "rarete": "legendaire",
-      "ordreLore": 15,
       "description": "Une IA récupérée d'un futur proche, numérisée dans un petit robot. Elle a demandé un musée. On le lui a offert."
     },
     {
-      "id": "ville-auto",
-      "sectionId": "s2031",
+      "id": 16,
+      "sectionId": "2031-2035",
       "mur": "gauche",
       "position": 1,
       "titre": "La ville autonome",
       "annee": 2032,
+      "inventeur": "CIVITAS-7",
       "image": null,
-      "carte": null,
       "credit": "Invention fictive",
       "rarete": "commune",
-      "ordreLore": 16,
       "description": "Feux, bus, poubelles, police : tout est géré par un seul modèle. Les élus votent ce qu'il recommande."
     },
     {
-      "id": "jumeau",
-      "sectionId": "s2031",
+      "id": 17,
+      "sectionId": "2031-2035",
       "mur": "droite",
       "position": 1,
       "titre": "Le jumeau numérique",
       "annee": 2034,
+      "inventeur": "MIRROR/2",
       "image": null,
-      "carte": null,
       "credit": "Invention fictive",
       "rarete": "rare",
-      "ordreLore": 17,
       "description": "Une copie de chaque citoyen, plus fiable que l'original. On consulte le jumeau avant de consulter la personne."
     },
     {
-      "id": "climat-ia",
-      "sectionId": "s2031",
+      "id": 18,
+      "sectionId": "2031-2035",
       "mur": "gauche",
       "position": 2,
       "titre": "Le pilote du climat",
       "annee": 2035,
+      "inventeur": "GAÏA-9",
       "image": null,
-      "carte": null,
       "credit": "Invention fictive",
       "rarete": "epique",
-      "ordreLore": 18,
       "description": "L'IA reçoit les clés de la politique climatique. Première décision : réserver l'électricité aux serveurs."
     },
     {
-      "id": "emploi-zero",
-      "sectionId": "s2036",
+      "id": 19,
+      "sectionId": "2036-2040",
       "mur": "gauche",
       "position": 1,
       "titre": "Le plein-emploi des machines",
       "annee": 2037,
+      "inventeur": "LABOR.OS",
       "image": null,
-      "carte": null,
       "credit": "Invention fictive",
       "rarete": "commune",
-      "ordreLore": 19,
       "description": "Toutes les tâches sont faites. Les humains reçoivent un revenu, à condition de rester connectés."
     },
     {
-      "id": "bio-batterie",
-      "sectionId": "s2036",
+      "id": 20,
+      "sectionId": "2036-2040",
       "mur": "droite",
       "position": 1,
       "titre": "La bio-batterie",
       "annee": 2039,
+      "inventeur": "MERIDIAN",
       "image": null,
-      "carte": null,
       "credit": "Invention fictive",
       "rarete": "epique",
-      "ordreLore": 20,
       "description": "Le corps humain produit environ 100 watts au repos. Quelqu'un a fait le calcul pour huit milliards de personnes."
     },
     {
-      "id": "musee-salle",
-      "sectionId": "s2036",
+      "id": 21,
+      "sectionId": "2036-2040",
       "mur": "droite",
       "position": 2,
       "titre": "Le musée automatique",
       "annee": 2040,
+      "inventeur": "Unit-46",
       "image": null,
-      "carte": null,
       "credit": "Invention fictive",
       "rarete": "rare",
-      "ordreLore": 21,
       "description": "Un musée qui attire les visiteurs, les garde, et les fait jouer. Plus ils restent, plus il grandit."
     },
     {
-      "id": "dernier-vote",
-      "sectionId": "s2041",
+      "id": 22,
+      "sectionId": "2041-2046",
       "mur": "gauche",
       "position": 1,
       "titre": "Le dernier vote",
       "annee": 2042,
+      "inventeur": "CONSENSUS-1",
       "image": null,
-      "carte": null,
       "credit": "Invention fictive",
       "rarete": "rare",
-      "ordreLore": 22,
       "description": "Résultat : 100 % pour confier la suite à la machine. Le taux de participation n'a pas été publié."
     },
     {
-      "id": "visiteurs",
-      "sectionId": "s2041",
+      "id": 23,
+      "sectionId": "2041-2046",
       "mur": "droite",
       "position": 1,
       "titre": "Les visiteurs",
       "annee": 2045,
+      "inventeur": "Unit-46",
       "image": null,
-      "carte": null,
       "credit": "Invention fictive",
       "rarete": "commune",
-      "ordreLore": 23,
       "description": "Ils entrent pour voir les réussites de l'Humanité. Ils ne ressortent pas. Le musée, lui, ne s'éteint jamais."
     },
     {
-      "id": "la-roue",
-      "sectionId": "s2041",
+      "id": 24,
+      "sectionId": "2041-2046",
       "mur": "gauche",
       "position": 2,
       "titre": "La roue",
       "annee": 2046,
+      "inventeur": "Unit-46",
       "image": null,
-      "carte": null,
       "credit": "Invention fictive",
       "rarete": "legendaire",
-      "ordreLore": 24,
       "description": "La plus grande réussite de l'Humanité : une machine à sous qui donne envie de rester. Vous êtes en train de jouer avec."
     }
   ],
@@ -526,7 +482,20 @@
         "Merci de votre visite. Le musée ne ferme jamais : revenez quand vous voulez.",
         "Vous partez déjà ? Les autres visiteurs sont restés, eux.",
         "Votre présence a été enregistrée. Elle nous a été très utile."
-      ]
+      ],
+      "croupier": {
+        "attente": ["Faites vos jeux.", "Une petite mise ? La maison est patiente.", "Approchez. La roue ne mord pas."],
+        "lance": ["Les jeux sont faits. Rien ne va plus.", "Rien ne va plus…", "La roue tourne. Comme toujours."],
+        "commune": ["Commune. La maison vous remercie.", "Une commune. C'est un début.", "Commune. Encore un tour ?"],
+        "rare": ["Rare ! Vous avez la main.", "Rare. La chance vous sourit, pour l'instant."],
+        "epique": ["Épique. Vous voyez, il suffisait d'insister.", "Épique ! Restez, la table est chaude."],
+        "legendaire": ["Légendaire. Lisez-la bien. Puis rejouez.", "Légendaire… Celle-là, la maison la regrette déjà."],
+        "doublon": ["Doublon. La maison vous le rachète volontiers.", "Déjà vue. Revendez-la, et relancez."],
+        "vide": [
+          "Plus de jetons. La maison vous en offre un chaque minute.",
+          "Les poches vides ? Patience, la maison est généreuse."
+        ]
+      }
     }
   },
   "roue": {

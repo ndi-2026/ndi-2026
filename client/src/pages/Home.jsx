@@ -1,227 +1,216 @@
-// Landing page du musée (sujet NDI 2026 : « votre musée des réussites de l'Humanité », 2006 → 2046).
-// Effets : Magic UI (components/magicui) ; le reste : shadcn/ui + Tailwind.
-import { ArrowRightIcon, DicesIcon, DoorOpenIcon, EyeIcon, LockOpenIcon } from 'lucide-react';
-import { Link, useNavigate } from 'react-router-dom';
-import { AnimatedShinyText } from '@/components/magicui/animated-shiny-text';
-import { BlurFade } from '@/components/magicui/blur-fade';
-import { BorderBeam } from '@/components/magicui/border-beam';
-import { GridPattern } from '@/components/magicui/grid-pattern';
-import { MagicCard } from '@/components/magicui/magic-card';
-import { ShimmerButton } from '@/components/magicui/shimmer-button';
-import { WordRotate } from '@/components/magicui/word-rotate';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { cn } from '@/lib/utils';
-import { LIBELLES_RARETE, RARETES } from '@/musee/regles.js';
-import { COULEURS_RARETE } from '@/musee/composants/rarete.js';
+// Landing du musée (sujet NDI 2026 : « votre musée des réussites de l'Humanité », 2006 → 2046).
+// Direction artistique : institution sobre (papier, encre, serif) ; le rouge n'apparaît qu'avec la machine.
+import { Link } from 'react-router-dom';
+import Carte from '@/musee/composants/Carte.jsx';
 import Roue from '@/musee/composants/Roue.jsx';
+import Robot from '@/musee/mascotte/Robot.jsx';
+import { RARETES } from '@/musee/regles.js';
 import { mascotte, oeuvres, reglesRoue, sections } from '@/musee/store.js';
 
 const ETAPES = [
-  {
-    icone: DoorOpenIcon,
-    titre: 'Avancez dans le couloir',
-    texte: 'Huit sections, de 2006 à 2046. Une porte au fond de chacune.',
-  },
-  {
-    icone: EyeIcon,
-    titre: 'Regardez les œuvres',
-    texte: 'Chaque tableau est une réussite de l’Humanité. Cliquez pour le voir de près.',
-  },
-  {
-    icone: DicesIcon,
-    titre: 'Faites tourner la roue',
-    texte: 'Un jeton, une carte. Plus elle est rare, plus elle en dit.',
-  },
-  {
-    icone: LockOpenIcon,
-    titre: 'Lisez ce qui était caché',
-    texte: 'Chaque carte déverrouille la description d’une œuvre. Et un bout de l’histoire.',
-  },
+  [
+    '01',
+    'Regarder',
+    'Huit salles, de 2006 à 2046. Cliquez sur un tableau pour le voir de près, sur la porte du fond pour avancer.',
+  ],
+  ['02', 'Jouer', 'La tablette contient une roue. Un jeton, une carte. Les doublons se revendent contre des jetons.'],
+  [
+    '03',
+    'Lire',
+    'Chaque carte déverrouille la description d’une œuvre. Mises bout à bout, elles racontent autre chose.',
+  ],
 ];
 
-// Ton de chaque époque sur la frise : du vert (environnement) au rouge (IA).
-const TON = ['#4d9a5b', '#4f9d8f', '#4a90a4', '#5b7fb0', '#6a6fb8', '#7c5bb8', '#9a3d6b', '#b3261e'];
+// Un exemplaire de carte par rareté, pour la vitrine.
+const SPECIMENS = RARETES.map((r) => oeuvres.find((o) => o.rarete === r)).filter(Boolean);
+
+function Regle() {
+  // Frise 2006 → 2046 : un trait par an, l'encre vire au rouge à la fin.
+  const annees = Array.from({ length: 41 }, (_, i) => 2006 + i);
+  return (
+    <figure className="m-0" aria-label="Frise de 2006 à 2046">
+      <div className="flex h-14 items-end justify-between" aria-hidden>
+        {annees.map((a) => {
+          const t = (a - 2006) / 40;
+          const fort = (a - 2006) % 5 === 0 || a === 2046;
+          return (
+            <span
+              key={a}
+              className="w-px"
+              style={{
+                height: fort ? '100%' : '40%',
+                background: t > 0.75 ? 'var(--signal)' : 'var(--foreground)',
+                opacity: t > 0.75 ? 0.5 + t / 2 : 1,
+              }}
+            />
+          );
+        })}
+      </div>
+      <div className="mt-2 flex justify-between font-mono text-[11px] tracking-wider text-muted-foreground" aria-hidden>
+        {[2006, 2011, 2016, 2021, 2026, 2031, 2036, 2041, 2046].map((a) => (
+          <span key={a} className={a >= 2041 ? 'text-[var(--signal)]' : undefined}>
+            {a}
+          </span>
+        ))}
+      </div>
+    </figure>
+  );
+}
 
 export default function Home() {
-  const navigate = useNavigate();
-
   return (
     <>
-      {/* --- Hero --- */}
-      <section className="relative overflow-hidden bg-zinc-950 text-zinc-100">
-        <GridPattern
-          width={40}
-          height={40}
-          className={cn(
-            'stroke-zinc-800 fill-zinc-900/40',
-            '[mask-image:radial-gradient(700px_circle_at_top,white,transparent)]',
-          )}
-        />
-        <div className="relative mx-auto flex max-w-4xl flex-col items-center gap-6 px-4 pt-24 pb-24 text-center sm:px-6 sm:pt-32">
-          <BlurFade delay={0.05}>
-            <span className="inline-flex items-center rounded-full border border-zinc-800 bg-zinc-900 px-4 py-1.5 text-sm">
-              <AnimatedShinyText className="text-zinc-400">Nuit de l'Info 2026 · Équipe USMB</AnimatedShinyText>
-            </span>
-          </BlurFade>
-
-          <BlurFade delay={0.15}>
-            <h1 className="m-0 text-4xl font-bold tracking-tight text-balance sm:text-6xl">
-              Le musée des réussites de l'Humanité
-            </h1>
-          </BlurFade>
-
-          <BlurFade delay={0.2} className="h-16">
-            <WordRotate
-              words={sections.map((s) => s.periode.replace('-', ' → '))}
-              duration={1800}
-              className="m-0 font-mono text-3xl font-semibold tracking-widest text-zinc-400 sm:text-4xl"
-            />
-          </BlurFade>
-
-          <BlurFade delay={0.3}>
-            <p className="mx-auto max-w-2xl text-lg text-balance text-zinc-400">
-              Quarante ans d'inventions, un seul couloir. Votre guide, {mascotte.nom}, est une intelligence venue de
-              2046. Elle a construit ce musée pour vous. Elle tient beaucoup à ce que vous restiez.
-            </p>
-          </BlurFade>
-
-          <BlurFade delay={0.4} className="flex flex-wrap justify-center gap-3">
-            <ShimmerButton
-              background="var(--primary)"
-              className="h-12 px-7 font-medium text-primary-foreground"
-              onClick={() => navigate('/musee')}
-            >
-              Entrer dans le musée
-              <ArrowRightIcon className="ml-2 size-4" />
-            </ShimmerButton>
-            <Button
-              variant="outline"
-              size="lg"
-              className="h-12 rounded-full border-zinc-700 bg-transparent px-6 text-zinc-100 hover:bg-zinc-800 hover:text-white"
-              asChild
-            >
-              <a href="#roue">Essayer la roue</a>
-            </Button>
-          </BlurFade>
-        </div>
-      </section>
-
-      {/* --- Frise des époques --- */}
-      <section className="border-b bg-card/50" aria-labelledby="titre-frise">
-        <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
-          <h2 id="titre-frise" className="m-0 mb-2 text-center text-2xl font-bold tracking-tight">
-            Un couloir, huit époques
-          </h2>
-          <p className="mx-auto mb-10 max-w-xl text-center text-muted-foreground">
-            Plus on avance, plus l'image est belle. Et moins on parle de la planète.
+      {/* --- Ouverture --- */}
+      <section className="mx-auto w-full max-w-6xl px-4 pt-16 pb-14 sm:px-6 sm:pt-24">
+        <p className="etiquette m-0 text-muted-foreground">Exposition permanente · Salles I à VIII</p>
+        <h1 className="titre-serif m-0 mt-6 max-w-5xl text-[clamp(3rem,8.5vw,7.25rem)] leading-[0.92]">
+          Le musée des réussites de l'Humanité
+        </h1>
+        <div className="mt-10 grid gap-10 md:grid-cols-[1fr_auto] md:items-end">
+          <p className="m-0 max-w-xl text-lg leading-relaxed text-muted-foreground">
+            Quarante ans d'inventions dans un seul couloir. Au début, on y parle de vélos partagés et de climat. Au
+            fond, presque seulement de machines. Votre guide connaît très bien la fin : il vient de 2046.
           </p>
-          <ol className="m-0 grid grid-cols-2 gap-3 p-0 sm:grid-cols-4 lg:grid-cols-8">
-            {sections.map((s, i) => (
-              <BlurFade key={s.id} delay={0.04 * i} inView>
-                <li className="grid list-none gap-1 rounded-lg border bg-card p-3 text-center">
-                  <span className="h-1.5 rounded-full" style={{ background: TON[i] }} aria-hidden />
-                  <span className="font-mono text-sm font-semibold">{s.periode}</span>
-                  <span className="text-xs text-muted-foreground">
-                    {oeuvres.filter((o) => o.sectionId === s.id).length} œuvres
-                  </span>
-                </li>
-              </BlurFade>
-            ))}
-          </ol>
+          <div className="flex flex-wrap items-center gap-5">
+            <Link
+              to="/musee"
+              className="bg-foreground px-6 py-4 font-mono text-xs tracking-[0.18em] text-background uppercase no-underline hover:bg-foreground/85 hover:no-underline"
+            >
+              Commencer la visite →
+            </Link>
+            <a href="#jeu" className="font-mono text-xs tracking-[0.14em] uppercase">
+              Comment ça marche
+            </a>
+          </div>
+        </div>
+        <div className="mt-16">
+          <Regle />
+        </div>
+        <p className="mt-6 font-mono text-[11px] tracking-[0.14em] text-muted-foreground uppercase">
+          Entrée libre · Environ 15 minutes · Ordinateur, souris ou clavier
+        </p>
+      </section>
+
+      {/* --- Avertissement du conservateur --- */}
+      <section className="theme-nuit">
+        <div className="mx-auto grid max-w-6xl gap-8 px-4 py-14 sm:grid-cols-[auto_1fr] sm:items-center sm:px-6">
+          <Robot className="w-20 text-[#ebe7de]" />
+          <blockquote className="m-0 grid gap-3 border-l-2 border-[var(--signal)] pl-6">
+            <p className="titre-serif m-0 text-2xl leading-snug text-balance sm:text-3xl">
+              « Ce musée a été conçu pour vous. Je l'ai rempli de ce que l'Humanité a fait de mieux. Restez aussi
+              longtemps que vous voulez. »
+            </p>
+            <footer className="etiquette opacity-60">{mascotte.nom}, conservateur, venu de 2046</footer>
+          </blockquote>
         </div>
       </section>
 
-      {/* --- Comment ça marche --- */}
-      <section className="mx-auto w-full max-w-6xl px-4 py-24 sm:px-6" aria-labelledby="titre-etapes">
-        <div className="mx-auto mb-12 grid max-w-2xl gap-3 text-center">
-          <Badge variant="secondary" className="mx-auto">
-            La visite
-          </Badge>
-          <h2 id="titre-etapes" className="m-0 text-3xl font-bold tracking-tight sm:text-4xl">
-            Comment ça marche
-          </h2>
+      {/* --- Le parcours --- */}
+      <section id="parcours" className="mx-auto w-full max-w-6xl scroll-mt-20 px-4 py-24 sm:px-6">
+        <div className="mb-12 grid gap-4 md:grid-cols-[1fr_1fr] md:items-end">
+          <h2 className="titre-serif m-0 text-5xl leading-none">Le parcours</h2>
+          <p className="m-0 max-w-md text-muted-foreground md:justify-self-end">
+            Une salle tous les cinq ans. Plus on avance, plus l'image est nette, et moins on parle de la planète.
+          </p>
         </div>
-        <ol className="m-0 grid gap-4 p-0 sm:grid-cols-2 lg:grid-cols-4">
-          {ETAPES.map((e, i) => (
-            <BlurFade key={e.titre} delay={0.05 * i} inView>
-              <li className="h-full list-none">
-                <MagicCard
-                  className="h-full rounded-xl"
-                  gradientColor="color-mix(in oklab, var(--primary) 12%, transparent)"
-                  gradientFrom="var(--chart-1)"
-                  gradientTo="var(--chart-5)"
+        <ol className="m-0 border-t border-foreground p-0">
+          {sections.map((s) => {
+            const n = oeuvres.filter((o) => o.sectionId === s.id).length;
+            return (
+              <li
+                key={s.id}
+                className="grid list-none grid-cols-[3.5rem_1fr] gap-x-6 gap-y-1 border-b border-border py-6 md:grid-cols-[4.5rem_9rem_14rem_1fr_6rem] md:items-baseline"
+              >
+                <span className="titre-serif row-span-2 text-4xl leading-none md:row-span-1">{s.numero}</span>
+                <span className="font-mono text-sm">{s.periode}</span>
+                <span className="font-serif text-xl md:text-2xl">{s.nom}</span>
+                <span className="col-start-2 text-sm text-muted-foreground md:col-start-auto">{s.texte}</span>
+                <span
+                  className="col-start-2 flex items-center gap-1.5 md:col-start-auto md:justify-self-end"
+                  aria-hidden
                 >
-                  <div className="grid gap-3 p-6">
-                    <span className="flex size-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                      <e.icone className="size-5" aria-hidden />
-                    </span>
-                    <h3 className="m-0 text-lg font-semibold">
-                      <span className="text-muted-foreground">{i + 1}. </span>
-                      {e.titre}
-                    </h3>
-                    <p className="text-sm text-muted-foreground">{e.texte}</p>
-                  </div>
-                </MagicCard>
+                  {s.style.palette.map((c) => (
+                    <span key={c} className="size-3" style={{ background: c }} />
+                  ))}
+                </span>
+                <span className="sr-only">{n} œuvres</span>
               </li>
-            </BlurFade>
-          ))}
+            );
+          })}
         </ol>
       </section>
 
-      {/* --- La roue --- */}
-      <section id="roue" className="scroll-mt-20 border-y bg-card/50" aria-label="Essayer la roue">
-        <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 py-24 sm:px-6 lg:grid-cols-2">
-          <div className="grid gap-4">
-            <Badge variant="secondary" className="w-fit">
-              La machine
-            </Badge>
-            <h2 className="m-0 text-3xl font-bold tracking-tight sm:text-4xl">Une roue, quatre raretés</h2>
-            <p className="m-0 text-muted-foreground">
-              Vous commencez avec {reglesRoue.jetonsDepart} jetons, et vous en regagnez un toutes les{' '}
-              {reglesRoue.rechargeSecondes === 60
-                ? 'minutes'
-                : reglesRoue.rechargeSecondes % 60 === 0
-                  ? `${reglesRoue.rechargeSecondes / 60} minutes`
-                  : `${reglesRoue.rechargeSecondes} secondes`}
-              . Une carte en double ? Revendez-la contre des jetons. Les cartes légendaires racontent ce que le musée
-              préfère taire.
-            </p>
-            <ul className="m-0 grid grid-cols-2 gap-3 p-0">
-              {RARETES.map((r) => (
-                <li key={r} className={cn('list-none rounded-lg border-2 p-3', COULEURS_RARETE[r].classe)}>
-                  <p className="m-0 font-semibold">{LIBELLES_RARETE[r]}</p>
-                  <p className="m-0 text-2xl font-bold tabular-nums">{reglesRoue.probabilites[r]} %</p>
-                </li>
+      {/* --- Le jeu --- */}
+      <section id="jeu" className="scroll-mt-20 overflow-x-clip border-t border-foreground">
+        <div className="mx-auto w-full max-w-6xl px-4 py-24 sm:px-6">
+          <h2 className="titre-serif m-0 text-5xl leading-none">La visite</h2>
+          <ol className="m-0 mt-12 grid gap-10 p-0 md:grid-cols-3">
+            {ETAPES.map(([n, titre, texte]) => (
+              <li key={n} className="filet grid list-none gap-3 pt-4">
+                <span className="font-mono text-xs text-muted-foreground">{n}</span>
+                <h3 className="titre-serif m-0 text-3xl">{titre}</h3>
+                <p className="m-0 text-muted-foreground">{texte}</p>
+              </li>
+            ))}
+          </ol>
+
+          {/* Vitrine des cartes */}
+          <div className="mt-20 grid items-center gap-12 lg:grid-cols-[1fr_1.1fr]">
+            <div className="grid gap-4">
+              <p className="etiquette m-0 text-muted-foreground">Vitrine · quatre raretés</p>
+              <h3 className="titre-serif m-0 text-4xl leading-tight">Les cartes</h3>
+              <p className="m-0 max-w-md text-muted-foreground">
+                Commune, rare, épique, légendaire. Les communes racontent l'époque ; les légendaires racontent ce que le
+                musée préfère ne pas afficher au mur.
+              </p>
+            </div>
+            <div className="flex min-w-0 justify-center pt-6 pb-10" aria-label="Exemples de cartes">
+              {SPECIMENS.map((o, i) => (
+                <div
+                  key={o.id}
+                  className="-mx-4 first:ml-0 last:mr-0 sm:-mx-5"
+                  style={{ transform: `rotate(${(i - 1.5) * 5}deg) translateY(${Math.abs(i - 1.5) * 10}px)` }}
+                >
+                  <Carte oeuvre={o} className="w-[7.5rem] sm:w-44" />
+                </div>
               ))}
-            </ul>
-            <p className="m-0 text-sm text-muted-foreground">
-              Oui, c'est une machine à sous. C'est voulu : demandez-vous combien de fois vous allez cliquer.
-            </p>
-          </div>
-          <div className="relative overflow-hidden rounded-2xl border bg-background p-6 shadow-sm">
-            <Roue />
-            <BorderBeam size={120} duration={8} colorFrom="var(--chart-1)" colorTo="var(--chart-5)" />
+            </div>
           </div>
         </div>
       </section>
 
-      {/* --- Appel à l'action --- */}
-      <section className="mx-auto w-full max-w-6xl px-4 py-24 sm:px-6">
-        <div className="relative overflow-hidden rounded-2xl border bg-zinc-950 px-6 py-16 text-center text-zinc-100 shadow-sm">
-          <h2 className="m-0 text-3xl font-bold tracking-tight">Le couloir vous attend</h2>
-          <p className="mx-auto mt-3 max-w-xl text-zinc-400">
-            Sur ordinateur, au clavier ou à la souris. Option « réduire les effets » disponible dans le musée.
-          </p>
-          <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <Button size="lg" asChild>
-              <Link to="/musee">Entrer dans le musée</Link>
-            </Button>
-            <Button size="lg" variant="ghost" className="text-zinc-300 hover:bg-zinc-800 hover:text-white" asChild>
-              <Link to="/a-propos">À propos</Link>
-            </Button>
+      {/* --- La roue --- */}
+      <section id="roue" className="theme-nuit scroll-mt-16">
+        <div className="mx-auto grid max-w-6xl items-center gap-16 px-4 py-24 sm:px-6 lg:grid-cols-[1fr_24rem]">
+          <div className="grid max-w-lg gap-5">
+            <p className="etiquette m-0 text-[var(--signal)]">La machine</p>
+            <h2 className="titre-serif m-0 text-5xl leading-none">Une roue au milieu du musée</h2>
+            <p className="m-0 opacity-75">
+              {reglesRoue.jetonsDepart} jetons à l'entrée, un de plus chaque minute. Des doublons qu'on revend pour
+              rejouer. Des cartes rares juste assez rares.
+            </p>
+            <p className="m-0 opacity-75">
+              Oui, c'est une machine à sous. C'est voulu : ce sont les mêmes ressorts que ceux qui retiennent notre
+              attention en ligne. Essayez-la ici, et comptez combien de fois vous cliquez.
+            </p>
           </div>
+          <Roue />
         </div>
+      </section>
+
+      {/* --- Entrée --- */}
+      <section className="mx-auto grid w-full max-w-6xl gap-8 px-4 py-24 sm:px-6 md:grid-cols-[1fr_auto] md:items-end">
+        <h2 className="titre-serif m-0 text-[clamp(2.5rem,6vw,4.5rem)] leading-[0.95]">
+          Le couloir est ouvert.
+          <br />
+          <span className="text-muted-foreground">Il l'est toujours.</span>
+        </h2>
+        <Link
+          to="/musee"
+          className="bg-foreground px-6 py-4 font-mono text-xs tracking-[0.18em] text-background uppercase no-underline hover:bg-foreground/85 hover:no-underline"
+        >
+          Commencer la visite →
+        </Link>
       </section>
     </>
   );

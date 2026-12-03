@@ -1,9 +1,21 @@
 // Compteur de jetons + temps avant le prochain. Recharge toutes les secondes tant qu'il est affiché.
 import { useEffect, useState } from 'react';
-import { CoinsIcon, InfinityIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { secondesAvantJeton } from '../regles.js';
 import { actions, reglesRoue, useMusee } from '../store.js';
+
+// Un jeton dessiné (pas d'emoji ni d'icône générique).
+export function IconeJeton({ className }) {
+  return (
+    <svg viewBox="0 0 16 16" className={cn('size-4', className)} aria-hidden>
+      <circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" strokeWidth="1.5" />
+      <circle cx="8" cy="8" r="4" fill="none" stroke="currentColor" strokeWidth="1" strokeDasharray="1.5 1.5" />
+      <text x="8" y="10.2" textAnchor="middle" fontSize="5.5" fontFamily="IBM Plex Mono, monospace" fill="currentColor">
+        46
+      </text>
+    </svg>
+  );
+}
 
 export default function Jetons({ className }) {
   const jetons = useMusee((s) => s.jetons);
@@ -22,24 +34,23 @@ export default function Jetons({ className }) {
   const attente = secondesAvantJeton({ jetons, depuis }, reglesRoue, maintenant);
 
   return (
-    <div className={cn('flex items-center gap-2 text-sm', className)}>
-      <CoinsIcon className="size-4 text-amber-500" aria-hidden />
+    <div className={cn('flex items-center gap-2 font-mono text-xs tabular-nums', className)}>
+      <IconeJeton />
       {jury ? (
-        <span className="inline-flex items-center gap-1 font-semibold">
-          <InfinityIcon className="size-4" aria-hidden />
-          <span className="sr-only">Jetons illimités</span>
-          <span className="text-xs font-normal text-muted-foreground">mode jury</span>
+        <span>
+          ∞ <span className="opacity-60">jury</span>
+          <span className="sr-only"> : jetons illimités</span>
         </span>
       ) : (
         <>
-          <span className="font-semibold tabular-nums">
-            {jetons}
-            <span className="text-muted-foreground">/{reglesRoue.jetonsMax}</span>
+          <span>
+            <span className="text-sm font-medium">{jetons}</span>
+            <span className="opacity-50">/{reglesRoue.jetonsMax}</span>
             <span className="sr-only"> jetons</span>
           </span>
           {attente !== null && (
-            <span className="text-xs text-muted-foreground tabular-nums">
-              +1 dans {Math.floor(attente / 60)}:{String(attente % 60).padStart(2, '0')}
+            <span className="opacity-60" aria-label={`prochain jeton dans ${attente} secondes`}>
+              +1 {Math.floor(attente / 60)}:{String(attente % 60).padStart(2, '0')}
             </span>
           )}
         </>

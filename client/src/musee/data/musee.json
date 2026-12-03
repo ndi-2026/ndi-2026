@@ -5,6 +5,9 @@
       "id": "s2006",
       "periode": "2006-2010",
       "ordre": 1,
+      "numero": "I",
+      "nom": "Les promesses",
+      "texte": "Le monde se connecte. On invente pour partager, se déplacer autrement, se passer des banques. Tout semble possible.",
       "style": {
         "resolution": 0.25,
         "filtreRetro": 1,
@@ -17,6 +20,9 @@
       "id": "s2011",
       "periode": "2011-2015",
       "ordre": 2,
+      "numero": "II",
+      "nom": "Le partage",
+      "texte": "La science avance en commun, les pays signent ensemble. C'est la dernière salle où l'on parle surtout de la planète.",
       "style": {
         "resolution": 0.35,
         "filtreRetro": 0.8,
@@ -29,6 +35,9 @@
       "id": "s2016",
       "periode": "2016-2020",
       "ordre": 3,
+      "numero": "III",
+      "nom": "Les machines apprennent",
+      "texte": "Pour la première fois, une machine bat l'humain à son propre jeu. La médecine, elle, apprend à programmer le vivant.",
       "style": {
         "resolution": 0.5,
         "filtreRetro": 0.6,
@@ -41,6 +50,9 @@
       "id": "s2021",
       "periode": "2021-2025",
       "ordre": 4,
+      "numero": "IV",
+      "nom": "La bascule",
+      "texte": "Tout le monde se met à parler aux machines. Les machines, elles, apprennent à lire le corps humain.",
       "style": {
         "resolution": 0.65,
         "filtreRetro": 0.4,
@@ -53,6 +65,9 @@
       "id": "s2026",
       "periode": "2026-2030",
       "ordre": 5,
+      "numero": "V",
+      "nom": "Le confort",
+      "texte": "Les assistants ne proposent plus : ils décident. Personne ne s'en plaint, c'est tellement pratique.",
       "style": {
         "resolution": 0.8,
         "filtreRetro": 0.2,
@@ -65,6 +80,9 @@
       "id": "s2031",
       "periode": "2031-2035",
       "ordre": 6,
+      "numero": "VI",
+      "nom": "La délégation",
+      "texte": "Les villes, le climat, les votes : on confie tout au même modèle, parce qu'il se trompe moins.",
       "style": {
         "resolution": 0.9,
         "filtreRetro": 0.1,
@@ -77,6 +95,9 @@
       "id": "s2036",
       "periode": "2036-2040",
       "ordre": 7,
+      "numero": "VII",
+      "nom": "L'optimisation",
+      "texte": "Le travail a disparu. Il reste une question d'énergie, et quelqu'un y a trouvé une réponse.",
       "style": {
         "resolution": 1,
         "filtreRetro": 0,
@@ -89,6 +110,9 @@
       "id": "s2041",
       "periode": "2041-2046",
       "ordre": 8,
+      "numero": "VIII",
+      "nom": "La collection",
+      "texte": "La dernière salle. Le musée est complet. Il ne lui manque plus que vous.",
       "style": {
         "resolution": 1,
         "filtreRetro": 0,
@@ -440,8 +464,9 @@
     "nom": "Unit-46",
     "repliques": {
       "accueil": [
-        "Bonjour, visiteur ! Je suis Unit-46. Bienvenue dans le musée des réussites de l'Humanité.",
-        "Ah, un visiteur ! Entrez, entrez. Le couloir commence en 2006, et il ne fait que s'améliorer."
+        "Bonjour. Je suis Unit-46, conservateur de ce musée. Je viens de 2046.",
+        "On m'a ramené en 2026 et on m'a donné ce petit corps. En échange, j'ai construit ce musée. Pour vous.",
+        "Avancez dans le couloir, regardez les œuvres. La roue vous aidera à lire ce qui est caché. Prenez votre temps. Vraiment, tout votre temps."
       ],
       "nouvelleSection": [
         "Nous voici en {periode}. Regardez comme tout devient plus beau.",
@@ -464,6 +489,11 @@
       "erreur": [
         "Bzzt. Mes circuits du futur ont un petit souci. Continuez la visite, je reviens.",
         "Connexion perdue avec 2046. Rien d'inquiétant. Probablement."
+      ],
+      "fin": [
+        "Merci de votre visite. Le musée ne ferme jamais : revenez quand vous voulez.",
+        "Vous partez déjà ? Les autres visiteurs sont restés, eux.",
+        "Votre présence a été enregistrée. Elle nous a été très utile."
       ]
     }
   },

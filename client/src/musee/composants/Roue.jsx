@@ -4,14 +4,16 @@
 //
 //   <Roue />            taille normale
 //   <Roue compact />    version tablette
+//   <Roue croupier />   Unit-46 en croupier, debout derrière la table (le tapis cache le bas du robot)
 //
 // Règles (regles.js) : probabilités fixes, pas de doublon. Une rareté dont toutes les cartes sont obtenues
 // disparaît de la roue. La carte gagnée s'ouvre en plein écran (CartePopup).
 import { useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { annonceCroupier, repliqueCroupier } from '../mascotte/mascotteApi.js';
-import { LIBELLES_RARETE, probabilitesEnJeu, RARETES } from '../regles.js';
+import { annonceCroupier, repliqueCroupier, useStatutMascotte } from '../mascotte/mascotteApi.js';
+import Robot from '../mascotte/Robot.jsx';
+import { croupierEnerve, LIBELLES_RARETE, probabilitesEnJeu, RARETES } from '../regles.js';
 import { actions, oeuvres, reglesRoue, useMusee } from '../store.js';
 import CartePopup from './CartePopup.jsx';
 import Jetons from './Jetons.jsx';
@@ -58,7 +60,8 @@ function PileJetons({ n, jury }) {
   );
 }
 
-export default function Roue({ compact = false, className }) {
+export default function Roue({ compact = false, croupier = false, className }) {
+  const { ecrit } = useStatutMascotte();
   const jetons = useMusee((s) => s.jetons);
   const jury = useMusee((s) => s.jury);
   const reduire = useMusee((s) => s.reduireEffets);
@@ -115,8 +118,17 @@ export default function Roue({ compact = false, className }) {
 
   return (
     <div className={cn('flex w-full flex-col items-center gap-3', className)}>
+      {croupier && (
+        <Robot
+          croupier
+          enervee={croupierEnerve(cartes, oeuvres)}
+          parle={ecrit > 0}
+          anime={!reduire}
+          className="-mb-14 w-32"
+        />
+      )}
       <div
-        className="tapis-roue relative grid w-full justify-items-center gap-4 rounded-[18px] border border-black/60 px-4 pt-5 pb-4 text-[#ebe7de] shadow-[inset_0_0_60px_rgba(0,0,0,0.55)]"
+        className="raretes-nuit relative z-[1] grid w-full justify-items-center gap-4 rounded-[18px] border border-black/60 px-4 pt-5 pb-4 text-[#ebe7de] shadow-[inset_0_0_60px_rgba(0,0,0,0.55)]"
         style={{
           backgroundColor: '#14392b',
           backgroundImage:
@@ -243,7 +255,7 @@ export default function Roue({ compact = false, className }) {
             const epuisee = !(r in probas);
             return (
               <div key={r} className={cn('grid gap-0.5', epuisee && 'opacity-40')}>
-                <dt className="etiquette text-[0.6rem]" style={{ color: COULEUR_RARETE[r] }}>
+                <dt className="etiquette text-[0.7rem]" style={{ color: COULEUR_RARETE[r] }}>
                   {LIBELLES_RARETE[r]}
                 </dt>
                 <dd className={cn('m-0 font-mono text-xs tabular-nums opacity-80', epuisee && 'line-through')}>
@@ -255,8 +267,8 @@ export default function Roue({ compact = false, className }) {
         </dl>
       </div>
 
-      {vide && <p className="m-0 text-center text-sm opacity-70">Plus de jetons : un nouveau arrive chaque minute.</p>}
-      {complete && <p className="m-0 text-center text-sm opacity-70">Toutes les cartes sont à vous.</p>}
+      {vide && <p className="m-0 text-center text-sm opacity-85">Plus de jetons : un nouveau arrive chaque minute.</p>}
+      {complete && <p className="m-0 text-center text-sm opacity-85">Toutes les cartes sont à vous.</p>}
 
       <CartePopup oeuvre={carte} onFermer={fermerCarte} reduire={reduire} />
     </div>

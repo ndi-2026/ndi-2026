@@ -223,7 +223,7 @@
 @layer components {
   /* Petite étiquette en capitales (cartels, numéros d'inventaire, rubriques). */
   .etiquette {
-    @apply font-mono text-[0.6875rem] font-medium tracking-[0.14em] uppercase;
+    @apply font-mono text-[0.75rem] font-medium tracking-[0.12em] uppercase;
   }
   /* Titres éditoriaux. */
   .titre-serif {
@@ -317,9 +317,9 @@
   color: var(--foreground);
 }
 
-/* Tapis de la roue : toujours sombre, donc toujours les couleurs de rareté de la version nuit
-   (en thème clair, « Rare » tombait à 2:1 de contraste sur le vert). */
-.tapis-roue {
+/* Zones toujours sombres (tapis de la roue, carte gagnée en plein écran) : couleurs de rareté de la version nuit
+   quel que soit le thème (en thème clair, « Rare » tombait à 2:1 de contraste sur le vert). */
+.raretes-nuit {
   --commune: #a39d90;
   --rare: #6f93ff;
   --epique: #b383f0;

@@ -68,15 +68,15 @@ export default function Mascotte({ className }) {
             : undefined
         }
       >
-        <Robot alerte={alerte} parle={!fini} anime={!reduire} className="w-24" />
+        <Robot alerte={alerte} parle={!fini} anime={!reduire} className="w-32" />
       </button>
 
       <button
         type="button"
         onClick={() => setOuvert(true)}
-        className="pointer-events-auto grid w-[min(22rem,calc(100vw-10rem))] border border-[#ebe7de]/25 bg-[#0c0c0b]/92 px-3.5 py-3 text-left font-mono text-[0.8rem] leading-relaxed shadow-2xl backdrop-blur-sm hover:border-[#ebe7de]/50"
+        className="pointer-events-auto grid w-[min(24rem,calc(100vw-12rem))] border border-[#ebe7de]/25 bg-[#0c0c0b]/92 px-3.5 py-3 text-left font-mono text-[0.9rem] leading-relaxed shadow-2xl backdrop-blur-sm hover:border-[#ebe7de]/50"
       >
-        <span className="etiquette mb-1.5 flex justify-between text-[#ebe7de]/50">
+        <span className="etiquette mb-1.5 flex justify-between text-[#ebe7de]/75">
           <span>{mascotte.nom} › conservateur</span>
           <span aria-hidden>[ chat · {chat.length} ]</span>
         </span>

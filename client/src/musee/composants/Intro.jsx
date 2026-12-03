@@ -32,7 +32,7 @@ export default function Intro({ onEntrer }) {
 
   return (
     <div className="theme-nuit relative flex min-h-svh flex-col">
-      <header className="flex items-center justify-between px-6 py-4 font-mono text-xs tracking-widest uppercase opacity-60">
+      <header className="flex items-center justify-between px-6 py-4 font-mono text-xs tracking-widest uppercase opacity-80">
         <Link to="/" className="text-current no-underline hover:underline">
           ← Quitter
         </Link>
@@ -46,9 +46,9 @@ export default function Intro({ onEntrer }) {
       <main className="flex flex-1 items-center justify-center px-6 pb-16">
         {!billet ? (
           <div className="grid w-full max-w-2xl justify-items-center gap-10 text-center">
-            <Robot className="w-28 text-[#ebe7de]" parle={!fini} anime={!reduire} />
+            <Robot className="w-48 text-[#ebe7de]" parle={!fini} anime={!reduire} />
             <div className="min-h-[7.5rem] w-full">
-              <p className="etiquette m-0 mb-4 opacity-50">
+              <p className="etiquette m-0 mb-4 opacity-70">
                 {mascotte.nom} · {etape + 1}/{lignes.length}
               </p>
               <p className="titre-serif m-0 text-2xl leading-snug text-balance sm:text-3xl" aria-live="polite">
@@ -103,7 +103,7 @@ export default function Intro({ onEntrer }) {
                     </li>
                   ))}
                 </ul>
-                <p className="m-0 font-mono text-[10px] text-[#615c52]">
+                <p className="m-0 font-mono text-xs text-[#615c52]">
                   * Le musée se rémunère autrement. Merci de votre compréhension.
                 </p>
               </div>

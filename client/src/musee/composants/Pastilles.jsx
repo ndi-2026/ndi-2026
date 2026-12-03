@@ -1,7 +1,7 @@
-// Rareté en pastilles ●●○○ (+ libellé pour les lecteurs d'écran).
+// Rareté en pastilles ●●○○ (+ libellé pour les lecteurs d'écran). Toujours posée sur le papier : encre foncée.
 import { cn } from '@/lib/utils';
 import { LIBELLES_RARETE } from '../regles.js';
-import { COULEUR_RARETE, NIVEAU_RARETE } from './rarete.js';
+import { ENCRE_RARETE, NIVEAU_RARETE } from './rarete.js';
 
 export default function Pastilles({ rarete, avecTexte = false, className }) {
   const n = NIVEAU_RARETE[rarete];
@@ -12,11 +12,11 @@ export default function Pastilles({ rarete, avecTexte = false, className }) {
           <span
             key={i}
             className="size-1.5 rounded-full border"
-            style={{ borderColor: COULEUR_RARETE[rarete], background: i <= n ? COULEUR_RARETE[rarete] : 'transparent' }}
+            style={{ borderColor: ENCRE_RARETE[rarete], background: i <= n ? ENCRE_RARETE[rarete] : 'transparent' }}
           />
         ))}
       </span>
-      <span className={cn('etiquette', !avecTexte && 'sr-only')} style={{ color: COULEUR_RARETE[rarete] }}>
+      <span className={cn('etiquette', !avecTexte && 'sr-only')} style={{ color: ENCRE_RARETE[rarete] }}>
         {LIBELLES_RARETE[rarete]}
       </span>
     </span>

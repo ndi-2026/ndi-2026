@@ -40,14 +40,14 @@ function Plan({ onAller }) {
                 className={cn(
                   'grid w-full grid-cols-[2.2rem_1fr_auto] items-center gap-2 px-2 py-2 text-left hover:bg-current/5 disabled:hover:bg-transparent',
                   i === sectionIndex && 'bg-current/10',
-                  !ouverte && 'opacity-40',
+                  !ouverte && 'opacity-55',
                 )}
                 aria-current={i === sectionIndex ? 'location' : undefined}
               >
                 <span className="font-mono text-xs opacity-60">{s.numero}</span>
                 <span className="min-w-0">
                   <span className="block truncate text-sm">{ouverte ? s.nom : 'Salle non visitée'}</span>
-                  <span className="block font-mono text-[11px] opacity-60">{s.periode}</span>
+                  <span className="block font-mono text-xs opacity-75">{s.periode}</span>
                 </span>
                 <span className="font-mono text-xs tabular-nums opacity-80">
                   {i === sectionIndex ? 'vous êtes ici' : `${eues}/${total.length}`}
@@ -81,7 +81,7 @@ export function EcranTablette({ onAller = () => {} }) {
   const courante = APPLIS.find((a) => a.id === appli);
   return (
     <div className="theme-nuit flex h-full flex-col">
-      <div className="flex shrink-0 items-center justify-between px-4 pt-2 pb-1 font-mono text-[10px] tracking-widest uppercase opacity-60">
+      <div className="flex shrink-0 items-center justify-between px-4 pt-2 pb-1 font-mono text-xs tracking-widest uppercase opacity-75">
         <span>Unit-46 OS</span>
         <Heure />
       </div>
@@ -96,8 +96,8 @@ export function EcranTablette({ onAller = () => {} }) {
             onClick={() => setAppli(a.id)}
             aria-current={a.id === appli ? 'page' : undefined}
             className={cn(
-              'relative py-3 font-mono text-[11px] tracking-wider uppercase transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-current',
-              a.id === appli ? 'opacity-100' : 'opacity-50 hover:opacity-80',
+              'relative py-3 font-mono text-xs tracking-wider uppercase transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-current',
+              a.id === appli ? 'opacity-100' : 'opacity-70 hover:opacity-100',
             )}
           >
             {a.id === appli && <span className="absolute inset-x-4 top-0 h-0.5 bg-current" aria-hidden />}
@@ -141,11 +141,11 @@ export default function Tablette({ ouverte, onFermer, onAller }) {
         <EcranTablette onAller={onAller} />
       </div>
       <div className="flex shrink-0 items-center justify-between px-2 pt-2">
-        <span className="font-mono text-[10px] tracking-widest text-white/40 uppercase">Échap pour ranger</span>
+        <span className="font-mono text-xs tracking-widest text-white/70 uppercase">Échap pour ranger</span>
         <button
           type="button"
           onClick={onFermer}
-          className="rounded-full px-3 py-1 font-mono text-[11px] tracking-wider text-white/70 uppercase hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-white"
+          className="rounded-full px-3 py-1 font-mono text-xs tracking-wider text-white/85 uppercase hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-white"
         >
           Ranger
         </button>

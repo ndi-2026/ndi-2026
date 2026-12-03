@@ -24,8 +24,8 @@ function naviguerAuClavier(e) {
 function Mur({ titre, oeuvres, cartes, onChoisirOeuvre }) {
   return (
     <section aria-label={titre} className="grid gap-3">
-      <h2 className="etiquette m-0 opacity-50">{titre}</h2>
-      <ul className="m-0 grid grid-cols-2 gap-5 p-0 lg:grid-cols-4">
+      <h2 className="etiquette m-0 opacity-70">{titre}</h2>
+      <ul className="m-0 grid grid-cols-2 gap-5 p-0 @3xl:grid-cols-4">
         {oeuvres.map((o) => {
           const obtenue = cartes.includes(o.id);
           return (
@@ -40,9 +40,9 @@ function Mur({ titre, oeuvres, cartes, onChoisirOeuvre }) {
                 <span className="block border-[6px] border-[#2a221b] transition-[outline-color] outline-2 outline-offset-4 outline-transparent group-hover:outline-current/60 group-focus-visible:outline-current">
                   <Cadre oeuvre={o} className="aspect-[4/3]" />
                 </span>
-                <span className="flex items-baseline justify-between gap-2 font-mono text-[11px]">
-                  <span className="truncate">{o.titre}</span>
-                  <span className="shrink-0 opacity-60">{obtenue ? o.annee : 'verrouillé'}</span>
+                <span className="flex items-baseline justify-between gap-2 font-mono text-[13px] leading-snug">
+                  <span className="line-clamp-2">{o.titre}</span>
+                  <span className="shrink-0 opacity-75">{obtenue ? o.annee : 'verrouillé'}</span>
                 </span>
               </button>
             </li>
@@ -69,19 +69,19 @@ export default function Couloir2D({
   return (
     <div
       onKeyDown={naviguerAuClavier}
-      className="min-h-0 flex-1 overflow-y-auto"
+      className="@container min-h-0 flex-1 overflow-y-auto"
       style={{ background: `color-mix(in oklab, ${c3} 35%, #0f0f0e)` }}
     >
-      <div className="mx-auto grid max-w-6xl gap-10 px-6 pt-8 pb-40">
+      <div className="mx-auto grid max-w-6xl gap-10 px-6 pt-8 pb-56 lg:pb-12">
         <div className="flex flex-wrap items-end justify-between gap-4 border-b border-current/15 pb-5">
           <div>
-            <p className="etiquette m-0 opacity-50">
+            <p className="etiquette m-0 opacity-70">
               Salle {section.numero} · {section.periode}
             </p>
             <h2 className="titre-serif m-0 mt-1 text-4xl">{section.nom}</h2>
-            <p className="m-0 mt-2 max-w-xl text-sm opacity-70">{section.texte}</p>
+            <p className="m-0 mt-2 max-w-xl text-base leading-relaxed opacity-85">{section.texte}</p>
           </div>
-          <p className="m-0 border border-dashed border-current/30 px-2.5 py-1 font-mono text-[10px] tracking-wider uppercase opacity-60">
+          <p className="m-0 border border-dashed border-current/30 px-2.5 py-1 font-mono text-[11px] tracking-wider uppercase opacity-75">
             Aperçu 2D · la scène 3D arrive
           </p>
         </div>

@@ -590,3 +590,14 @@
     transform: translateY(-140px) scale(1);
   }
 }
+
+/* Chat : chargement du modèle / attente du premier token (Chat.jsx, <Points>). */
+@keyframes points-charge {
+  0% {
+    opacity: 1;
+  }
+  33%,
+  100% {
+    opacity: 0.2;
+  }
+}

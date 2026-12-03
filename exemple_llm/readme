@@ -1,0 +1,4 @@
+#Pour tester
+se mettre dans le dossier de mascotte.html
+executer 
+python -m http.server 8000

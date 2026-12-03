@@ -1,0 +1,346 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Discuter avec la mascotte</title>
+
+<style>
+  :root {
+    --bg: #f4f1ff; --card: #ffffff; --text: #26233a; --muted: #7a7690;
+    --accent: #7c5cff; --bubble: #ffffff; --border: #e2ddf7;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #17152a; --card: #221f3a; --text: #f0eeff; --muted: #9c98b8;
+      --accent: #9a82ff; --bubble: #2d2a4a; --border: #3a3660;
+    }
+  }
+
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+
+  body {
+    background: var(--bg); color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    display: flex; flex-direction: column; align-items: center;
+    padding: 24px 16px; gap: 20px;
+  }
+
+  .scene {
+    flex: 1; width: 100%; max-width: 760px;
+    display: flex; align-items: center; justify-content: center; gap: 24px;
+  }
+
+  .mascot {
+    width: 180px; flex-shrink: 0;
+    animation: float 3s ease-in-out infinite;
+  }
+
+  @keyframes float {
+    50% { transform: translateY(-8px); }
+  }
+
+  .eye {
+    transform-origin: center; transform-box: fill-box;
+    animation: blink 5s infinite;
+  }
+
+  @keyframes blink {
+    0%, 94%, 100% { transform: scaleY(1); }
+    97% { transform: scaleY(0.1); }
+  }
+
+  .mouth { transform-origin: center; transform-box: fill-box; }
+
+  .talking .mouth {
+    animation: talk 0.3s ease-in-out infinite alternate;
+  }
+
+  @keyframes talk {
+    from { transform: scaleY(0.4); }
+    to { transform: scaleY(1.4); }
+  }
+
+  .bubble {
+    position: relative; flex: 1; max-width: 480px;
+    min-height: 90px; max-height: 55vh;
+    overflow-y: auto; background: var(--bubble);
+    border: 2px solid var(--border);
+    border-radius: 22px; padding: 18px 20px;
+    font-size: 1.05rem; line-height: 1.5;
+    white-space: pre-wrap; overflow-wrap: break-word;
+  }
+
+  .bubble::before {
+    content: ""; position: absolute; left: -12px; top: 50%;
+    width: 20px; height: 20px; background: var(--bubble);
+    border-left: 2px solid var(--border);
+    border-bottom: 2px solid var(--border);
+    transform: translateY(-50%) rotate(45deg);
+  }
+
+  .bubble.wait { color: var(--muted); font-style: italic; }
+  .bubble.err { color: #d6455d; }
+
+  form {
+    width: 100%; max-width: 760px;
+    display: flex; gap: 10px;
+    background: var(--card); border: 2px solid var(--border);
+    border-radius: 999px; padding: 8px 8px 8px 20px;
+  }
+
+  input {
+    flex: 1; min-width: 0; border: 0; outline: 0;
+    background: transparent; color: var(--text);
+    font-size: 1rem; font-family: inherit;
+  }
+
+  button {
+    border: 0; border-radius: 999px; padding: 10px 22px;
+    cursor: pointer; background: var(--accent);
+    color: #fff; font-weight: 600; font-size: 1rem;
+  }
+
+  button:disabled { opacity: 0.5; cursor: wait; }
+
+  @media (max-width: 560px) {
+    .scene { flex-direction: column; }
+    .mascot { width: 120px; }
+    .bubble::before {
+      left: 50%; top: -12px;
+      transform: translateX(-50%) rotate(135deg);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      scroll-behavior: auto !important;
+    }
+  }
+</style>
+</head>
+
+<body>
+
+<div class="scene">
+
+  <svg id="mascot" class="mascot" viewBox="0 0 200 200" aria-hidden="true">
+    <ellipse cx="100" cy="185" rx="50" ry="8" fill="#000" opacity="0.12"/>
+    <line x1="100" y1="30" x2="100" y2="12" stroke="#7c5cff" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="100" cy="10" r="8" fill="#ff7ca8"/>
+    <rect x="25" y="30" width="150" height="140" rx="60" fill="#7c5cff"/>
+    <rect x="45" y="55" width="110" height="85" rx="40" fill="#f6f3ff"/>
+    <ellipse class="eye" cx="76" cy="90" rx="9" ry="12" fill="#26233a"/>
+    <ellipse class="eye" cx="124" cy="90" rx="9" ry="12" fill="#26233a"/>
+    <circle cx="73" cy="86" r="3" fill="#fff"/>
+    <circle cx="121" cy="86" r="3" fill="#fff"/>
+    <ellipse cx="58" cy="112" rx="9" ry="6" fill="#ff7ca8" opacity="0.5"/>
+    <ellipse cx="142" cy="112" rx="9" ry="6" fill="#ff7ca8" opacity="0.5"/>
+    <ellipse class="mouth" cx="100" cy="118" rx="12" ry="7" fill="#26233a"/>
+  </svg>
+
+  <div id="bubble" class="bubble" aria-live="polite">
+    Salut ! Pose-moi une question 👋
+  </div>
+
+</div>
+
+<form id="form" autocomplete="off">
+  <input
+    id="input"
+    placeholder="Écris ton message…"
+    maxlength="500"
+    autofocus
+    aria-label="Ton message"
+  >
+  <button id="send" type="submit">Envoyer</button>
+</form>
+
+<script>
+const API_URL = "https://api.hujik.fr/chat";
+
+const historique = [];
+const MAX_MESSAGES = 20;
+
+const input = document.getElementById("input");
+const bouton = document.getElementById("send");
+const formulaire = document.getElementById("form");
+const bubble = document.getElementById("bubble");
+const mascot = document.getElementById("mascot");
+
+let enCours = false;
+
+
+// Afficher un texte dans la bulle
+function afficherMessage(texte, classe = "") {
+    bubble.textContent = texte;
+    bubble.className = "bubble";
+
+    if (classe) {
+        bubble.classList.add(classe);
+    }
+}
+
+
+// Envoyer un message à la mascotte
+async function envoyerMessage() {
+    const message = input.value.trim();
+
+    if (!message || enCours) return;
+
+    enCours = true;
+    bouton.disabled = true;
+    input.disabled = true;
+
+    // Afficher le message envoyé
+    afficherMessage("Tu : " + message);
+
+    historique.push({
+        role: "user",
+        content: message
+    });
+
+    input.value = "";
+
+    // Préparer la réponse
+    afficherMessage("La mascotte réfléchit...", "wait");
+
+    mascot.classList.add("talking");
+
+    let reponse = "";
+
+    try {
+        const controller = new AbortController();
+
+        const timeout = setTimeout(() => {
+            controller.abort();
+        }, 120000);
+
+        let response;
+
+        try {
+            response = await fetch(API_URL, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    messages: historique
+                }),
+                signal: controller.signal
+            });
+        } finally {
+            clearTimeout(timeout);
+        }
+
+        if (!response.ok) {
+            if (response.status === 429) {
+                throw new Error("Trop de requêtes. Attends un instant !");
+            }
+
+            throw new Error("Erreur serveur : " + response.status);
+        }
+
+        if (!response.body) {
+            throw new Error("Le serveur ne permet pas le streaming.");
+        }
+
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder();
+
+        let buffer = "";
+
+        // Lecture progressive du flux NDJSON
+        while (true) {
+            const { done, value } = await reader.read();
+
+            if (done) break;
+
+            buffer += decoder.decode(value, { stream: true });
+
+            const lignes = buffer.split("\n");
+            buffer = lignes.pop();
+
+            for (const ligne of lignes) {
+                if (!ligne.trim()) continue;
+
+                const data = JSON.parse(ligne);
+
+                if (data.error) {
+                    throw new Error(data.error);
+                }
+
+                reponse += data.message?.content || "";
+
+                afficherMessage(reponse);
+            }
+        }
+
+        // Traiter le dernier fragment éventuellement incomplet
+        buffer += decoder.decode();
+
+        if (buffer.trim()) {
+            const data = JSON.parse(buffer);
+
+            if (data.error) {
+                throw new Error(data.error);
+            }
+
+            reponse += data.message?.content || "";
+            afficherMessage(reponse);
+        }
+
+        // Vérifier que la mascotte a bien répondu
+        if (!reponse.trim()) {
+            throw new Error("La mascotte n'a pas renvoyé de réponse.");
+        }
+
+        // Ajouter la réponse à l'historique
+        historique.push({
+            role: "assistant",
+            content: reponse
+        });
+
+        // Garder uniquement les derniers messages
+        while (historique.length > MAX_MESSAGES) {
+            historique.shift();
+        }
+
+    } catch (error) {
+        console.error("Erreur du chat :", error);
+
+        const messageErreur = error.name === "AbortError"
+            ? "Le serveur met trop de temps à répondre. Réessaie."
+            : error.message || "Une erreur est survenue.";
+
+        afficherMessage(messageErreur, "err");
+
+        // Retirer le message utilisateur de l'historique
+        // pour éviter de conserver un échange incomplet.
+        historique.pop();
+
+    } finally {
+        mascot.classList.remove("talking");
+
+        enCours = false;
+        bouton.disabled = false;
+        input.disabled = false;
+        input.focus();
+    }
+}
+
+
+// Gestion de l'envoi du formulaire
+formulaire.addEventListener("submit", (event) => {
+    event.preventDefault();
+    envoyerMessage();
+});
+</script>
+
+</body>
+</html>

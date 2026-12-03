@@ -1,7 +1,7 @@
 // Les pages de l'application. Nouvelle page : créer pages/Xxx.jsx,
 // puis ajouter une <Route> ici et un lien dans Header.jsx (ou Footer.jsx).
-import { lazy, Suspense } from 'react';
-import { Routes, Route, Outlet } from 'react-router-dom';
+import { lazy, Suspense, useEffect } from 'react';
+import { Routes, Route, Outlet, useLocation } from 'react-router-dom';
 import { Toaster } from './components/ui/sonner.jsx';
 import { TooltipProvider } from './components/ui/tooltip.jsx';
 import { AuthProvider } from './hooks/useAuth.jsx';
@@ -21,6 +21,12 @@ const Musee = lazy(() => import('./pages/Musee.jsx'));
 
 // Pages « site » : header + footer autour.
 function Site() {
+  const { pathname, hash } = useLocation();
+  // Liens vers une ancre (/#parcours) ou une autre page : on défile au bon endroit.
+  useEffect(() => {
+    if (hash) document.getElementById(hash.slice(1))?.scrollIntoView();
+    else window.scrollTo(0, 0);
+  }, [pathname, hash]);
   return (
     <div className="flex min-h-svh flex-col">
       <Header />

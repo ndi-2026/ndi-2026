@@ -1,62 +1,97 @@
-// Vue 2D d'une œuvre (HTML, lisible au lecteur d'écran, zoomable).
-// Description floutée/cryptée tant que la carte n'est pas obtenue. Échap pour fermer (Dialog).
-import { LockIcon, TabletSmartphoneIcon } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
+// Vue 2D d'une œuvre, mise en page comme un cartel de musée (HTML : lecteur d'écran, zoom).
+// Description cryptée tant que la carte n'est pas obtenue. Échap pour revenir au couloir.
+import { useEffect } from 'react';
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { cn } from '@/lib/utils';
-import { LIBELLES_RARETE } from '../regles.js';
-import { useMusee } from '../store.js';
+import { actions, sections, useMusee } from '../store.js';
 import Cadre from './Cadre.jsx';
-import { COULEURS_RARETE } from './rarete.js';
+import Pastilles from './Pastilles.jsx';
+import { numeroInventaire } from './rarete.js';
 
-// Texte « crypté » de même longueur que la description, pour ne pas la dévoiler dans le DOM.
+// Texte « crypté » de même longueur : la vraie description n'est pas dans la page.
 function crypter(texte) {
-  const signes = '▓▒░█▚▞';
+  const signes = '▓▒░█▚▞▙▟';
   return texte.replace(/\S/g, (_, i) => signes[(i * 7) % signes.length]);
 }
 
 export default function VueOeuvre({ oeuvre, onFermer, onOuvrirTablette }) {
   const cartes = useMusee((s) => s.cartes);
+  const doublons = useMusee((s) => s.doublons);
+  useEffect(() => {
+    if (oeuvre) actions.regarder(oeuvre.id);
+  }, [oeuvre]);
   if (!oeuvre) return null;
   const obtenue = cartes.includes(oeuvre.id);
+  const section = sections.find((s) => s.id === oeuvre.sectionId);
 
   return (
     <Dialog open onOpenChange={(o) => !o && onFermer()}>
-      <DialogContent className="max-h-[90svh] overflow-y-auto sm:max-w-3xl">
-        <div className="grid gap-6 md:grid-cols-[1.2fr_1fr] md:pr-4">
-          <div className="rounded-sm border-[8px] border-[#5a4632] bg-[#2b2118] p-1 shadow-xl">
-            <Cadre oeuvre={oeuvre} className="aspect-[4/3]" />
+      <DialogContent
+        className="max-h-[92svh] gap-0 overflow-y-auto rounded-none border-0 bg-[#f2efe8] p-0 text-[#161514] sm:max-w-5xl"
+        showCloseButton={false}
+      >
+        <div className="grid md:grid-cols-[1.35fr_1fr]">
+          <div className="flex items-center justify-center bg-[#1b1a18] p-8 md:p-12">
+            <div className="w-full border-[14px] border-[#2a221b] shadow-2xl">
+              <Cadre oeuvre={oeuvre} className="aspect-[4/3]" />
+            </div>
           </div>
-          <div className="grid min-w-0 content-start gap-3">
-            <DialogHeader className="text-left">
-              <DialogTitle className="text-2xl">{oeuvre.titre}</DialogTitle>
-              <DialogDescription>
+
+          <div className="flex flex-col gap-6 p-8 md:p-10">
+            <p className="etiquette m-0 text-[#615c52]">
+              Salle {section?.numero} · {section?.nom}
+            </p>
+            <div className="filet pt-4">
+              <DialogTitle className="titre-serif m-0 text-4xl leading-[1.05]">{oeuvre.titre}</DialogTitle>
+              <DialogDescription className="m-0 mt-2 font-mono text-sm text-[#615c52]">
                 {oeuvre.annee}
                 {oeuvre.credit ? ` · ${oeuvre.credit}` : ''}
               </DialogDescription>
-            </DialogHeader>
+            </div>
+
             {obtenue ? (
-              <>
-                <Badge variant="outline" className={cn('w-fit', COULEURS_RARETE[oeuvre.rarete].classe)}>
-                  Carte {LIBELLES_RARETE[oeuvre.rarete].toLowerCase()}
-                </Badge>
-                <p className="m-0 leading-relaxed">{oeuvre.description}</p>
-              </>
+              <p className="m-0 font-serif text-lg leading-relaxed">{oeuvre.description}</p>
             ) : (
-              <>
-                <p className="m-0 font-mono leading-relaxed break-all blur-[3px] select-none" aria-hidden>
+              <div className="grid gap-3">
+                <p
+                  className="m-0 font-mono text-sm leading-relaxed break-all text-[#161514]/35 select-none"
+                  aria-hidden
+                >
                   {crypter(oeuvre.description)}
                 </p>
-                <p className="m-0 flex items-center gap-2 text-sm text-muted-foreground">
-                  <LockIcon className="size-4 shrink-0" aria-hidden />
-                  Description verrouillée. Gagnez cette carte à la roue pour la lire.
+                <p className="m-0 border-l-2 border-[var(--signal)] pl-3 text-sm">
+                  Description verrouillée. Obtenez la carte de cette œuvre à la roue pour la lire.
                 </p>
-                <Button variant="outline" className="w-fit" onClick={onOuvrirTablette}>
-                  <TabletSmartphoneIcon /> Sortir la tablette
-                </Button>
-              </>
+              </div>
             )}
+
+            <dl className="mt-auto grid grid-cols-2 gap-x-6 gap-y-3 border-t border-[#161514]/20 pt-4 font-mono text-xs">
+              <div>
+                <dt className="etiquette text-[#615c52]">Inventaire</dt>
+                <dd className="m-0 mt-0.5">{numeroInventaire(oeuvre)}</dd>
+              </div>
+              <div>
+                <dt className="etiquette text-[#615c52]">Carte</dt>
+                <dd className="m-0 mt-0.5">
+                  {obtenue ? <Pastilles rarete={oeuvre.rarete} avecTexte /> : 'non obtenue'}
+                  {doublons[oeuvre.id] ? ` · ${doublons[oeuvre.id]} doublon(s)` : ''}
+                </dd>
+              </div>
+            </dl>
+
+            <div className="flex flex-wrap gap-2">
+              <Button variant="outline" className="rounded-none border-[#161514] bg-transparent" onClick={onFermer}>
+                ← Retour au couloir
+              </Button>
+              {!obtenue && (
+                <Button
+                  className="rounded-none bg-[#161514] text-[#f2efe8] hover:bg-[#161514]/90"
+                  onClick={onOuvrirTablette}
+                >
+                  Sortir la tablette <kbd className="font-mono text-xs opacity-60">T</kbd>
+                </Button>
+              )}
+            </div>
           </div>
         </div>
       </DialogContent>

@@ -7,64 +7,80 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
 @import '@fontsource-variable/inter';
+@import '@fontsource-variable/newsreader/opsz.css';
+@import '@fontsource-variable/newsreader/opsz-italic.css';
+@import '@fontsource/ibm-plex-mono/400.css';
+@import '@fontsource/ibm-plex-mono/500.css';
 
-/* Nos couleurs (mode clair). Pour changer le look de tout le site : c'est ici. */
+/* Direction artistique « musée » : papier, encre, et un seul rouge, celui de la machine.
+   Le rouge (--signal) est réservé à l'IA et à ce qui dérape : ne pas l'utiliser pour décorer.
+   Mode clair = le musée institutionnel. Mode sombre = la même chose, éclairage de nuit. */
 :root {
-  --radius: 0.5rem;
-  --background: #f7f7fb;
-  --foreground: #1b1d29;
-  --card: #ffffff;
-  --card-foreground: #1b1d29;
-  --popover: #ffffff;
-  --popover-foreground: #1b1d29;
-  --primary: #3554d1;
-  --primary-foreground: #ffffff;
-  --secondary: #eceef5;
-  --secondary-foreground: #1b1d29;
-  --muted: #eceef5;
-  --muted-foreground: #5d6275;
-  --accent: #eceef5;
-  --accent-foreground: #1b1d29;
-  --destructive: #b3261e;
-  --success: #1f7a4d;
-  --border: #dcdfe8;
-  --input: #dcdfe8;
-  --ring: #3554d1;
+  --radius: 0.25rem;
+  --background: #f2efe8;
+  --foreground: #161514;
+  --card: #f8f6f1;
+  --card-foreground: #161514;
+  --popover: #f8f6f1;
+  --popover-foreground: #161514;
+  --primary: #161514;
+  --primary-foreground: #f2efe8;
+  --secondary: #e4dfd4;
+  --secondary-foreground: #161514;
+  --muted: #e4dfd4;
+  --muted-foreground: #615c52;
+  --accent: #e4dfd4;
+  --accent-foreground: #161514;
+  --destructive: #b3121f;
+  --success: #2f6b45;
+  --border: #d3ccbd;
+  --input: #c9c1b0;
+  --ring: #161514;
+  --signal: #c8102e;
+  /* Raretés */
+  --commune: #8a8478;
+  --rare: #2c55c9;
+  --epique: #7a3cc2;
+  --legendaire: #c9930c;
   /* Graphiques (components/ui/chart) */
-  --chart-1: #3554d1;
-  --chart-2: #1f9d6b;
-  --chart-3: #e8a33d;
-  --chart-4: #c2410c;
-  --chart-5: #8b5cf6;
+  --chart-1: #161514;
+  --chart-2: #2c55c9;
+  --chart-3: #c9930c;
+  --chart-4: #c8102e;
+  --chart-5: #7a3cc2;
 }
 
-/* Mode sombre : suit le réglage du système. */
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #12141c;
-    --foreground: #e8eaf2;
-    --card: #1c1f2b;
-    --card-foreground: #e8eaf2;
-    --popover: #1c1f2b;
-    --popover-foreground: #e8eaf2;
-    --primary: #8ea2ff;
-    --primary-foreground: #12141c;
-    --secondary: #2a2e3d;
-    --secondary-foreground: #e8eaf2;
-    --muted: #2a2e3d;
-    --muted-foreground: #a0a5b8;
-    --accent: #2a2e3d;
-    --accent-foreground: #e8eaf2;
-    --destructive: #ff8a80;
-    --success: #6fd39f;
-    --border: #2e3344;
-    --input: #2e3344;
-    --ring: #8ea2ff;
-    --chart-1: #8ea2ff;
-    --chart-2: #6fd39f;
-    --chart-3: #f5c26b;
-    --chart-4: #fb923c;
-    --chart-5: #c4b5fd;
+    --background: #0f0f0e;
+    --foreground: #ebe7de;
+    --card: #171615;
+    --card-foreground: #ebe7de;
+    --popover: #1b1a18;
+    --popover-foreground: #ebe7de;
+    --primary: #ebe7de;
+    --primary-foreground: #0f0f0e;
+    --secondary: #252320;
+    --secondary-foreground: #ebe7de;
+    --muted: #252320;
+    --muted-foreground: #9c968a;
+    --accent: #252320;
+    --accent-foreground: #ebe7de;
+    --destructive: #ff6b6b;
+    --success: #7cc79a;
+    --border: #2d2b27;
+    --input: #3a3732;
+    --ring: #ebe7de;
+    --signal: #ff3b4e;
+    --commune: #a39d90;
+    --rare: #6f93ff;
+    --epique: #b383f0;
+    --legendaire: #f0bd3a;
+    --chart-1: #ebe7de;
+    --chart-2: #6f93ff;
+    --chart-3: #f0bd3a;
+    --chart-4: #ff3b4e;
+    --chart-5: #b383f0;
   }
 }
 
@@ -94,7 +110,14 @@
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
+  --color-signal: var(--signal);
+  --color-commune: var(--commune);
+  --color-rare: var(--rare);
+  --color-epique: var(--epique);
+  --color-legendaire: var(--legendaire);
   --font-sans: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-serif: 'Newsreader Variable', Georgia, 'Times New Roman', serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -174,7 +197,7 @@
   }
   /* Tailwind remet les titres à zéro : on garde des tailles lisibles par défaut. */
   h1 {
-    @apply mb-6 text-3xl font-bold tracking-tight;
+    @apply mb-6 text-3xl font-semibold tracking-tight;
   }
   h2 {
     @apply mb-3 text-xl font-semibold;
@@ -184,7 +207,7 @@
   }
   /* Liens dans le texte (pas les boutons-liens <Button asChild>, qui ont data-slot). */
   a:not([data-slot]) {
-    @apply text-primary underline-offset-4 hover:underline;
+    @apply text-foreground underline decoration-foreground/30 underline-offset-4 hover:decoration-foreground;
   }
   code {
     @apply rounded bg-muted px-1 py-0.5 text-[0.875em];
@@ -192,4 +215,102 @@
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-ring;
   }
+}
+
+/* Motifs maison du musée. */
+@layer components {
+  /* Petite étiquette en capitales (cartels, numéros d'inventaire, rubriques). */
+  .etiquette {
+    @apply font-mono text-[0.6875rem] font-medium tracking-[0.14em] uppercase;
+  }
+  /* Titres éditoriaux. */
+  .titre-serif {
+    @apply font-serif font-normal tracking-[-0.02em];
+    font-optical-sizing: auto;
+  }
+  /* Filet fin, comme sur les cartels de musée. */
+  .filet {
+    @apply border-t border-foreground/80;
+  }
+}
+
+/* Animations du musée (toutes coupées par « réduire les effets » ou prefers-reduced-motion). */
+@keyframes clignote {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes balayage {
+  from {
+    transform: translateY(-100%);
+  }
+  to {
+    transform: translateY(100%);
+  }
+}
+@keyframes pulse-signal {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 0.7;
+  }
+}
+@keyframes tremble {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  25% {
+    transform: translate(0.5px, -0.5px);
+  }
+  50% {
+    transform: translate(-0.5px, 0.5px);
+  }
+  75% {
+    transform: translate(0.5px, 0.5px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Thème « nuit » forcé sur une zone (le jeu, la tablette), quel que soit le réglage du système. */
+.theme-nuit {
+  --background: #0f0f0e;
+  --foreground: #ebe7de;
+  --card: #171615;
+  --card-foreground: #ebe7de;
+  --popover: #1b1a18;
+  --popover-foreground: #ebe7de;
+  --primary: #ebe7de;
+  --primary-foreground: #0f0f0e;
+  --secondary: #252320;
+  --secondary-foreground: #ebe7de;
+  --muted: #252320;
+  --muted-foreground: #9c968a;
+  --accent: #252320;
+  --accent-foreground: #ebe7de;
+  --border: #2d2b27;
+  --input: #3a3732;
+  --ring: #ebe7de;
+  --signal: #ff3b4e;
+  --commune: #a39d90;
+  --rare: #6f93ff;
+  --epique: #b383f0;
+  --legendaire: #f0bd3a;
+  background-color: var(--background);
+  color: var(--foreground);
 }

@@ -22,11 +22,8 @@ function lire() {
 
 function ecrire(s) {
   try {
-    const { jetons, depuis, cartes, doublons, sectionIndex, son, reduireEffets, introVue } = s;
-    localStorage.setItem(
-      CLE,
-      JSON.stringify({ jetons, depuis, cartes, doublons, sectionIndex, son, reduireEffets, introVue }),
-    );
+    const { jury, journal, ...aSauver } = s; // le mode jury et le journal ne sont pas sauvegardés
+    localStorage.setItem(CLE, JSON.stringify(aSauver));
   } catch {
     /* pas de sauvegarde possible : le jeu continue en mémoire */
   }
@@ -51,7 +48,14 @@ function etatInitial() {
     son: false, // coupé par défaut (lecture auto bloquée par les navigateurs)
     reduireEffets: !!reduire,
     introVue: false,
+    sectionMax: 0, // plus loin atteint dans le couloir (pour le plan)
+    vues: [], // œuvres regardées de près
+    tours: 0, // tours de roue joués
+    jetonsDepenses: 0,
+    debutVisite: null, // date d'entrée dans le couloir
+    finVisite: null, // date de sortie (null = visite en cours)
     jury: false,
+    journal: [], // ce que la mascotte a dit (appli Journal de la tablette)
   };
 }
 
@@ -106,10 +110,19 @@ export const actions = {
     actions.recharger();
     if (!etat.jury && etat.jetons <= 0) return null;
     const res = tourDeRoue(donnees.oeuvres, etat.cartes, roue.probabilites, { doublons: roue.doublons });
-    if (res.oeuvre && !etat.jury) {
+    if (res.oeuvre) {
       const plein = etat.jetons >= roue.jetonsMax;
       // Le chrono de recharge démarre quand on passe sous le plafond.
-      changer({ jetons: etat.jetons - 1, depuis: plein ? Date.now() : etat.depuis });
+      changer(
+        etat.jury
+          ? { tours: etat.tours + 1 }
+          : {
+              jetons: etat.jetons - 1,
+              depuis: plein ? Date.now() : etat.depuis,
+              tours: etat.tours + 1,
+              jetonsDepenses: etat.jetonsDepenses + 1,
+            },
+      );
     }
     emettre('tirage', res);
     return res;
@@ -143,14 +156,26 @@ export const actions = {
   allerSection(index) {
     const i = Math.max(0, Math.min(sections.length - 1, index));
     if (i === etat.sectionIndex) return;
-    changer({ sectionIndex: i });
+    changer({ sectionIndex: i, sectionMax: Math.max(etat.sectionMax, i) });
     emettre('section-changee', { section: sections[i] });
   },
 
   basculerSon: () => changer({ son: !etat.son }),
   basculerEffets: () => changer({ reduireEffets: !etat.reduireEffets }),
   basculerJury: () => changer({ jury: !etat.jury }),
-  marquerIntroVue: () => changer({ introVue: true }),
+  // Entrée dans le couloir (après l'intro) et sortie (bilan de visite).
+  entrer: () => changer({ introVue: true, debutVisite: etat.debutVisite ?? Date.now(), finVisite: null }),
+  sortir: () => changer({ finVisite: Date.now() }),
+  reprendre: () => changer({ finVisite: null }),
+
+  regarder(id) {
+    if (!etat.vues.includes(id)) changer({ vues: [...etat.vues, id] });
+  },
+
+  // La mascotte note ce qu'elle dit : l'appli Journal de la tablette l'affiche.
+  noterJournal(texte) {
+    changer({ journal: [...etat.journal.slice(-29), { texte, date: Date.now() }] });
+  },
 
   // Bouton « recommencer » : efface la progression (garde les options d'accessibilité).
   recommencer() {

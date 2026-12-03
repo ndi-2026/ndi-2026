@@ -10,7 +10,7 @@ import { mascotte, useMusee } from '../store.js';
 const COMMANDES = [
   ['Clic / Entrée', 'regarder un tableau, passer une porte'],
   ['Tab / flèches', 'choisir un tableau ou la porte'],
-  ['T', 'sortir ou ranger la tablette (roue, doublons, plan)'],
+  ['T', 'sortir ou ranger la tablette (roue, plan, chat avec Unit-46)'],
   ['Échap', 'revenir au couloir'],
 ];
 

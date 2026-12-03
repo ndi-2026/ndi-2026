@@ -7,6 +7,8 @@ import { Link, useNavigate } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 import { equipe } from '@/data/equipe.js';
 import Roue from '@/musee/composants/Roue.jsx';
+import Chat from '@/musee/mascotte/Chat.jsx';
+import { replique } from '@/musee/mascotte/mascotteApi.js';
 import Robot from '@/musee/mascotte/Robot.jsx';
 import { actions, oeuvres, sections, useMusee } from '@/musee/store.js';
 
@@ -157,7 +159,15 @@ export default function Home() {
       detail: introVue ? `${cartes.length}/${oeuvres.length} cartes` : null,
       faire: () => navigate(jury ? '/musee?jury=1' : '/musee'),
     },
-    { id: 'roue', label: 'La roue', detail: 'tenter sa chance', faire: () => setPanneau('jeu') },
+    {
+      id: 'roue',
+      label: 'La roue',
+      detail: 'tenter sa chance',
+      faire: () => {
+        actions.messageMascotte(replique('croupier.attente'));
+        setPanneau('jeu');
+      },
+    },
     { id: 'options', label: 'Options', faire: () => setPanneau('options') },
     { id: 'apropos', label: 'À propos', faire: () => setPanneau('apropos') },
     { id: 'credits', label: 'Crédits', faire: () => setPanneau('credits') },
@@ -176,6 +186,8 @@ export default function Home() {
         return;
       }
       if (panneau) {
+        // Échap qui vient de fermer une carte en plein écran (Radix fait preventDefault) : on reste ici.
+        if (e.defaultPrevented || document.querySelector('[role="dialog"]')) return;
         if (e.key === 'Escape' || e.key === 'Backspace') setPanneau(null);
         return;
       }
@@ -291,9 +303,9 @@ export default function Home() {
                   {panneau === 'jeu' && (
                     <section
                       aria-label="Salle de jeu"
-                      className="flex min-h-0 w-full flex-col items-center gap-[2cqmin]"
+                      className="flex h-full min-h-0 w-full max-w-[160cqmin] flex-col gap-[2cqmin]"
                     >
-                      <div className="flex w-full max-w-[150cqmin] flex-wrap items-end justify-between gap-x-6 gap-y-2 text-left">
+                      <div className="flex w-full flex-wrap items-end justify-between gap-x-6 gap-y-2 text-left">
                         <div>
                           <p className="m-0 font-pixel text-[max(12px,3.2cqmin)] text-[var(--signal)] uppercase">
                             Salle de jeu
@@ -315,11 +327,15 @@ export default function Home() {
                           </button>
                         </div>
                       </div>
-                      <Ajuste>
-                        <div className="text-left [text-shadow:none]">
-                          <Roue compact cote className="w-fit" />
+                      {/* Le croupier est un chat (à gauche), la table à droite. La carte gagnée s'ouvre en plein écran. */}
+                      <div className="grid min-h-0 w-full flex-1 grid-cols-1 gap-[2.5cqmin] text-left [text-shadow:none] max-md:grid-rows-[minmax(0,1fr)_minmax(14rem,0.8fr)] md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
+                        <Chat croupier className="min-h-0 min-w-0 max-md:order-2" />
+                        <div className="flex min-h-0 min-w-0 flex-col max-md:order-1">
+                          <Ajuste>
+                            <Roue compact className="w-[26rem]" />
+                          </Ajuste>
                         </div>
-                      </Ajuste>
+                      </div>
                     </section>
                   )}
 
@@ -347,8 +363,8 @@ export default function Home() {
                         très bien la fin : il vient de 2046.
                       </p>
                       <p className="mb-0">
-                        La roue est volontairement addictive : jetons, raretés, doublons à revendre. Ce sont les
-                        ressorts qui retiennent notre attention en ligne, et l’histoire du musée se cache derrière.
+                        La roue est volontairement addictive : jetons, raretés, cartes qui tombent une à une. Ce sont
+                        les ressorts qui retiennent notre attention en ligne, et l’histoire du musée se cache derrière.
                       </p>
                       <p className="mb-0">
                         Tout se joue au clavier. Les œuvres sont du texte, lisibles par un lecteur d’écran.{' '}

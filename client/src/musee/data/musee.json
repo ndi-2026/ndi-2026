@@ -1,5 +1,5 @@
 {
-  "_note": "BROUILLON : contenu de départ pour tester le jeu. L'équipe remplace les œuvres (titres, descriptions, images, crédits). Nombre d'œuvres par section libre. image = URL (ou chemin dans client/public) ; null = cadre de remplacement. id = numéro de la carte (entier, affiché « N° 03 »). annee et inventeur affichés sur la carte et le cartel (nom humain au début, nom d'IA vers 2046). article = lien optionnel vers un article. Le design de la carte dépend seulement de la rareté. roue.doublons = true : la roue peut redonner une carte déjà obtenue, revendable contre prixRevente jetons ; false : jamais de doublon (rareté complète → rareté inférieure).",
+  "_note": "BROUILLON : contenu de départ pour tester le jeu. L'équipe remplace les œuvres (titres, descriptions, images, crédits). Nombre d'œuvres par section libre. image = URL (ou chemin dans client/public) ; null = cadre de remplacement. id = numéro de la carte (entier, affiché « N° 03 »). annee et inventeur affichés sur la carte et le cartel (nom humain au début, nom d'IA vers 2046). article = lien optionnel vers un article. Le design de la carte dépend seulement de la rareté. Roue : probabilites fixes (commune 50, rare 30, épique 15, légendaire 5) ; pas de doublon, une carte obtenue sort du pool de sa rareté ; une rareté au pool vide disparaît de la roue.",
   "sections": [
     {
       "id": "2006-2010",
@@ -466,10 +466,6 @@
         "Encore un tour ? Personne ne vous juge. Moi, je compte.",
         "La roue est généreuse aujourd'hui. Elle l'est toujours."
       ],
-      "doublon": [
-        "Un doublon. Revendez-le, la roue vous attend.",
-        "Vous l'aviez déjà ? Quel dommage. Enfin, presque : ça vaut des jetons."
-      ],
       "legendaire": [
         "Légendaire ! Vous commencez à comprendre, n'est-ce pas ?",
         "Oh. Celle-là, je ne pensais pas que vous la trouveriez si vite."
@@ -490,7 +486,6 @@
         "rare": ["Rare ! Vous avez la main.", "Rare. La chance vous sourit, pour l'instant."],
         "epique": ["Épique. Vous voyez, il suffisait d'insister.", "Épique ! Restez, la table est chaude."],
         "legendaire": ["Légendaire. Lisez-la bien. Puis rejouez.", "Légendaire… Celle-là, la maison la regrette déjà."],
-        "doublon": ["Doublon. La maison vous le rachète volontiers.", "Déjà vue. Revendez-la, et relancez."],
         "vide": [
           "Plus de jetons. La maison vous en offre un chaque minute.",
           "Les poches vides ? Patience, la maison est généreuse."
@@ -500,21 +495,14 @@
   },
   "roue": {
     "probabilites": {
-      "commune": 60,
-      "rare": 25,
-      "epique": 12,
-      "legendaire": 3
+      "commune": 50,
+      "rare": 30,
+      "epique": 15,
+      "legendaire": 5
     },
     "jetonsMax": 10,
     "jetonsDepart": 10,
-    "rechargeSecondes": 60,
-    "doublons": true,
-    "prixRevente": {
-      "commune": 1,
-      "rare": 2,
-      "epique": 3,
-      "legendaire": 5
-    }
+    "rechargeSecondes": 60
   },
   "fin": {
     "citation": "Définissons une machine ultraintelligente comme une machine capable de surpasser de loin toutes les activités intellectuelles de n'importe quel homme, aussi intelligent soit-il. Puisque la conception de machines est l'une de ces activités intellectuelles, une machine ultraintelligente pourrait concevoir des machines encore meilleures ; il y aurait alors incontestablement une « explosion d'intelligence », et l'intelligence humaine serait laissée loin derrière. Ainsi, la première machine ultraintelligente est la dernière invention que l'homme ait jamais besoin de faire, à condition que la machine soit suffisamment docile pour nous dire comment la garder sous contrôle.",

@@ -16,7 +16,6 @@ function crypter(texte) {
 
 export default function VueOeuvre({ oeuvre, onFermer, onOuvrirTablette }) {
   const cartes = useMusee((s) => s.cartes);
-  const doublons = useMusee((s) => s.doublons);
   useEffect(() => {
     if (oeuvre) actions.regarder(oeuvre.id);
   }, [oeuvre]);
@@ -87,7 +86,6 @@ export default function VueOeuvre({ oeuvre, onFermer, onOuvrirTablette }) {
                 <dt className="etiquette text-[#615c52]">Carte</dt>
                 <dd className="m-0 mt-0.5">
                   {obtenue ? <Pastilles rarete={oeuvre.rarete} avecTexte /> : 'non obtenue'}
-                  {doublons[oeuvre.id] ? ` · ${doublons[oeuvre.id]} doublon(s)` : ''}
                 </dd>
               </div>
             </dl>

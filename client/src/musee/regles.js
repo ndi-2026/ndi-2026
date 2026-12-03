@@ -10,59 +10,44 @@ export const LIBELLES_RARETE = {
   legendaire: 'Légendaire',
 };
 
-// Tire une rareté selon les probabilités { commune: 60, rare: 25, ... } (pas besoin que la somme fasse 100).
-// `alea` est un nombre dans [0, 1) : Math.random() par défaut, fixé dans les tests.
+// Tire une rareté selon les probabilités { commune: 50, rare: 30, ... } (pas besoin que la somme fasse 100).
+// Une rareté absente ou à 0 n'est jamais tirée. `alea` est dans [0, 1) : Math.random() par défaut, fixé dans les tests.
 export function tirerRarete(probabilites, alea = Math.random()) {
-  const total = RARETES.reduce((s, r) => s + (probabilites[r] ?? 0), 0);
+  const enLice = RARETES.filter((r) => (probabilites[r] ?? 0) > 0);
+  const total = enLice.reduce((s, r) => s + probabilites[r], 0);
   let seuil = alea * total;
-  for (const r of RARETES) {
-    seuil -= probabilites[r] ?? 0;
+  for (const r of enLice) {
+    seuil -= probabilites[r];
     if (seuil < 0) return r;
   }
-  return RARETES[0];
+  return enLice.at(-1) ?? null;
 }
 
-// Œuvres de cette rareté pas encore obtenues.
+// Œuvres de cette rareté pas encore obtenues (le « pool » de la rareté).
 export function restantes(oeuvres, cartes, rarete) {
   const obtenues = new Set(cartes);
   return oeuvres.filter((o) => o.rarete === rarete && !obtenues.has(o.id));
 }
 
-// Si la rareté tirée est complète, on descend vers la rareté inférieure non complète la plus proche.
-// Renvoie null si plus rien n'est disponible en dessous (le jeton est alors remboursé).
-export function rareteDisponible(oeuvres, cartes, rarete) {
-  for (let i = RARETES.indexOf(rarete); i >= 0; i--) {
-    if (restantes(oeuvres, cartes, RARETES[i]).length > 0) return RARETES[i];
-  }
-  return null;
+// Raretés encore sur la roue : celles dont le pool n'est pas vide.
+export function raretesEnJeu(oeuvres, cartes) {
+  return RARETES.filter((r) => restantes(oeuvres, cartes, r).length > 0);
 }
 
-// Un tour de roue complet : rareté tirée, rareté réellement donnée, œuvre gagnée (ou null), doublon ou non.
+// Probabilités affichées et utilisées : celles de musee.json, sans les raretés dont le pool est vide.
+// Les probabilités de base ne bougent jamais ; une rareté vide disparaît simplement de la roue.
+export function probabilitesEnJeu(oeuvres, cartes, probabilites) {
+  return Object.fromEntries(raretesEnJeu(oeuvres, cartes).map((r) => [r, probabilites[r] ?? 0]));
+}
+
+// Un tour de roue : rareté tirée parmi celles encore en jeu, puis une carte de son pool.
+// Pas de doublon : une carte obtenue sort du pool. Renvoie { rarete: null, oeuvre: null } si tout est obtenu.
 // La carte est tirée parmi TOUTES les époques, pas seulement celles déjà visitées.
-// doublons = true : n'importe quelle œuvre de la rareté (une carte déjà obtenue devient un doublon, revendable).
-// doublons = false : seulement les cartes pas encore obtenues (rareté complète → rareté inférieure).
-export function tourDeRoue(
-  oeuvres,
-  cartes,
-  probabilites,
-  { doublons = false } = {},
-  alea1 = Math.random(),
-  alea2 = Math.random(),
-) {
-  const tiree = tirerRarete(probabilites, alea1);
-  const donnee = doublons ? rareteNonVide(oeuvres, tiree) : rareteDisponible(oeuvres, cartes, tiree);
-  if (!donnee) return { tiree, donnee: null, oeuvre: null, doublon: false };
-  const choix = doublons ? oeuvres.filter((o) => o.rarete === donnee) : restantes(oeuvres, cartes, donnee);
-  const oeuvre = choix[Math.floor(alea2 * choix.length)];
-  return { tiree, donnee, oeuvre, doublon: cartes.includes(oeuvre.id) };
-}
-
-// Rareté tirée, ou la plus proche en dessous qui contient au moins une œuvre.
-function rareteNonVide(oeuvres, rarete) {
-  for (let i = RARETES.indexOf(rarete); i >= 0; i--) {
-    if (oeuvres.some((o) => o.rarete === RARETES[i])) return RARETES[i];
-  }
-  return null;
+export function tourDeRoue(oeuvres, cartes, probabilites, alea1 = Math.random(), alea2 = Math.random()) {
+  const rarete = tirerRarete(probabilitesEnJeu(oeuvres, cartes, probabilites), alea1);
+  if (!rarete) return { rarete: null, oeuvre: null };
+  const pool = restantes(oeuvres, cartes, rarete);
+  return { rarete, oeuvre: pool[Math.floor(alea2 * pool.length)] };
 }
 
 // Recharge : +1 jeton toutes les `rechargeSecondes`, plafonné à `jetonsMax`.

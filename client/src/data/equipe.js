@@ -2,4 +2,5 @@
 // pull request vers dev (voir docs/02-workflow-git.md). Elle apparaît sur la page /equipe.
 export const equipe = [
   { prenom: 'Elliott', niveau: 'M2', role: "Oui Oui" },
+  { prenom: 'Lohan', niveau: 'M2', role: "Oui Oui" },
 ];

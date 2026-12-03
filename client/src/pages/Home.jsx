@@ -1,5 +1,6 @@
 // Écran titre : le site s'ouvre comme un jeu, sur un vieux moniteur cathodique. Pas de landing à faire défiler.
 // Démarrage façon PC de 2006 (une fois par session) → « Appuyez sur Entrée » → menu au clavier ou à la souris.
+// Menu : Entrer dans le musée (une seule sauvegarde), Options (effets, son, mode jury), À propos, Crédits.
 // Tout tient dans l'écran ; « réduire les effets » coupe l'allumage, le scintillement et le balayage.
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
@@ -109,7 +110,7 @@ export default function Home() {
   const navigate = useNavigate();
   const { introVue, cartes, reduireEffets: reduire, son, jury } = useMusee();
   const [phase, setPhase] = useState(() => (dejaDemarre() ? 'titre' : 'demarrage'));
-  const [panneau, setPanneau] = useState(null); // null | 'apropos' | 'credits' | 'options' | 'effacer'
+  const [panneau, setPanneau] = useState(null); // null | 'apropos' | 'credits' | 'options'
   const [choix, setChoix] = useState(0);
   const menuRef = useRef(null);
 
@@ -117,26 +118,14 @@ export default function Home() {
     document.title = 'Musée des réussites de l’Humanité';
   }, []);
 
+  // Une seule sauvegarde : « Entrer dans le musée » reprend la visite là où elle en est.
+  // Le mode jury est dans Options ; on recommence depuis le menu Options du jeu.
   const entrees = [
-    introVue && {
-      id: 'continuer',
-      label: 'Continuer la visite',
-      detail: `${cartes.length}/${oeuvres.length} cartes`,
-      faire: () => navigate('/musee'),
-    },
     {
-      id: 'nouvelle',
-      label: 'Nouvelle visite',
-      faire: () => (introVue ? setPanneau('effacer') : navigate('/musee')),
-    },
-    {
-      id: 'jury',
-      label: 'Mode jury',
-      detail: 'jetons illimités',
-      faire: () => {
-        if (!jury) actions.basculerJury();
-        navigate('/musee?jury=1');
-      },
+      id: 'entrer',
+      label: 'Entrer dans le musée',
+      detail: introVue ? `${cartes.length}/${oeuvres.length} cartes` : null,
+      faire: () => navigate(jury ? '/musee?jury=1' : '/musee'),
     },
     { id: 'options', label: 'Options', faire: () => setPanneau('options') },
     { id: 'apropos', label: 'À propos', faire: () => setPanneau('apropos') },
@@ -266,35 +255,6 @@ export default function Home() {
                         ))}
                       </ul>
                     </nav>
-                  )}
-
-                  {panneau === 'effacer' && (
-                    <Panneau titre="Nouvelle visite ?" onRetour={() => setPanneau(null)}>
-                      <p className="m-0">
-                        Une visite est en cours ({cartes.length}/{oeuvres.length} cartes). En commencer une nouvelle
-                        efface vos cartes, doublons et jetons.
-                      </p>
-                      <div className="mt-4 flex gap-6 font-pixel text-[4.2cqmin] uppercase">
-                        <button
-                          type="button"
-                          autoFocus
-                          onClick={() => setPanneau(null)}
-                          className="hover:underline focus-visible:outline-1 focus-visible:outline-current"
-                        >
-                          [ Non ]
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            actions.recommencer();
-                            navigate('/musee');
-                          }}
-                          className="text-[var(--signal)] hover:underline focus-visible:outline-1 focus-visible:outline-current"
-                        >
-                          [ Oui, tout effacer ]
-                        </button>
-                      </div>
-                    </Panneau>
                   )}
 
                   {panneau === 'options' && (

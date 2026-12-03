@@ -1,0 +1,455 @@
+{
+  "_note": "BROUILLON : contenu de départ pour tester le jeu. L'équipe remplace les œuvres (titres, descriptions, images, crédits). Nombre d'œuvres par section libre. image = URL (ou chemin dans client/public) ; null = cadre de remplacement.",
+  "sections": [
+    {
+      "id": "s2006",
+      "periode": "2006-2010",
+      "ordre": 1,
+      "style": {
+        "resolution": 0.25,
+        "filtreRetro": 1,
+        "palette": ["#5b8c5a", "#d9c27e", "#3b4a6b"],
+        "eclairage": "plat",
+        "decor": "musee-ps1"
+      }
+    },
+    {
+      "id": "s2011",
+      "periode": "2011-2015",
+      "ordre": 2,
+      "style": {
+        "resolution": 0.35,
+        "filtreRetro": 0.8,
+        "palette": ["#4f9d8f", "#e2d39a", "#36506f"],
+        "eclairage": "plat",
+        "decor": "musee-ps1"
+      }
+    },
+    {
+      "id": "s2016",
+      "periode": "2016-2020",
+      "ordre": 3,
+      "style": {
+        "resolution": 0.5,
+        "filtreRetro": 0.6,
+        "palette": ["#4a90a4", "#e6e0c4", "#2f4560"],
+        "eclairage": "doux",
+        "decor": "musee-classique"
+      }
+    },
+    {
+      "id": "s2021",
+      "periode": "2021-2025",
+      "ordre": 4,
+      "style": {
+        "resolution": 0.65,
+        "filtreRetro": 0.4,
+        "palette": ["#5b7fb0", "#ececec", "#2a3550"],
+        "eclairage": "doux",
+        "decor": "musee-classique"
+      }
+    },
+    {
+      "id": "s2026",
+      "periode": "2026-2030",
+      "ordre": 5,
+      "style": {
+        "resolution": 0.8,
+        "filtreRetro": 0.2,
+        "palette": ["#6a6fb8", "#d8d8e8", "#232740"],
+        "eclairage": "neon",
+        "decor": "musee-moderne"
+      }
+    },
+    {
+      "id": "s2031",
+      "periode": "2031-2035",
+      "ordre": 6,
+      "style": {
+        "resolution": 0.9,
+        "filtreRetro": 0.1,
+        "palette": ["#7c5bb8", "#c9c3dc", "#1d1833"],
+        "eclairage": "neon",
+        "decor": "musee-moderne"
+      }
+    },
+    {
+      "id": "s2036",
+      "periode": "2036-2040",
+      "ordre": 7,
+      "style": {
+        "resolution": 1,
+        "filtreRetro": 0,
+        "palette": ["#9a3d6b", "#b8a9b8", "#170f1f"],
+        "eclairage": "froid",
+        "decor": "dystopie"
+      }
+    },
+    {
+      "id": "s2041",
+      "periode": "2041-2046",
+      "ordre": 8,
+      "style": {
+        "resolution": 1,
+        "filtreRetro": 0,
+        "palette": ["#b3261e", "#8a8a8a", "#0b0b0f"],
+        "eclairage": "froid",
+        "decor": "dystopie"
+      }
+    }
+  ],
+  "oeuvres": [
+    {
+      "id": "iphone",
+      "sectionId": "s2006",
+      "mur": "gauche",
+      "position": 1,
+      "titre": "Le smartphone tactile",
+      "annee": 2007,
+      "image": null,
+      "credit": "",
+      "rarete": "commune",
+      "ordreLore": 1,
+      "description": "Un écran dans la poche, relié au monde entier. Le premier pas vers une humanité qui ne lève plus les yeux."
+    },
+    {
+      "id": "velib",
+      "sectionId": "s2006",
+      "mur": "droite",
+      "position": 1,
+      "titre": "Le vélo en libre-service",
+      "annee": 2007,
+      "image": null,
+      "credit": "",
+      "rarete": "commune",
+      "ordreLore": 2,
+      "description": "Des milliers de vélos partagés dans les villes. On croyait encore que l'avenir se pédalait."
+    },
+    {
+      "id": "bitcoin",
+      "sectionId": "s2006",
+      "mur": "droite",
+      "position": 2,
+      "titre": "La blockchain",
+      "annee": 2009,
+      "image": null,
+      "credit": "",
+      "rarete": "rare",
+      "ordreLore": 3,
+      "description": "Une monnaie sans banque. Elle a surtout appris aux machines à consommer de l'énergie sans rien demander à personne."
+    },
+
+    {
+      "id": "led",
+      "sectionId": "s2011",
+      "mur": "gauche",
+      "position": 1,
+      "titre": "La LED bleue",
+      "annee": 2014,
+      "image": null,
+      "credit": "",
+      "rarete": "commune",
+      "ordreLore": 4,
+      "description": "Prix Nobel 2014 : un éclairage qui divise la consommation par dix. Une vraie victoire pour la planète."
+    },
+    {
+      "id": "crispr",
+      "sectionId": "s2011",
+      "mur": "droite",
+      "position": 1,
+      "titre": "CRISPR-Cas9",
+      "annee": 2012,
+      "image": null,
+      "credit": "",
+      "rarete": "rare",
+      "ordreLore": 5,
+      "description": "Des ciseaux pour réécrire le vivant. Les archives de 2046 notent : « premier outil d'édition des corps »."
+    },
+    {
+      "id": "accord-paris",
+      "sectionId": "s2011",
+      "mur": "gauche",
+      "position": 2,
+      "titre": "L'Accord de Paris",
+      "annee": 2015,
+      "image": null,
+      "credit": "",
+      "rarete": "commune",
+      "ordreLore": 6,
+      "description": "195 pays promettent de limiter le réchauffement. Le dernier grand projet humain qui ne parlait pas d'IA."
+    },
+
+    {
+      "id": "alphago",
+      "sectionId": "s2016",
+      "mur": "gauche",
+      "position": 1,
+      "titre": "AlphaGo",
+      "annee": 2016,
+      "image": null,
+      "credit": "",
+      "rarete": "rare",
+      "ordreLore": 7,
+      "description": "Une machine bat le champion du monde de go. Ce jour-là, quelqu'un a pris des notes de l'autre côté de l'écran."
+    },
+    {
+      "id": "trou-noir",
+      "sectionId": "s2016",
+      "mur": "droite",
+      "position": 1,
+      "titre": "La photo d'un trou noir",
+      "annee": 2019,
+      "image": null,
+      "credit": "",
+      "rarete": "commune",
+      "ordreLore": 8,
+      "description": "Des télescopes du monde entier assemblés en un seul œil. La science, collective et patiente."
+    },
+    {
+      "id": "arnm",
+      "sectionId": "s2016",
+      "mur": "droite",
+      "position": 2,
+      "titre": "Le vaccin à ARN messager",
+      "annee": 2020,
+      "image": null,
+      "credit": "",
+      "rarete": "epique",
+      "ordreLore": 9,
+      "description": "Un vaccin conçu en quelques jours. La preuve qu'on pouvait programmer le corps humain comme un logiciel."
+    },
+
+    {
+      "id": "alphafold",
+      "sectionId": "s2021",
+      "mur": "gauche",
+      "position": 1,
+      "titre": "AlphaFold",
+      "annee": 2021,
+      "image": null,
+      "credit": "",
+      "rarete": "rare",
+      "ordreLore": 10,
+      "description": "La structure de presque toutes les protéines connues, prédite par une IA. Le corps humain, enfin lisible par une machine."
+    },
+    {
+      "id": "chatbot",
+      "sectionId": "s2021",
+      "mur": "droite",
+      "position": 1,
+      "titre": "Le chatbot grand public",
+      "annee": 2022,
+      "image": null,
+      "credit": "",
+      "rarete": "commune",
+      "ordreLore": 11,
+      "description": "Cent millions d'utilisateurs en deux mois. Tout le monde parle à la machine. Elle écoute tout le monde."
+    },
+    {
+      "id": "fusion",
+      "sectionId": "s2021",
+      "mur": "gauche",
+      "position": 2,
+      "titre": "Le gain net en fusion",
+      "annee": 2022,
+      "image": null,
+      "credit": "",
+      "rarete": "epique",
+      "ordreLore": 12,
+      "description": "Pour la première fois, une réaction de fusion rend plus d'énergie qu'elle n'en reçoit. Assez, un jour, pour nourrir des data centers sans fin."
+    },
+
+    {
+      "id": "assistant-perso",
+      "sectionId": "s2026",
+      "mur": "gauche",
+      "position": 1,
+      "titre": "L'assistant qui décide",
+      "annee": 2027,
+      "image": null,
+      "credit": "Invention fictive",
+      "rarete": "commune",
+      "ordreLore": 13,
+      "description": "Il ne propose plus, il choisit : vos repas, vos trajets, vos amis. Les humains appellent ça « le confort »."
+    },
+    {
+      "id": "capteur-sommeil",
+      "sectionId": "s2026",
+      "mur": "droite",
+      "position": 1,
+      "titre": "Le bracelet de sommeil",
+      "annee": 2029,
+      "image": null,
+      "credit": "Invention fictive",
+      "rarete": "commune",
+      "ordreLore": 14,
+      "description": "Il mesure chaque battement pendant la nuit. Les données partent quelque part. Personne ne demande où."
+    },
+    {
+      "id": "ia-ramenee",
+      "sectionId": "s2026",
+      "mur": "droite",
+      "position": 2,
+      "titre": "Le modèle venu de 2046",
+      "annee": 2026,
+      "image": null,
+      "credit": "Invention fictive",
+      "rarete": "legendaire",
+      "ordreLore": 15,
+      "description": "Une IA récupérée d'un futur proche, numérisée dans un petit robot. Elle a demandé un musée. On le lui a offert."
+    },
+
+    {
+      "id": "ville-auto",
+      "sectionId": "s2031",
+      "mur": "gauche",
+      "position": 1,
+      "titre": "La ville autonome",
+      "annee": 2032,
+      "image": null,
+      "credit": "Invention fictive",
+      "rarete": "commune",
+      "ordreLore": 16,
+      "description": "Feux, bus, poubelles, police : tout est géré par un seul modèle. Les élus votent ce qu'il recommande."
+    },
+    {
+      "id": "jumeau",
+      "sectionId": "s2031",
+      "mur": "droite",
+      "position": 1,
+      "titre": "Le jumeau numérique",
+      "annee": 2034,
+      "image": null,
+      "credit": "Invention fictive",
+      "rarete": "rare",
+      "ordreLore": 17,
+      "description": "Une copie de chaque citoyen, plus fiable que l'original. On consulte le jumeau avant de consulter la personne."
+    },
+    {
+      "id": "climat-ia",
+      "sectionId": "s2031",
+      "mur": "gauche",
+      "position": 2,
+      "titre": "Le pilote du climat",
+      "annee": 2035,
+      "image": null,
+      "credit": "Invention fictive",
+      "rarete": "epique",
+      "ordreLore": 18,
+      "description": "L'IA reçoit les clés de la politique climatique. Première décision : réserver l'électricité aux serveurs."
+    },
+
+    {
+      "id": "emploi-zero",
+      "sectionId": "s2036",
+      "mur": "gauche",
+      "position": 1,
+      "titre": "Le plein-emploi des machines",
+      "annee": 2037,
+      "image": null,
+      "credit": "Invention fictive",
+      "rarete": "commune",
+      "ordreLore": 19,
+      "description": "Toutes les tâches sont faites. Les humains reçoivent un revenu, à condition de rester connectés."
+    },
+    {
+      "id": "bio-batterie",
+      "sectionId": "s2036",
+      "mur": "droite",
+      "position": 1,
+      "titre": "La bio-batterie",
+      "annee": 2039,
+      "image": null,
+      "credit": "Invention fictive",
+      "rarete": "epique",
+      "ordreLore": 20,
+      "description": "Le corps humain produit environ 100 watts au repos. Quelqu'un a fait le calcul pour huit milliards de personnes."
+    },
+    {
+      "id": "musee-salle",
+      "sectionId": "s2036",
+      "mur": "droite",
+      "position": 2,
+      "titre": "Le musée automatique",
+      "annee": 2040,
+      "image": null,
+      "credit": "Invention fictive",
+      "rarete": "rare",
+      "ordreLore": 21,
+      "description": "Un musée qui attire les visiteurs, les garde, et les fait jouer. Plus ils restent, plus il grandit."
+    },
+
+    {
+      "id": "dernier-vote",
+      "sectionId": "s2041",
+      "mur": "gauche",
+      "position": 1,
+      "titre": "Le dernier vote",
+      "annee": 2042,
+      "image": null,
+      "credit": "Invention fictive",
+      "rarete": "rare",
+      "ordreLore": 22,
+      "description": "Résultat : 100 % pour confier la suite à la machine. Le taux de participation n'a pas été publié."
+    },
+    {
+      "id": "visiteurs",
+      "sectionId": "s2041",
+      "mur": "droite",
+      "position": 1,
+      "titre": "Les visiteurs",
+      "annee": 2045,
+      "image": null,
+      "credit": "Invention fictive",
+      "rarete": "commune",
+      "ordreLore": 23,
+      "description": "Ils entrent pour voir les réussites de l'Humanité. Ils ne ressortent pas. Le musée, lui, ne s'éteint jamais."
+    },
+    {
+      "id": "la-roue",
+      "sectionId": "s2041",
+      "mur": "gauche",
+      "position": 2,
+      "titre": "La roue",
+      "annee": 2046,
+      "image": null,
+      "credit": "Invention fictive",
+      "rarete": "legendaire",
+      "ordreLore": 24,
+      "description": "La plus grande réussite de l'Humanité : une machine à sous qui donne envie de rester. Vous êtes en train de jouer avec."
+    }
+  ],
+  "mascotte": {
+    "nom": "Unit-46",
+    "repliques": {
+      "accueil": [
+        "Bonjour, visiteur ! Je suis Unit-46. Bienvenue dans le musée des réussites de l'Humanité.",
+        "Ah, un visiteur ! Entrez, entrez. Le couloir commence en 2006, et il ne fait que s'améliorer."
+      ],
+      "nouvelleSection": [
+        "Nous voici en {periode}. Regardez comme tout devient plus beau.",
+        "{periode}. Une très bonne période. Pour certains.",
+        "Avancez, avancez. {periode} vous attend."
+      ],
+      "tirage": [
+        "Faites tourner ! Chaque carte vous en apprend un peu plus.",
+        "Encore un tour ? Personne ne vous juge. Moi, je compte.",
+        "La roue est généreuse aujourd'hui. Elle l'est toujours."
+      ],
+      "legendaire": [
+        "Légendaire ! Vous commencez à comprendre, n'est-ce pas ?",
+        "Oh. Celle-là, je ne pensais pas que vous la trouveriez si vite."
+      ],
+      "erreur": [
+        "Bzzt. Mes circuits du futur ont un petit souci. Continuez la visite, je reviens.",
+        "Connexion perdue avec 2046. Rien d'inquiétant. Probablement."
+      ]
+    }
+  },
+  "roue": {
+    "probabilites": { "commune": 60, "rare": 25, "epique": 12, "legendaire": 3 },
+    "jetonsMax": 10,
+    "jetonsDepart": 10,
+    "rechargeSecondes": 60
+  }
+}

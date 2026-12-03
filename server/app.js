@@ -8,6 +8,7 @@ import healthRouter from './routes/health.js';
 import itemsRouter from './routes/items.js';
 import authRouter from './routes/auth.js';
 import uploadsRouter from './routes/uploads.js';
+import mascotteRouter from './routes/mascotte.js';
 import { storageMode, localUploadsPath } from './storage.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -21,6 +22,7 @@ app.use('/api/health', healthRouter);
 app.use('/api/items', itemsRouter);
 app.use('/api/auth', authRouter);
 app.use('/api/uploads', uploadsRouter);
+app.use('/api/mascotte', mascotteRouter);
 // Nouvelle ressource : créer routes/xxx.js puis ajouter une ligne ici.
 
 app.use('/api', (req, res) => res.status(404).json({ error: 'Route API inconnue' }));

@@ -9,9 +9,10 @@ const COLONNES = [
     titre: 'Site',
     liens: [
       { to: '/', label: 'Accueil' },
+      { to: '/musee', label: 'Le musée' },
+      { to: '/musee?jury=1', label: 'Mode jury' },
+      { to: '/a-propos', label: 'À propos' },
       { to: '/equipe', label: 'Équipe' },
-      { to: '/images', label: 'Images' },
-      { to: '/chat', label: 'Chat' },
     ],
   },
   {
@@ -25,6 +26,8 @@ const COLONNES = [
   {
     titre: 'Développeurs',
     liens: [
+      { to: '/images', label: 'Images' },
+      { to: '/chat', label: 'Chat' },
       { to: '/composants', label: 'Composants' },
       { to: '/exemple', label: 'Exemple API' },
       { href: 'https://ui.shadcn.com/docs/components', label: 'shadcn/ui' },
@@ -42,7 +45,7 @@ export default function Footer() {
         <div className="grid content-start gap-3">
           <Logo />
           <p className="max-w-xs text-sm text-muted-foreground">
-            Le projet de l'équipe USMB pour la Nuit de l'Info 2026. Codé en une nuit, avec beaucoup de café.
+            Le musée des réussites de l'Humanité, 2006 → 2046. Projet de l'équipe USMB pour la Nuit de l'Info 2026.
           </p>
         </div>
         {COLONNES.map((c) => (

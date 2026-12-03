@@ -12,9 +12,9 @@ import UserMenu from './UserMenu.jsx';
 
 const LIENS = [
   { to: '/', label: 'Accueil', end: true },
+  { to: '/musee', label: 'Le musée' },
+  { to: '/a-propos', label: 'À propos' },
   { to: '/equipe', label: 'Équipe' },
-  { to: '/images', label: 'Images' },
-  { to: '/chat', label: 'Chat' },
 ];
 
 const lien = ({ isActive }) =>

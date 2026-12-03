@@ -1,5 +1,5 @@
-// Unit-46 dans le couloir : robot + dernière réplique ; un clic ouvre le chat complet (Chat.jsx, avec historique).
-// Il réagit aux événements du jeu en écrivant dans le chat (répliques de musee.json).
+// Nova dans le couloir : mascotte + dernière réplique ; un clic ouvre le chat complet (Chat.jsx, avec historique).
+// Elle réagit aux événements du jeu en écrivant dans le chat (répliques de musee.json).
 import { useEffect, useState } from 'react';
 import { cn } from '@/lib/utils';
 import { actions, getEtat, mascotte, onEvenement, sections, useMusee } from '../store.js';
@@ -30,7 +30,7 @@ export default function Mascotte({ className }) {
   const derniere = [...chat].reverse().find((m) => m.de === 'unit46')?.texte ?? '';
   const [affiche, fini] = useMachineAEcrire(derniere, !reduire);
 
-  // Unit-46 écrit dans le chat quand le jeu réagit.
+  // La mascotte écrit dans le chat quand le jeu réagit.
   useEffect(() => {
     if (!getEtat().chat.length)
       actions.messageMascotte(replique('nouvelleSection', { periode: sections[getEtat().sectionIndex].periode }));
@@ -69,13 +69,13 @@ export default function Mascotte({ className }) {
             : undefined
         }
       >
-        <Robot alerte={alerte} parle={!fini} anime={!reduire} />
+        <Robot alerte={alerte} parle={!fini} anime={!reduire} className="w-24" />
       </button>
 
       <button
         type="button"
         onClick={() => setOuvert(true)}
-        className="pointer-events-auto grid w-[min(22rem,calc(100vw-7rem))] border border-[#ebe7de]/25 bg-[#0c0c0b]/92 px-3.5 py-3 text-left font-mono text-[0.8rem] leading-relaxed shadow-2xl backdrop-blur-sm hover:border-[#ebe7de]/50"
+        className="pointer-events-auto grid w-[min(22rem,calc(100vw-10rem))] border border-[#ebe7de]/25 bg-[#0c0c0b]/92 px-3.5 py-3 text-left font-mono text-[0.8rem] leading-relaxed shadow-2xl backdrop-blur-sm hover:border-[#ebe7de]/50"
       >
         <span className="etiquette mb-1.5 flex justify-between text-[#ebe7de]/50">
           <span>{mascotte.nom} › conservateur</span>

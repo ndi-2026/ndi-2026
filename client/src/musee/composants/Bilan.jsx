@@ -6,12 +6,38 @@ import { LIBELLES_RARETE, RARETES } from '../regles.js';
 import { replique } from '../mascotte/mascotteApi.js';
 import { useMachineAEcrire } from '../mascotte/Mascotte.jsx';
 import Robot from '../mascotte/Robot.jsx';
-import { actions, oeuvres, sections, useMusee } from '../store.js';
+import { actions, fin, oeuvres, sections, useMusee } from '../store.js';
 import Pastilles from './Pastilles.jsx';
 
 function duree(ms) {
   const min = Math.max(1, Math.round(ms / 60000));
   return min < 60 ? `${min} min` : `${Math.floor(min / 60)} h ${String(min % 60).padStart(2, '0')}`;
+}
+
+// Citation de fin (musee.json > fin). La dernière proposition, « à condition que… », est mise en avant.
+function Citation() {
+  if (!fin?.citation) return null;
+  const i = fin.citation.indexOf('à condition');
+  const debut = i > 0 ? fin.citation.slice(0, i) : fin.citation;
+  const chute = i > 0 ? fin.citation.slice(i) : '';
+  return (
+    <figure className="m-0 border-t border-current/15">
+      <div className="mx-auto grid max-w-5xl gap-6 px-6 py-16 md:grid-cols-[10rem_1fr]">
+        <p className="etiquette m-0 pt-2 opacity-50">Épilogue</p>
+        <div className="grid gap-6">
+          <blockquote className="m-0">
+            <p className="titre-serif m-0 text-xl leading-relaxed text-balance opacity-85 sm:text-2xl">
+              « {debut}
+              {chute && <span className="text-[var(--signal)]">{chute}</span>} »
+            </p>
+          </blockquote>
+          <figcaption className="font-mono text-xs opacity-60">
+            {fin.auteur}, {fin.source}
+          </figcaption>
+        </div>
+      </div>
+    </figure>
+  );
 }
 
 function Ligne({ libelle, valeur }) {
@@ -127,6 +153,7 @@ export default function Bilan({ onRecommencer }) {
           <p className="m-0 mt-6 mb-2 text-center tracking-[0.2em] uppercase">Merci, revenez vite</p>
         </section>
       </main>
+      <Citation />
     </div>
   );
 }

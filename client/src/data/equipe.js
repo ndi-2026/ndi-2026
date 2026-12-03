@@ -4,4 +4,5 @@ export const equipe = [
   { prenom: 'Elliott', niveau: 'M2', role: "Oui Oui" },
   { prenom: 'Sam', niveau: 'L1', role: "Non Non" },
   { prenom: 'Lohan', niveau: 'M2', role: "Oui Oui" },
+  { prenom: 'Leo', niveau: 'L1', role: "Oui Oui" },
 ];

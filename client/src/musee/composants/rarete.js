@@ -10,7 +10,7 @@ export const COULEUR_RARETE = {
 // Nombre de pastilles pleines (●●○○) : lisible sans la couleur.
 export const NIVEAU_RARETE = { commune: 1, rare: 2, epique: 3, legendaire: 4 };
 
-// Numéro d'inventaire façon musée : INV-2007-03
-export function numeroInventaire(oeuvre) {
-  return `INV-${oeuvre.annee}-${String(oeuvre.ordreLore).padStart(2, '0')}`;
+// Numéro de carte, tiré de l'id de l'œuvre : N° 03
+export function numeroCarte(oeuvre) {
+  return `N° ${String(oeuvre.id).padStart(2, '0')}`;
 }

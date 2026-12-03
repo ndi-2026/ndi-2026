@@ -142,74 +142,136 @@ test("envoi d'image : connecté, image servie ensuite", async () => {
   assert.equal(feed[0].username, 'user');
 });
 
-test('POST /api/mascotte refuse un historique invalide', async () => {
-  const res = await fetch(`${base}/api/mascotte`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ messages: [{ role: 'system', content: 'x' }] }),
-  });
-  assert.equal(res.status, 400);
-});
-
-test('POST /api/mascotte relaie le flux NDJSON du LLM', async () => {
+// Faux serveur du LLM : note ce qu'on lui envoie et répond { reponse }.
+async function fauxLLM(reponse = { reponse: ' Faites vos jeux. ' }) {
   const http = await import('node:http');
-  let recu;
+  const recus = [];
   const llm = http.createServer((req, res) => {
     let corps = '';
     req.on('data', (c) => (corps += c));
     req.on('end', () => {
-      recu = JSON.parse(corps);
-      res.writeHead(200, { 'Content-Type': 'application/x-ndjson' });
-      res.write(JSON.stringify({ message: { content: 'Bon' } }) + '\n');
-      res.end(JSON.stringify({ message: { content: 'jour.' } }) + '\n');
+      recus.push(JSON.parse(corps));
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify(reponse));
     });
   });
   llm.listen(0);
   await new Promise((r) => llm.once('listening', r));
-  process.env.MASCOT_API_URL = `http://localhost:${llm.address().port}/chat`;
-  try {
-    const res = await fetch(`${base}/api/mascotte`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        messages: [{ role: 'user', content: 'Salut' }],
-        etat: {
-          jetons: 3,
-          jury: false,
-          cartes: 2,
-          total: 24,
-          raretes: ['commune', 'rare'],
-          evenement: 'message du joueur',
-        },
-      }),
-    });
-    assert.equal(res.status, 200);
-    const lignes = (await res.text())
-      .trim()
-      .split('\n')
-      .map((l) => JSON.parse(l));
-    assert.equal(lignes.map((l) => l.message.content).join(''), 'Bonjour.');
-    assert.equal(recu.messages.length, 2);
-    assert.equal(recu.messages[0].role, 'system');
-    assert.match(recu.messages[0].content, /croupier/);
-    assert.match(recu.messages[0].content, /jetons 3 sur 10/);
-    assert.deepEqual(recu.messages[1], { role: 'user', content: 'Salut' });
-  } finally {
-    delete process.env.MASCOT_API_URL;
-    llm.close();
+  process.env.MASCOT_API_URL = `http://localhost:${llm.address().port}/mascotte`;
+  return {
+    recus,
+    fermer: () => {
+      delete process.env.MASCOT_API_URL;
+      llm.close();
+    },
+  };
+}
+
+const demanderMascotte = (corps, ip = '198.51.100.1') =>
+  fetch(`${base}/api/mascotte`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-Forwarded-For': ip },
+    body: JSON.stringify(corps),
+  });
+
+test('POST /api/mascotte refuse une demande invalide', async () => {
+  for (const corps of [
+    { message: 'Salut', contexte: { role: 'admin' } },
+    { message: 'Salut', contexte: { role: 'croupier', evenement: 'autre' } },
+    { message: '', contexte: { role: 'guide' } }, // le guide ne parle pas sans message
+    { message: 'x'.repeat(501), contexte: { role: 'guide' } },
+  ]) {
+    assert.equal((await demanderMascotte(corps)).status, 400);
   }
 });
 
-test('POST /api/mascotte avec un LLM injoignable : 503 (le front prend ses répliques)', async () => {
-  process.env.MASCOT_API_URL = 'http://localhost:1/chat';
+test('POST /api/mascotte relaie au LLM un contexte rédigé en français', async () => {
+  const llm = await fauxLLM();
   try {
-    const res = await fetch(`${base}/api/mascotte`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ messages: [{ role: 'user', content: 'bonjour' }] }),
+    const res = await demanderMascotte({
+      message: '  Salut  ',
+      contexte: {
+        role: 'croupier',
+        evenement: 'chat',
+        jetons: 3,
+        jury: false,
+        obtenues: 2,
+        total: 24,
+        raretes: ['commune', 'epique'],
+      },
     });
-    assert.equal(res.status, 503);
+    assert.equal(res.status, 200);
+    assert.deepEqual(await res.json(), { reponse: 'Faites vos jeux.' });
+    assert.deepEqual(llm.recus[0], {
+      message: 'Salut',
+      contexte: {
+        role: 'croupier',
+        evenement: 'chat',
+        modeJury: 'non',
+        jetons: '3 sur 10',
+        obtenues: 2,
+        total: 24,
+        raretes: 'commune, épique',
+      },
+    });
+
+    // Le croupier parle seul au lancer (énervé : plus de la moitié des cartes) ;
+    // le guide reçoit la période, et rien d'autre.
+    await demanderMascotte({
+      message: '',
+      contexte: { role: 'croupier', evenement: 'tour', enerve: true, jury: true, raretes: [] },
+    });
+    assert.deepEqual(llm.recus[1].contexte, {
+      role: 'croupier',
+      evenement: 'tour',
+      enerve: true,
+      modeJury: 'oui',
+      jetons: 'illimités',
+      raretes: 'aucune (collection complète)',
+    });
+    await demanderMascotte({ message: 'Et ici ?', contexte: { role: 'guide', periode: '2006-2010', jetons: 4 } });
+    assert.deepEqual(llm.recus[2], { message: 'Et ici ?', contexte: { role: 'guide', periode: '2006-2010' } });
+  } finally {
+    llm.fermer();
+  }
+});
+
+test('POST /api/mascotte avec un LLM injoignable ou muet : 503 (le front prend ses répliques)', async () => {
+  process.env.MASCOT_API_URL = 'http://localhost:1/mascotte';
+  try {
+    assert.equal((await demanderMascotte({ message: 'bonjour', contexte: { role: 'guide' } })).status, 503);
   } finally {
     delete process.env.MASCOT_API_URL;
+  }
+  const llm = await fauxLLM({ reponse: '   ' });
+  try {
+    assert.equal((await demanderMascotte({ message: 'bonjour', contexte: { role: 'guide' } })).status, 503);
+  } finally {
+    llm.fermer();
+  }
+});
+
+test('POST /api/mascotte : 30 demandes par minute et par visiteur', async () => {
+  const invalide = { message: '', contexte: { role: 'guide' } }; // refusée tout de suite, sans appeler le LLM
+  for (let i = 0; i < 30; i++) assert.equal((await demanderMascotte(invalide, '203.0.113.7')).status, 400);
+  assert.equal((await demanderMascotte(invalide, '203.0.113.7')).status, 429);
+  assert.equal((await demanderMascotte(invalide, '203.0.113.8')).status, 400); // un autre visiteur passe
+});
+
+test('site du jury : comptes et images coupés, exemple items en lecture seule', async () => {
+  process.env.RAILWAY_ENVIRONMENT_NAME = 'production';
+  const { app: appJury } = await import('../app.js?site=jury');
+  delete process.env.RAILWAY_ENVIRONMENT_NAME;
+  const serveur = appJury.listen(0);
+  await new Promise((r) => serveur.once('listening', r));
+  const jury = `http://localhost:${serveur.address().port}`;
+  try {
+    const json = { method: 'POST', headers: { 'Content-Type': 'application/json' } };
+    assert.equal((await fetch(`${jury}/api/items`)).status, 200);
+    assert.equal((await fetch(`${jury}/api/items`, { ...json, body: '{"title":"spam"}' })).status, 403);
+    assert.equal((await fetch(`${jury}/api/auth/signup`, { ...json, body: '{}' })).status, 404);
+    assert.equal((await fetch(`${jury}/api/uploads`)).status, 404);
+  } finally {
+    serveur.close();
   }
 });

@@ -8,7 +8,7 @@ import { cn } from '@/lib/utils';
 import { equipe } from '@/data/equipe.js';
 import Roue from '@/musee/composants/Roue.jsx';
 import Chat from '@/musee/mascotte/Chat.jsx';
-import { replique } from '@/musee/mascotte/mascotteApi.js';
+import { annonceCroupier } from '@/musee/mascotte/mascotteApi.js';
 import Robot from '@/musee/mascotte/Robot.jsx';
 import { actions, oeuvres, sections, useMusee } from '@/musee/store.js';
 
@@ -137,6 +137,30 @@ function Interrupteur({ actif, onBasculer, children }) {
   );
 }
 
+// Action du panneau Options. confirmer : un 2e clic est demandé (pour effacer), annulé si on quitte le bouton.
+function Action({ etiquette, onFaire, confirmer = false, desactive = false, children }) {
+  const [armee, setArmee] = useState(false);
+  return (
+    <button
+      type="button"
+      disabled={desactive}
+      onClick={() => {
+        if (confirmer && !armee) return setArmee(true);
+        setArmee(false);
+        onFaire();
+      }}
+      onBlur={() => setArmee(false)}
+      onMouseLeave={() => setArmee(false)}
+      className="flex w-full items-center justify-between gap-4 py-1 text-left hover:underline focus-visible:outline-1 focus-visible:outline-current disabled:opacity-40 disabled:hover:no-underline"
+    >
+      <span>{children}</span>
+      <span aria-live="polite" className="font-pixel text-[3.6cqmin] whitespace-nowrap uppercase">
+        {armee ? '[ SÛR ? RECLIQUER ]' : `[ ${etiquette} ]`}
+      </span>
+    </button>
+  );
+}
+
 export default function Home() {
   const navigate = useNavigate();
   const { cartes, reduireEffets: reduire, son, jury } = useMusee();
@@ -163,7 +187,7 @@ export default function Home() {
       label: 'La roue',
       detail: `${cartes.length}/${oeuvres.length} cartes`,
       faire: () => {
-        actions.messageMascotte(replique('croupier.attente'));
+        annonceCroupier('arrivee'); // l'accueil du croupier (LLM, ou réplique écrite)
         setPanneau('jeu');
       },
     },
@@ -350,6 +374,19 @@ export default function Home() {
                         <Interrupteur actif={jury} onBasculer={actions.basculerJury}>
                           Mode jury : jetons illimités
                         </Interrupteur>
+                        <h3 className="m-0 mt-[2cqmin] font-pixel text-[3.6cqmin] font-normal uppercase opacity-60">
+                          Collection · {cartes.length}/{oeuvres.length} cartes
+                        </h3>
+                        <Action
+                          etiquette="Débloquer"
+                          onFaire={actions.debloquerCartes}
+                          desactive={cartes.length === oeuvres.length}
+                        >
+                          Débloquer toutes les cartes
+                        </Action>
+                        <Action etiquette="Effacer" onFaire={actions.effacerCartes} confirmer desactive={!cartes.length}>
+                          Effacer toutes les cartes (jetons et visite gardés)
+                        </Action>
                       </div>
                     </Panneau>
                   )}

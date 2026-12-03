@@ -472,6 +472,11 @@
         "attente": ["Faites vos jeux.", "Une mise ?", "Approchez."],
         "lance": ["Rien ne va plus.", "Les jeux sont faits.", "La roue tourne."],
         "vide": ["Plus de jetons. Patience."]
+      },
+      "croupierEnerve": {
+        "attente": ["Encore vous.", "Misez, qu'on en finisse.", "Vous en voulez encore ?"],
+        "lance": ["Rien ne va plus. Enfin.", "Ça tourne. Comme toujours.", "Voilà. Contents ?"],
+        "vide": ["Plus de jetons. Tant mieux."]
       }
     }
   },

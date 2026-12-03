@@ -55,11 +55,17 @@ function etatInitial() {
     debutVisite: null, // date d'entrée dans le couloir
     finVisite: null, // date de sortie (null = visite en cours)
     jury: false,
-    chat: [], // historique du chat avec Unit-46 : { de: 'unit46' | 'visiteur', texte, date }
+    chat: [], // historique du chat avec Unit-46 : { de: 'unit46' | 'visiteur', texte, date, role? }
+    enAttente: null, // œuvre tirée dont la roue tourne encore (jeton déjà dépensé)
   };
 }
 
 let etat = { ...etatInitial(), ...lire(), jury: juryDansUrl() };
+// Page fermée pendant que la roue tournait : le jeton est parti, la carte est donnée quand même.
+if (etat.enAttente != null) {
+  if (!etat.cartes.includes(etat.enAttente)) etat.cartes = [...etat.cartes, etat.enAttente];
+  etat.enAttente = null;
+}
 const abonnes = new Set();
 const ecouteurs = new Map();
 
@@ -115,12 +121,13 @@ export const actions = {
       // Le chrono de recharge démarre quand on passe sous le plafond.
       changer(
         etat.jury
-          ? { tours: etat.tours + 1 }
+          ? { tours: etat.tours + 1, enAttente: res.oeuvre.id }
           : {
               jetons: etat.jetons - 1,
               depuis: plein ? Date.now() : etat.depuis,
               tours: etat.tours + 1,
               jetonsDepenses: etat.jetonsDepenses + 1,
+              enAttente: res.oeuvre.id,
             },
       );
     }
@@ -130,7 +137,7 @@ export const actions = {
 
   validerTirage(res) {
     if (!res?.oeuvre || etat.cartes.includes(res.oeuvre.id)) return;
-    changer({ cartes: [...etat.cartes, res.oeuvre.id] });
+    changer({ cartes: [...etat.cartes, res.oeuvre.id], enAttente: null });
     emettre('carte-gagnee', res);
   },
 
@@ -155,18 +162,23 @@ export const actions = {
 
   // Chat avec Unit-46 (historique sauvegardé, 100 derniers messages).
   // Unit-46 écrit quand on arrive (écran de la roue, nouvelle salle) et quand on lance la roue ; il répond au visiteur
-  // via le LLM (mascotteApi.js). Renvoie la date du message (sert d'identifiant).
-  messageMascotte(texte) {
+  // via le LLM (mascotteApi.js). role : 'croupier' (la roue) ou 'guide' (le couloir).
+  // Renvoie la date du message (sert d'identifiant).
+  messageMascotte(texte, role = 'guide') {
     const dernier = etat.chat.at(-1);
     if (!texte || (dernier?.de === 'unit46' && dernier.texte === texte)) return dernier?.date;
     const date = Date.now();
-    changer({ chat: [...etat.chat.slice(-99), { de: 'unit46', texte, date }] });
+    changer({ chat: [...etat.chat.slice(-99), { de: 'unit46', texte, date, role }] });
     return date;
   },
   messageVisiteur(texte) {
     if (!texte.trim()) return;
     changer({ chat: [...etat.chat.slice(-99), { de: 'visiteur', texte: texte.trim(), date: Date.now() }] });
   },
+
+  // Options : toute la collection d'un coup (démo), ou plus aucune carte (jetons, salles et chat restent).
+  debloquerCartes: () => changer({ cartes: donnees.oeuvres.map((o) => o.id), enAttente: null }),
+  effacerCartes: () => changer({ cartes: [], enAttente: null }),
 
   // Bouton « recommencer » : efface la progression (garde les options d'accessibilité).
   recommencer() {

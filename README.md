@@ -26,7 +26,8 @@ npm install
 npm run dev
 ```
 
-Ouvrir **http://localhost:5173**. Le voyant en haut à droite doit afficher « API ok ».
+Ouvrir **http://localhost:5173** (l'écran titre du jeu). Le voyant « API ok » est en bas des pages du site,
+par exemple **http://localhost:5173/a-propos**.
 
 Ça marche **sans aucune configuration** : chacun a sa propre base PostgreSQL locale (dossier `.local-db/`),
 créée au premier lancement avec les migrations et les données de démo. `npm run db:reset` pour repartir de zéro.
@@ -61,10 +62,11 @@ créée au premier lancement avec les migrations et les données de démo. `npm 
 ```
 client/              React + Vite
   src/pages/         une page par écran (voir « Pages » plus bas)
+  src/musee/         le jeu : règles, store, données (musee.json), roue, cartes, mascotte (voir docs/08-musee.md)
   src/components/ui/ composants shadcn/ui (button, input, select, tabs, dialog, table, chart, calendar...)
   src/components/magicui/ effets Magic UI (marquee, shimmer-button, number-ticker, border-beam...)
   src/demos/         exemples de la page /composants (le code affiché = le code qui tourne)
-  src/components/    nos composants : Header, Footer, Logo, UserMenu, PageHeader, AuthLayout, Field, Loading, EmptyState, ImageUpload
+  src/components/    nos composants : Header, Footer, Logo, PageHeader, AuthLayout, Field, Loading, EmptyState, ImageUpload
   src/hooks/useAuth.jsx  utilisateur connecté partout : const { user, login, signup, logout } = useAuth()
   src/index.css      Tailwind + couleurs du thème (clair et sombre)
   src/hooks/useApi.js charger des données avec chargement + erreur
@@ -74,7 +76,7 @@ client/              React + Vite
 server/              Node + Express
   index.js           démarrage
   app.js             branche les routes /api/* puis sert client/dist
-  routes/            une route par ressource (health, items, auth, uploads)
+  routes/            une route par ressource (health, items, auth, uploads, mascotte : proxy vers le LLM)
   middleware/        requireAuth / requireAdmin : réserver une route
   db.js              la base (db.query en SQL) ; auth.js : mots de passe et sessions
   realtime.js        temps réel (Socket.IO) : chat d'exemple et personnes en ligne
@@ -100,16 +102,14 @@ instructionia.md     comment l'IA doit répondre (à coller avec PROJET.md)
 
 | Route | Fichier | Rôle |
 | --- | --- | --- |
-| `/` | `Home.jsx` | page d'accueil (hero, chiffres, fonctionnalités, technos) : à remplacer par le sujet |
-| `/connexion`, `/inscription` | `Login.jsx`, `Register.jsx` | connexion et création de compte, puis `/compte` |
-| `/compte` | `Compte.jsx` | profil ; un admin y voit la liste des comptes |
-| `/equipe`, `/images` | `Equipe.jsx`, `Images.jsx` | l'équipe ; le fil des images envoyées |
-| `/chat` | `Chat.jsx` | chat en direct (websockets, voir « Temps réel ») |
+| `/` | `Home.jsx` | écran titre (moniteur cathodique) : menu, la roue avec le croupier, options, crédits |
+| `/musee` | `Musee.jsx` | le jeu en plein écran (`/musee?jury=1` : jetons illimités) |
+| `/a-propos`, `/equipe` | `APropos.jsx`, `Equipe.jsx` | le projet ; l'équipe |
 | `/exemple` | `Exemple.jsx` | modèle complet front + API + base (items) |
-| `/composants` | `Composants.jsx` | design system (lien dans le pied de page) |
+| `/composants` | `Composants.jsx` | design system |
 
-En-tête (`Header.jsx`) : Accueil, Équipe, Images, Chat, puis Connexion / Inscription ou le menu du compte ; menu
-latéral sur mobile. Pied de page (`Footer.jsx`) : liens secondaires dont Composants et Exemple API.
+Les pages de comptes, d'images et de chat ont été retirées du site (le code serveur reste, voir plus bas).
+Les liens vers L'équipe, Composants et Exemple API sont dans le panneau Crédits de l'écran titre.
 
 ## Authentification
 
@@ -119,7 +119,9 @@ Comptes maison, dans notre base (marche aussi en local). Rôles : `user` (par d�
 - `POST /api/auth/login` `{ identifiant, password }` : identifiant = nom d'utilisateur **ou** email
 - `GET /api/auth/me`, `POST /api/auth/logout`, `GET /api/auth/users` (admins seulement)
 
-Pages : `/connexion`, `/inscription`, `/compte`. Côté front : `useAuth()`. Protéger une route : `router.post('/', requireAuth, ...)` ou `requireAdmin`.
+Les pages de connexion ont été retirées du site ; `useAuth()` reste côté front.
+**Sur le site du jury**, `server/app.js` ne branche ni `/api/auth` ni `/api/uploads` et refuse `POST /api/items`
+(personne ne crée de compte ni ne dépose d'image par l'API). Tout reste actif en local et sur le site de dev. Protéger une route : `router.post('/', requireAuth, ...)` ou `requireAdmin`.
 L'utilisateur est dans `req.user`.
 
 **Comptes de test** (en local et sur le site de dev, **jamais** sur le site du jury) :
@@ -144,7 +146,7 @@ Couleurs : `client/src/index.css` ; en classes : `bg-primary`, `text-muted-foreg
 ## Temps réel (websockets)
 
 [Socket.IO](https://socket.io/fr/docs/v4/) sur le même port que l'API : rien à configurer, en local comme sur Railway.
-Exemple : la page `/chat` (et une version courte sur `/composants`), à ouvrir dans deux onglets. Serveur : `server/realtime.js`.
+Exemple : la démo sur `/composants`, à ouvrir dans deux onglets. Serveur : `server/realtime.js`.
 
 ```js
 // serveur (realtime.js, dans io.on('connection')) : recevoir puis prévenir tout le monde
@@ -164,7 +166,7 @@ Les messages du chat sont gardés en mémoire (30 derniers) : à mettre en base 
 ## Images
 
 `POST /api/uploads` (connecté, formulaire avec un champ `image`) : jpg, png, webp ou gif, 5 Mo max. Renvoie `{ id, url, username, created_at }`.
-`GET /api/uploads` : le feed, toutes les images envoyées (table `images`), affiché sur la page `/images`.
+`GET /api/uploads` : le feed, toutes les images envoyées (table `images`).
 Côté front : `<ImageUpload onUploaded={(image) => ...} />` (`@/components/ImageUpload.jsx`) (exemple sur `/composants`), ou `api.uploadImage(file)`.
 On enregistre l'URL en base (ex. colonne `image_url text`), pas l'image.
 

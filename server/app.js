@@ -17,11 +17,19 @@ const clientDist = path.resolve(__dirname, '../client/dist');
 export const app = express();
 app.use(express.json());
 
+// Site du jury (environnement Railway « production ») : les comptes et l'envoi d'images n'ont plus d'écran,
+// on les coupe pour que personne ne crée de compte ni ne dépose d'images (bucket public) en passant par l'API,
+// et l'exemple items y est en lecture seule. Tout reste actif en local et sur le site de dev.
+const siteJury = process.env.RAILWAY_ENVIRONMENT_NAME === 'production';
+
 // --- API --------------------------------------------------------------
 app.use('/api/health', healthRouter);
+if (siteJury) app.post('/api/items', (req, res) => res.status(403).json({ error: 'Exemple en lecture seule ici.' }));
 app.use('/api/items', itemsRouter);
-app.use('/api/auth', authRouter);
-app.use('/api/uploads', uploadsRouter);
+if (!siteJury) {
+  app.use('/api/auth', authRouter);
+  app.use('/api/uploads', uploadsRouter);
+}
 app.use('/api/mascotte', mascotteRouter);
 // Nouvelle ressource : créer routes/xxx.js puis ajouter une ligne ici.
 

@@ -188,6 +188,7 @@ export const actions = {
 export const sections = [...donnees.sections].sort((a, b) => a.ordre - b.ordre);
 export const oeuvres = donnees.oeuvres;
 export const mascotte = donnees.mascotte;
+export const fin = donnees.fin; // citation de l'écran de fin
 export const reglesRoue = roue;
 
 export function oeuvresDeSection(sectionId) {

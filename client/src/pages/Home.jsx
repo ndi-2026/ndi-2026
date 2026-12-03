@@ -139,7 +139,7 @@ function Interrupteur({ actif, onBasculer, children }) {
 
 export default function Home() {
   const navigate = useNavigate();
-  const { introVue, cartes, reduireEffets: reduire, son, jury } = useMusee();
+  const { cartes, reduireEffets: reduire, son, jury } = useMusee();
   const [phase, setPhase] = useState(() => (dejaDemarre() ? 'titre' : 'demarrage'));
   const [panneau, setPanneau] = useState(null); // null | 'jeu' | 'apropos' | 'credits' | 'options'
   const [choix, setChoix] = useState(0);
@@ -156,13 +156,12 @@ export default function Home() {
     {
       id: 'entrer',
       label: 'Entrer dans le musée',
-      detail: introVue ? `${cartes.length}/${oeuvres.length} cartes` : null,
       faire: () => navigate(jury ? '/musee?jury=1' : '/musee'),
     },
     {
       id: 'roue',
       label: 'La roue',
-      detail: 'tenter sa chance',
+      detail: `${cartes.length}/${oeuvres.length} cartes`,
       faire: () => {
         actions.messageMascotte(replique('croupier.attente'));
         setPanneau('jeu');

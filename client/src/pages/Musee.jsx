@@ -140,7 +140,7 @@ export default function Musee() {
         <DialogHeader>
           <DialogTitle className="titre-serif text-2xl">Recommencer la visite ?</DialogTitle>
           <DialogDescription>
-            Vos cartes, doublons et jetons seront effacés. On ne peut pas revenir en arrière.
+            Vos cartes, jetons et le chat seront effacés. On ne peut pas revenir en arrière.
           </DialogDescription>
         </DialogHeader>
         <DialogFooter>

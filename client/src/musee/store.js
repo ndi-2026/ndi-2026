@@ -23,7 +23,7 @@ function lire() {
 
 function ecrire(s) {
   try {
-    const { jury, journal, ...aSauver } = s; // le mode jury et le journal ne sont pas sauvegardés
+    const { jury, ...aSauver } = s; // le mode jury n'est pas sauvegardé
     localStorage.setItem(CLE, JSON.stringify(aSauver));
   } catch {
     /* pas de sauvegarde possible : le jeu continue en mémoire */
@@ -44,7 +44,6 @@ function etatInitial() {
     jetons: roue.jetonsDepart,
     depuis: Date.now(),
     cartes: [], // ids des œuvres débloquées
-    doublons: {}, // { idOeuvre: nombre de doublons à revendre }
     sectionIndex: 0,
     son: false, // coupé par défaut (lecture auto bloquée par les navigateurs)
     reduireEffets: !!reduire,
@@ -56,7 +55,7 @@ function etatInitial() {
     debutVisite: null, // date d'entrée dans le couloir
     finVisite: null, // date de sortie (null = visite en cours)
     jury: false,
-    journal: [], // ce que la mascotte a dit (appli Journal de la tablette)
+    chat: [], // historique du chat avec Unit-46 : { de: 'unit46' | 'visiteur', texte, date }
   };
 }
 
@@ -75,7 +74,7 @@ function emettre(type, detail) {
 }
 
 // S'abonner à un événement du jeu. Renvoie la fonction de désabonnement (pratique dans useEffect).
-// Événements : 'carte-gagnee' et 'doublon' { oeuvre, tiree, donnee, doublon }, 'section-changee' { section }, 'tirage'.
+// Événements : 'carte-gagnee' et 'tirage' { rarete, oeuvre }, 'section-changee' { section }.
 export function onEvenement(type, f) {
   if (!ecouteurs.has(type)) ecouteurs.set(type, new Set());
   ecouteurs.get(type).add(f);
@@ -103,14 +102,14 @@ export const actions = {
     if (r.jetons !== etat.jetons || r.depuis !== etat.depuis) changer(r);
   },
 
-  // Dépense un jeton (sauf mode jury) et tire une carte.
-  // Renvoie { tiree, donnee, oeuvre } ; oeuvre = null si tout est déjà obtenu (jeton remboursé).
-  // Le résultat est calculé AVANT l'animation : la roue s'arrête ensuite sur `tiree`,
+  // Dépense un jeton (sauf mode jury) et tire une carte (jamais un doublon).
+  // Renvoie { rarete, oeuvre } ; oeuvre = null si tout est déjà obtenu (aucun jeton dépensé).
+  // Le résultat est calculé AVANT l'animation : la roue s'arrête ensuite sur `rarete`,
   // puis appelle actions.validerTirage(resultat) pour débloquer la carte.
   tournerRoue() {
     actions.recharger();
     if (!etat.jury && etat.jetons <= 0) return null;
-    const res = tourDeRoue(donnees.oeuvres, etat.cartes, roue.probabilites, { doublons: roue.doublons });
+    const res = tourDeRoue(donnees.oeuvres, etat.cartes, roue.probabilites);
     if (res.oeuvre) {
       const plein = etat.jetons >= roue.jetonsMax;
       // Le chrono de recharge démarre quand on passe sous le plafond.
@@ -130,28 +129,9 @@ export const actions = {
   },
 
   validerTirage(res) {
-    if (!res?.oeuvre) return;
-    const id = res.oeuvre.id;
-    if (etat.cartes.includes(id)) {
-      // Déjà obtenue : la carte part dans les doublons, revendables contre des jetons.
-      changer({ doublons: { ...etat.doublons, [id]: (etat.doublons[id] ?? 0) + 1 } });
-      emettre('doublon', res);
-      return;
-    }
-    changer({ cartes: [...etat.cartes, id] });
+    if (!res?.oeuvre || etat.cartes.includes(res.oeuvre.id)) return;
+    changer({ cartes: [...etat.cartes, res.oeuvre.id] });
     emettre('carte-gagnee', res);
-  },
-
-  // Revend UN doublon contre des jetons (prixRevente dans musee.json). Peut dépasser le plafond de recharge.
-  vendreDoublon(id) {
-    const n = etat.doublons[id] ?? 0;
-    const oeuvre = oeuvres.find((o) => o.id === id);
-    if (n <= 0 || !oeuvre) return 0;
-    const prix = roue.prixRevente?.[oeuvre.rarete] ?? 1;
-    const doublons = { ...etat.doublons, [id]: n - 1 };
-    if (doublons[id] === 0) delete doublons[id];
-    changer({ doublons, jetons: etat.jetons + prix });
-    return prix;
   },
 
   allerSection(index) {
@@ -173,9 +153,16 @@ export const actions = {
     if (!etat.vues.includes(id)) changer({ vues: [...etat.vues, id] });
   },
 
-  // La mascotte note ce qu'elle dit : l'appli Journal de la tablette l'affiche.
-  noterJournal(texte) {
-    changer({ journal: [...etat.journal.slice(-29), { texte, date: Date.now() }] });
+  // Chat avec Unit-46 (historique sauvegardé, 100 derniers messages).
+  // Unit-46 écrit dans le chat quand le jeu réagit ; le visiteur peut lui écrire (pas encore de réponse, voir mascotteApi.js).
+  messageMascotte(texte) {
+    const dernier = etat.chat.at(-1);
+    if (!texte || (dernier?.de === 'unit46' && dernier.texte === texte)) return;
+    changer({ chat: [...etat.chat.slice(-99), { de: 'unit46', texte, date: Date.now() }] });
+  },
+  messageVisiteur(texte) {
+    if (!texte.trim()) return;
+    changer({ chat: [...etat.chat.slice(-99), { de: 'visiteur', texte: texte.trim(), date: Date.now() }] });
   },
 
   // Bouton « recommencer » : efface la progression (garde les options d'accessibilité).

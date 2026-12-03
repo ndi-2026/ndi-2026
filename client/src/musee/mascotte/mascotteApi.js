@@ -5,6 +5,11 @@ import { getEtat, mascotte, sections } from '../store.js';
 
 const DELAI_MS = 10000;
 
+// Le chat de Unit-46 enregistre les messages du visiteur. Tant que c'est false, Unit-46 ne répond pas.
+// Le jour où le LLM de l'équipe est branché (MASCOT_API_URL côté serveur), passer à true :
+// Chat.jsx appellera demanderMascotte() et affichera la réponse dans l'historique.
+export const REPONSES_ACTIVES = false;
+
 function auHasard(liste) {
   return liste[Math.floor(Math.random() * liste.length)];
 }

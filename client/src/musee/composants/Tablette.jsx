@@ -1,13 +1,11 @@
 // Tablette portée par le joueur : un écran HTML posé en overlay au-dessus de la scène.
-// Applis : Roue, Doublons, Plan, Journal. Ajouter une appli = une entrée dans APPLIS.
+// Applis : Roue, Plan, Chat (avec Unit-46). Ajouter une appli = une entrée dans APPLIS.
 // (Pour une tablette DANS la 3D : mettre <EcranTablette /> dans un <Html transform> de drei.)
 import { useEffect, useRef, useState } from 'react';
 import { cn } from '@/lib/utils';
-import { LIBELLES_RARETE } from '../regles.js';
-import { actions, oeuvres, sections, useMusee } from '../store.js';
-import Cadre from './Cadre.jsx';
-import Pastilles from './Pastilles.jsx';
-import Roue, { BoutonVendre } from './Roue.jsx';
+import { oeuvres, sections, useMusee } from '../store.js';
+import Chat from '../mascotte/Chat.jsx';
+import Roue from './Roue.jsx';
 
 function Vide({ children }) {
   return <p className="m-auto max-w-56 py-16 text-center font-mono text-xs leading-relaxed opacity-60">{children}</p>;
@@ -18,38 +16,6 @@ function Titre({ children, detail }) {
     <div className="mb-4 flex items-baseline justify-between border-b border-current/20 pb-2">
       <h2 className="titre-serif m-0 text-2xl">{children}</h2>
       {detail && <span className="font-mono text-xs opacity-60">{detail}</span>}
-    </div>
-  );
-}
-
-// Les cartes en double, revendables contre des jetons.
-function Doublons() {
-  const doublons = useMusee((s) => s.doublons);
-  const liste = oeuvres.filter((o) => doublons[o.id] > 0);
-  const total = liste.reduce((n, o) => n + doublons[o.id], 0);
-  return (
-    <div>
-      <Titre detail={total ? `${total} carte${total > 1 ? 's' : ''}` : null}>Doublons</Titre>
-      {!liste.length ? (
-        <Vide>
-          Aucun doublon. Quand la roue vous redonne une carte, elle arrive ici et se revend contre des jetons.
-        </Vide>
-      ) : (
-        <ul className="m-0 grid gap-2 p-0">
-          {liste.map((o) => (
-            <li key={o.id} className="flex list-none items-center gap-3 border border-current/15 p-2">
-              <Cadre oeuvre={o} miniature className="size-11 shrink-0" />
-              <div className="min-w-0 flex-1">
-                <p className="m-0 truncate text-sm">{o.titre}</p>
-                <p className="m-0 flex items-center gap-2 font-mono text-[11px] opacity-70">
-                  <Pastilles rarete={o.rarete} /> {LIBELLES_RARETE[o.rarete]} · ×{doublons[o.id]}
-                </p>
-              </div>
-              <BoutonVendre id={o.id} court />
-            </li>
-          ))}
-        </ul>
-      )}
     </div>
   );
 }
@@ -95,35 +61,10 @@ function Plan({ onAller }) {
   );
 }
 
-// Ce qu'a dit la mascotte (le plus récent en haut).
-function Journal() {
-  const journal = useMusee((s) => s.journal);
-  return (
-    <div>
-      <Titre>Journal</Titre>
-      {!journal.length ? (
-        <Vide>Unit-46 n'a encore rien dit.</Vide>
-      ) : (
-        <ol className="m-0 grid gap-3 p-0 font-mono text-xs leading-relaxed" reversed>
-          {[...journal].reverse().map((l) => (
-            <li key={l.date + l.texte} className="list-none border-l border-current/25 pl-3">
-              <span className="block opacity-50">
-                {new Date(l.date).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}
-              </span>
-              {l.texte}
-            </li>
-          ))}
-        </ol>
-      )}
-    </div>
-  );
-}
-
 const APPLIS = [
   { id: 'roue', nom: 'Roue', rendu: () => <Roue compact /> },
-  { id: 'doublons', nom: 'Doublons', rendu: () => <Doublons /> },
   { id: 'plan', nom: 'Plan', rendu: ({ onAller }) => <Plan onAller={onAller} /> },
-  { id: 'journal', nom: 'Journal', rendu: () => <Journal /> },
+  { id: 'chat', nom: 'Chat', rendu: () => <Chat className="flex-1 border-0 bg-transparent shadow-none" /> },
 ];
 
 function Heure() {
@@ -137,7 +78,6 @@ function Heure() {
 
 export function EcranTablette({ onAller = () => {} }) {
   const [appli, setAppli] = useState('roue');
-  const nbDoublons = useMusee((s) => Object.values(s.doublons).reduce((a, b) => a + b, 0));
   const courante = APPLIS.find((a) => a.id === appli);
   return (
     <div className="theme-nuit flex h-full flex-col">
@@ -145,8 +85,10 @@ export function EcranTablette({ onAller = () => {} }) {
         <span>Unit-46 OS</span>
         <Heure />
       </div>
-      <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">{courante.rendu({ onAller })}</div>
-      <nav aria-label="Applis de la tablette" className="grid shrink-0 grid-cols-4 border-t border-current/15">
+      <div className={cn('min-h-0 flex-1', appli === 'chat' ? 'flex flex-col' : 'overflow-y-auto px-5 py-4')}>
+        {courante.rendu({ onAller })}
+      </div>
+      <nav aria-label="Applis de la tablette" className="grid shrink-0 grid-cols-3 border-t border-current/15">
         {APPLIS.map((a) => (
           <button
             key={a.id}
@@ -160,9 +102,6 @@ export function EcranTablette({ onAller = () => {} }) {
           >
             {a.id === appli && <span className="absolute inset-x-4 top-0 h-0.5 bg-current" aria-hidden />}
             {a.nom}
-            {a.id === 'doublons' && nbDoublons > 0 && (
-              <span className="ml-1 rounded-sm bg-[var(--signal)] px-1 text-[9px] text-white">{nbDoublons}</span>
-            )}
           </button>
         ))}
       </nav>
@@ -178,7 +117,7 @@ export default function Tablette({ ouverte, onFermer, onAller }) {
     if (!ouverte) return;
     const precedent = document.activeElement;
     boite.current?.querySelector('button:not([disabled])')?.focus();
-    const echap = (e) => e.key === 'Escape' && onFermer();
+    const echap = (e) => e.key === 'Escape' && !e.defaultPrevented && onFermer();
     window.addEventListener('keydown', echap);
     return () => {
       window.removeEventListener('keydown', echap);

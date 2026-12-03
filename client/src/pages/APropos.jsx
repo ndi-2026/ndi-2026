@@ -36,7 +36,7 @@ export default function APropos() {
 
       <Bloc titre="Pourquoi une roue">
         <p className="m-0">
-          La roue est volontairement addictive : jetons qui se rechargent, raretés, doublons à revendre pour rejouer,
+          La roue est volontairement addictive : jetons qui se rechargent, raretés, cartes qui tombent une à une,
           animation de révélation. Ce sont les ressorts qui retiennent notre attention en ligne. Le musée vous les
           montre en les utilisant sur vous, et l'histoire se cache précisément derrière.
         </p>

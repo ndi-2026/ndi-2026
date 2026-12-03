@@ -1,6 +1,6 @@
 // Le jeu : accueil (intro + billet) → couloir (la salle de jeu est sur l'écran titre, avant) → œuvres / tablette → sortie (bilan).
 // Plein écran, sans header ni footer du site. Mode jury : /musee?jury=1 (jetons illimités).
-import { useCallback, useEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import {
@@ -31,6 +31,21 @@ import VueOeuvre from '@/musee/composants/VueOeuvre.jsx';
 import Chat from '@/musee/mascotte/Chat.jsx';
 import Mascotte from '@/musee/mascotte/Mascotte.jsx';
 import { actions, oeuvres, oeuvresDeSection, sections, useMusee } from '@/musee/store.js';
+
+// Le couloir 3D (three.js, ~1 Mo) n'est chargé qu'à l'entrée dans le couloir.
+const Couloir3D = lazy(() => import('@/musee/composants/Couloir3D.jsx'));
+
+// 3D si le navigateur a WebGL ; sinon (ou avec ?couloir=2d) l'ancienne vue 2D à plat.
+function avecWebGL() {
+  try {
+    if (new URLSearchParams(window.location.search).get('couloir') === '2d') return false;
+    const c = document.createElement('canvas');
+    return !!(c.getContext('webgl2') || c.getContext('webgl'));
+  } catch {
+    return false;
+  }
+}
+const COULOIR_3D = typeof window !== 'undefined' && avecWebGL();
 
 // Transition entre salles : l'année défile (la version 3D a sa propre transition).
 function Transition({ de, vers, section, reduire, onFin }) {
@@ -149,10 +164,11 @@ export default function Musee() {
     return () => window.removeEventListener('keydown', touche);
   }, [introVue, finVisite]);
 
-  function changerSection(vers) {
+  // avecTransition = false : la scène 3D a déjà joué sa propre transition (porte, marqueur au sol).
+  function changerSection(vers, avecTransition = true) {
     if (vers < 0 || vers >= sections.length || vers === sectionIndex) return;
     const debut = (p) => Number(p.periode.split('-')[0]);
-    setTransition({ de: debut(section), vers: debut(sections[vers]), section: sections[vers] });
+    if (avecTransition) setTransition({ de: debut(section), vers: debut(sections[vers]), section: sections[vers] });
     actions.allerSection(vers);
   }
 
@@ -285,7 +301,7 @@ export default function Musee() {
       </header>
 
       {/* Écran large : Unit-46 en grand dans la colonne du guide, à gauche du couloir (la tablette sort à droite).
-          Le couloir : Couloir2D est un placeholder, à remplacer par la scène 3D (mêmes props). */}
+          Le couloir : scène 3D (musee/couloir3d, faite par l'équipe), ou Couloir2D en secours sans WebGL. */}
       <div className="relative flex min-h-0 flex-1">
         <Chat
           portrait
@@ -293,19 +309,38 @@ export default function Musee() {
           className="hidden w-[17rem] shrink-0 border-0 border-r shadow-none lg:flex xl:w-[23rem]"
         />
         <div className="relative flex min-h-0 min-w-0 flex-1 flex-col">
-          <Couloir2D
-            section={section}
-            oeuvres={oeuvresDeSection(section.id)}
-            cartes={cartes}
-            reduireEffets={reduireEffets}
-            onChoisirOeuvre={setOeuvreOuverte}
-            onSuivante={() =>
-              sectionIndex === sections.length - 1 ? actions.sortir() : changerSection(sectionIndex + 1)
-            }
-            onPrecedente={() => changerSection(sectionIndex - 1)}
-            estPremiere={sectionIndex === 0}
-            estDerniere={sectionIndex === sections.length - 1}
-          />
+          {COULOIR_3D ? (
+            <Suspense fallback={<div className="flex-1 bg-black" aria-busy="true" />}>
+              <Couloir3D
+                section={section}
+                oeuvres={oeuvresDeSection(section.id)}
+                cartes={cartes}
+                reduireEffets={reduireEffets}
+                oeuvreOuverte={oeuvreOuverte}
+                onChoisirOeuvre={setOeuvreOuverte}
+                onSuivante={() =>
+                  sectionIndex === sections.length - 1 ? actions.sortir() : changerSection(sectionIndex + 1, false)
+                }
+                onPrecedente={() => changerSection(sectionIndex - 1, false)}
+                estPremiere={sectionIndex === 0}
+                estDerniere={sectionIndex === sections.length - 1}
+              />
+            </Suspense>
+          ) : (
+            <Couloir2D
+              section={section}
+              oeuvres={oeuvresDeSection(section.id)}
+              cartes={cartes}
+              reduireEffets={reduireEffets}
+              onChoisirOeuvre={setOeuvreOuverte}
+              onSuivante={() =>
+                sectionIndex === sections.length - 1 ? actions.sortir() : changerSection(sectionIndex + 1)
+              }
+              onPrecedente={() => changerSection(sectionIndex - 1)}
+              estPremiere={sectionIndex === 0}
+              estDerniere={sectionIndex === sections.length - 1}
+            />
+          )}
         </div>
         {/* Écran plus petit : Unit-46 flotte en bas à gauche. Toujours monté : c'est lui qui réagit aux salles. */}
         <Mascotte className="absolute bottom-5 left-5 z-30 lg:hidden" />

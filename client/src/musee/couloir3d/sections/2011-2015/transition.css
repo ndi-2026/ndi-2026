@@ -1,0 +1,77 @@
+/* Transition 2011–2015 : écran de verrouillage d'iOS 6. Toutes les classes commencent par t2011-. */
+
+.t2011 {
+  position: fixed; inset: 0; z-index: 50; pointer-events: none; overflow: hidden;
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; color: #fff;
+  /* Fond d'écran : lin sombre d'iOS, légèrement vignetté. */
+  background:
+    radial-gradient(ellipse at center, rgba(0,0,0,0) 40%, rgba(0,0,0,.55) 100%),
+    repeating-linear-gradient(0deg, rgba(255,255,255,.035) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgba(0,0,0,.06) 0 1px, transparent 1px 3px),
+    #3d3b39;
+  opacity: 0; transition: opacity .35s ease;
+}
+.t2011-visible, .t2011-glisse { opacity: 1; }
+.t2011-sortie { opacity: 0; transition: opacity .45s ease .1s; }
+
+/* Barres noires translucides et brillantes, en haut (heure) et en bas (curseur). */
+.t2011-haut, .t2011-bas {
+  position: absolute; left: 0; right: 0;
+  background: linear-gradient(180deg, rgba(60,60,60,.85) 0%, rgba(20,20,20,.88) 50%, rgba(0,0,0,.9) 51%, rgba(10,10,10,.92) 100%);
+  transition: transform .45s cubic-bezier(.5, 0, .75, 0);
+}
+.t2011-haut {
+  top: 0; height: 30vh; display: grid; place-content: center; text-align: center;
+  border-bottom: 1px solid rgba(255,255,255,.12);
+}
+.t2011-bas {
+  bottom: 0; height: 18vh; display: grid; place-items: center;
+  border-top: 1px solid rgba(255,255,255,.12);
+}
+.t2011-sortie .t2011-haut { transform: translateY(-100%); }
+.t2011-sortie .t2011-bas { transform: translateY(100%); }
+
+.t2011-annee {
+  font-weight: 200; font-size: clamp(72px, 14vw, 170px); line-height: 1;
+  font-variant-numeric: tabular-nums; text-shadow: 0 -1px 0 rgba(0,0,0,.6);
+}
+.t2011-date { font-size: clamp(14px, 1.6vw, 20px); margin-top: 8px; opacity: .85; }
+
+/* Piste du curseur, creusée dans la barre. */
+.t2011-piste {
+  --largeur: min(420px, 80vw); --bouton: 74px;
+  position: relative; width: var(--largeur); height: 64px; border-radius: 14px;
+  background: linear-gradient(180deg, rgba(0,0,0,.7), rgba(40,40,40,.7));
+  box-shadow: inset 0 1px 4px rgba(0,0,0,.8), 0 1px 0 rgba(255,255,255,.15);
+  display: grid; place-items: center;
+}
+/* Texte avec le reflet qui balaie de gauche à droite. */
+.t2011-texte {
+  padding-left: 60px; font-size: clamp(16px, 2vw, 22px); letter-spacing: .01em;
+  background: linear-gradient(90deg, #6f6f6f 0%, #6f6f6f 40%, #fff 50%, #6f6f6f 60%, #6f6f6f 100%);
+  background-size: 300% 100%; -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: t2011-reflet 1.6s linear infinite;
+  transition: opacity .2s;
+}
+.t2011-glisse .t2011-texte, .t2011-sortie .t2011-texte { opacity: 0; }
+@keyframes t2011-reflet { from { background-position: 100% 0; } to { background-position: 0 0; } }
+
+/* Bouton argenté à flèche. */
+.t2011-curseur {
+  position: absolute; left: 4px; top: 4px; width: var(--bouton); height: 56px; border-radius: 11px;
+  display: grid; place-items: center; font-size: 28px; color: #7a7a7a;
+  background: linear-gradient(180deg, #fdfdfd 0%, #d9d9d9 50%, #c4c4c4 51%, #e6e6e6 100%);
+  box-shadow: 0 1px 2px rgba(0,0,0,.6);
+  transition: transform .55s cubic-bezier(.45, 0, .55, 1);
+}
+.t2011-glisse .t2011-curseur, .t2011-sortie .t2011-curseur {
+  transform: translateX(calc(var(--largeur) - var(--bouton) - 8px));
+}
+
+/* Effets réduits : pas de reflet clignotant, les barres ne s'écartent pas (fondu seul).
+   Le bouton glisse quand même : petit mouvement lent, c'est lui qui raconte le déverrouillage. */
+@media (prefers-reduced-motion: reduce) {
+  .t2011-texte { animation: none; color: #bbb; background: none; }
+  .t2011-haut, .t2011-bas { transition: none; }
+  .t2011-sortie .t2011-haut, .t2011-sortie .t2011-bas { transform: none; }
+}

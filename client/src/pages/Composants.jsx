@@ -20,6 +20,12 @@ const GROUPES = [
       },
       { fichier: 'LoginBlockDemo', titre: 'Block : connexion', description: 'Formulaire en deux colonnes.' },
       {
+        fichier: 'TempsReelDemo',
+        titre: 'Temps réel (websocket)',
+        description:
+          'Chat en direct avec Socket.IO : ouvre la page dans deux onglets. Serveur : server/realtime.js, hook : useSocket.',
+      },
+      {
         fichier: 'ChartDemo',
         titre: 'Graphiques (Chart)',
         description: 'Recharts aux couleurs du thème, infobulles et légende.',

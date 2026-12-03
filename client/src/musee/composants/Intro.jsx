@@ -121,7 +121,7 @@ export default function Intro({ onEntrer }) {
                 onClick={onEntrer}
                 className="bg-[#ebe7de] px-8 py-3.5 font-mono text-xs tracking-[0.2em] text-[#0f0f0e] uppercase hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#ebe7de]"
               >
-                Passer à la salle de jeu →
+                Entrer dans le couloir →
               </button>
             </div>
           </div>

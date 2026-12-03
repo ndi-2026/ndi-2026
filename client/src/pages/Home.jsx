@@ -2,10 +2,11 @@
 // Démarrage façon PC de 2006 (une fois par session) → « Appuyez sur Entrée » → menu au clavier ou à la souris.
 // Menu : Entrer dans le musée (une seule sauvegarde), Options (effets, son, mode jury), À propos, Crédits.
 // Tout tient dans l'écran ; « réduire les effets » coupe l'allumage, le scintillement et le balayage.
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 import { equipe } from '@/data/equipe.js';
+import Roue from '@/musee/composants/Roue.jsx';
 import Robot from '@/musee/mascotte/Robot.jsx';
 import { actions, oeuvres, sections, useMusee } from '@/musee/store.js';
 
@@ -72,6 +73,34 @@ function Demarrage({ reduire, onFini }) {
   );
 }
 
+// Réduit son contenu (transform: scale) pour qu'il tienne dans la hauteur disponible de l'écran.
+function Ajuste({ children }) {
+  const boite = useRef(null);
+  const contenu = useRef(null);
+  const [echelle, setEchelle] = useState(1);
+  useLayoutEffect(() => {
+    const calculer = () => {
+      const b = boite.current;
+      const c = contenu.current;
+      if (!b || !c) return;
+      const e = Math.min(1, b.clientHeight / c.offsetHeight, b.clientWidth / c.offsetWidth);
+      setEchelle(Number.isFinite(e) && e > 0 ? e : 1);
+    };
+    calculer();
+    const ro = new ResizeObserver(calculer);
+    ro.observe(boite.current);
+    ro.observe(contenu.current);
+    return () => ro.disconnect();
+  }, []);
+  return (
+    <div ref={boite} className="flex min-h-0 w-full flex-1 items-start justify-center overflow-hidden">
+      <div ref={contenu} style={{ transform: `scale(${echelle})`, transformOrigin: 'top center' }} className="shrink-0">
+        {children}
+      </div>
+    </div>
+  );
+}
+
 // Panneaux du menu (à propos, crédits, options), affichés dans l'écran à la place du menu.
 function Panneau({ titre, onRetour, children }) {
   return (
@@ -110,7 +139,7 @@ export default function Home() {
   const navigate = useNavigate();
   const { introVue, cartes, reduireEffets: reduire, son, jury } = useMusee();
   const [phase, setPhase] = useState(() => (dejaDemarre() ? 'titre' : 'demarrage'));
-  const [panneau, setPanneau] = useState(null); // null | 'apropos' | 'credits' | 'options'
+  const [panneau, setPanneau] = useState(null); // null | 'jeu' | 'apropos' | 'credits' | 'options'
   const [choix, setChoix] = useState(0);
   const menuRef = useRef(null);
 
@@ -118,14 +147,15 @@ export default function Home() {
     document.title = 'Musée des réussites de l’Humanité';
   }, []);
 
-  // Une seule sauvegarde : « Entrer dans le musée » reprend la visite là où elle en est.
+  // Une seule sauvegarde : « Entrer dans le musée » ouvre la salle de jeu (la roue, dans l'écran),
+  // puis le couloir reprend la visite là où elle en est.
   // Le mode jury est dans Options ; on recommence depuis le menu Options du jeu.
   const entrees = [
     {
       id: 'entrer',
       label: 'Entrer dans le musée',
       detail: introVue ? `${cartes.length}/${oeuvres.length} cartes` : null,
-      faire: () => navigate(jury ? '/musee?jury=1' : '/musee'),
+      faire: () => setPanneau('jeu'),
     },
     { id: 'options', label: 'Options', faire: () => setPanneau('options') },
     { id: 'apropos', label: 'À propos', faire: () => setPanneau('apropos') },
@@ -255,6 +285,41 @@ export default function Home() {
                         ))}
                       </ul>
                     </nav>
+                  )}
+
+                  {panneau === 'jeu' && (
+                    <section
+                      aria-label="Salle de jeu"
+                      className="flex min-h-0 w-full flex-col items-center gap-[2cqmin]"
+                    >
+                      <div className="flex w-full max-w-[150cqmin] flex-wrap items-end justify-between gap-x-6 gap-y-2 text-left">
+                        <div>
+                          <p className="m-0 font-pixel text-[max(12px,3.2cqmin)] text-[var(--signal)] uppercase">
+                            Salle de jeu · avant le couloir
+                          </p>
+                          <h2 className="m-0 font-pixel text-[max(20px,5.5cqmin)] leading-none font-normal uppercase">
+                            Avant d’entrer, tentez votre chance
+                          </h2>
+                        </div>
+                        <div className="flex items-center gap-5 font-pixel text-[max(15px,3.8cqmin)] uppercase">
+                          <span className="opacity-60">
+                            {cartes.length}/{oeuvres.length} cartes
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => navigate(jury ? '/musee?jury=1' : '/musee')}
+                            className="bg-[#ece4cf] px-3 py-1 font-pixel uppercase text-[#0d0c0b] [text-shadow:none] hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ece4cf]"
+                          >
+                            Entrer dans le couloir ▶
+                          </button>
+                        </div>
+                      </div>
+                      <Ajuste>
+                        <div className="text-left [text-shadow:none]">
+                          <Roue compact cote className="w-fit" />
+                        </div>
+                      </Ajuste>
+                    </section>
                   )}
 
                   {panneau === 'options' && (

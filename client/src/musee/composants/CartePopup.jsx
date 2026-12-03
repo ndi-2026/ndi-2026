@@ -28,7 +28,7 @@ export default function CartePopup({ oeuvre, onFermer, reduire = false }) {
         <DialogPrimitive.Overlay className="fixed inset-0 z-[80] bg-[#050505]/90 backdrop-blur-sm" />
         <DialogPrimitive.Content
           className={cn(
-            'fixed inset-0 z-[81] flex flex-col items-center justify-center gap-5 overflow-x-hidden overflow-y-auto p-4 outline-none sm:p-8',
+            'raretes-nuit fixed inset-0 z-[81] flex flex-col items-center justify-center gap-5 overflow-x-hidden overflow-y-auto p-4 outline-none sm:p-8',
             !reduire && 'carte-anime',
           )}
           aria-describedby={undefined}

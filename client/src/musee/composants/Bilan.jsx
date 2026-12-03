@@ -23,7 +23,7 @@ function Citation() {
   return (
     <figure className="m-0 border-t border-current/15">
       <div className="mx-auto grid max-w-5xl gap-6 px-6 py-16 md:grid-cols-[10rem_1fr]">
-        <p className="etiquette m-0 pt-2 opacity-50">Épilogue</p>
+        <p className="etiquette m-0 pt-2 opacity-70">Épilogue</p>
         <div className="grid gap-6">
           <blockquote className="m-0">
             <p className="titre-serif m-0 text-xl leading-relaxed text-balance opacity-85 sm:text-2xl">
@@ -63,7 +63,7 @@ export default function Bilan({ onRecommencer }) {
         <section className="grid gap-8">
           <p className="etiquette m-0 opacity-60">Fin de la visite</p>
           <div className="flex items-start gap-5">
-            <Robot alerte={1} parle={!fini} anime={!reduire} className="w-16 shrink-0 text-[#ebe7de]" />
+            <Robot alerte={1} parle={!fini} anime={!reduire} className="w-24 shrink-0 text-[#ebe7de]" />
             <p className="titre-serif m-0 text-3xl leading-snug text-balance sm:text-4xl" aria-live="polite">
               {texte}
               {!fini && <span className="ml-1 inline-block h-7 w-2 translate-y-1 bg-current" aria-hidden />}

@@ -264,7 +264,7 @@ export default function Home() {
                 <div className="flex min-h-0 w-full flex-1 flex-col items-center justify-center gap-[2.4cqmin] text-center">
                   {panneau === null && (
                     <>
-                      <Robot className="w-[10cqmin] shrink-0 text-[#ece4cf]" anime={!reduire} />
+                      <Robot className="w-[16cqmin] shrink-0 text-[#ece4cf]" anime={!reduire} />
                       <h1 className="m-0 font-pixel text-[clamp(26px,8cqmin,88px)] leading-[0.9] font-normal tracking-wide uppercase">
                         Musée des réussites
                         <br />
@@ -315,7 +315,7 @@ export default function Home() {
                               >
                                 {e.label}
                               </span>
-                              {e.detail && <span className="text-[max(12px,3.2cqmin)] opacity-50">{e.detail}</span>}
+                              {e.detail && <span className="text-[max(12px,3.2cqmin)] opacity-75">{e.detail}</span>}
                             </button>
                           </li>
                         ))}
@@ -355,7 +355,7 @@ export default function Home() {
                         <Chat croupier className="min-h-0 min-w-0 max-md:order-2" />
                         <div className="flex min-h-0 min-w-0 flex-col max-md:order-1">
                           <Ajuste>
-                            <Roue compact className="w-[26rem]" />
+                            <Roue compact croupier className="w-[26rem]" />
                           </Ajuste>
                         </div>
                       </div>
@@ -452,7 +452,7 @@ export default function Home() {
         </div>
 
         {/* Façade du moniteur : marque et voyant */}
-        <div className="flex h-10 shrink-0 items-center justify-between px-4 font-mono text-[10px] tracking-[0.25em] text-[#6f6858] uppercase sm:h-[7%]">
+        <div className="flex h-10 shrink-0 items-center justify-between px-4 font-mono text-[11px] tracking-[0.22em] text-[#4f4a3d] uppercase sm:h-[7%]">
           <span className="[text-shadow:0_1px_0_rgb(255_255_255/0.45)]">Unit-46 · Modèle 2006</span>
           <span className="flex items-center gap-2">
             <span className="hidden sm:inline">Power</span>

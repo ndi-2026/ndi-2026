@@ -28,6 +28,7 @@ import Intro from '@/musee/composants/Intro.jsx';
 import Jetons from '@/musee/composants/Jetons.jsx';
 import Tablette from '@/musee/composants/Tablette.jsx';
 import VueOeuvre from '@/musee/composants/VueOeuvre.jsx';
+import Chat from '@/musee/mascotte/Chat.jsx';
 import Mascotte from '@/musee/mascotte/Mascotte.jsx';
 import { actions, oeuvres, oeuvresDeSection, sections, useMusee } from '@/musee/store.js';
 
@@ -107,7 +108,7 @@ const EFFACEMENTS = {
 };
 
 const boutonBarre =
-  'inline-flex h-8 items-center gap-2 px-2.5 font-mono text-[11px] tracking-[0.12em] uppercase hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-white aria-pressed:bg-white/15';
+  'inline-flex h-8 items-center gap-2 px-2.5 font-mono text-xs tracking-[0.1em] whitespace-nowrap uppercase hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-white aria-pressed:bg-white/15';
 
 export default function Musee() {
   const { sectionIndex, cartes, reduireEffets, son, jury, introVue, finVisite } = useMusee();
@@ -224,7 +225,7 @@ export default function Musee() {
           ))}
         </ol>
         <div className="ml-auto flex items-center gap-1">
-          <span className="hidden px-2 font-mono text-xs tabular-nums opacity-70 sm:inline">
+          <span className="hidden px-2 font-mono text-xs whitespace-nowrap tabular-nums opacity-75 lg:inline">
             {cartes.length}/{oeuvres.length} cartes
           </span>
           <Jetons className="px-2" />
@@ -238,7 +239,7 @@ export default function Musee() {
             aria-pressed={tablette}
             aria-keyshortcuts="T"
           >
-            Tablette <kbd className="border border-white/25 px-1 text-[10px] opacity-70">T</kbd>
+            Tablette <kbd className="border border-white/30 px-1 text-[11px] opacity-80">T</kbd>
           </button>
           <button
             type="button"
@@ -283,22 +284,31 @@ export default function Musee() {
         </div>
       </header>
 
-      {/* Le couloir : Couloir2D est un placeholder, à remplacer par la scène 3D (mêmes props) */}
-      <div className="relative flex min-h-0 flex-1 flex-col">
-        <Couloir2D
-          section={section}
-          oeuvres={oeuvresDeSection(section.id)}
-          cartes={cartes}
-          reduireEffets={reduireEffets}
-          onChoisirOeuvre={setOeuvreOuverte}
-          onSuivante={() =>
-            sectionIndex === sections.length - 1 ? actions.sortir() : changerSection(sectionIndex + 1)
-          }
-          onPrecedente={() => changerSection(sectionIndex - 1)}
-          estPremiere={sectionIndex === 0}
-          estDerniere={sectionIndex === sections.length - 1}
+      {/* Écran large : Unit-46 en grand dans la colonne du guide, à gauche du couloir (la tablette sort à droite).
+          Le couloir : Couloir2D est un placeholder, à remplacer par la scène 3D (mêmes props). */}
+      <div className="relative flex min-h-0 flex-1">
+        <Chat
+          portrait
+          alerte={sectionIndex / (sections.length - 1)}
+          className="hidden w-[17rem] shrink-0 border-0 border-r shadow-none lg:flex xl:w-[23rem]"
         />
-        <Mascotte className="absolute bottom-5 left-5 z-30" />
+        <div className="relative flex min-h-0 min-w-0 flex-1 flex-col">
+          <Couloir2D
+            section={section}
+            oeuvres={oeuvresDeSection(section.id)}
+            cartes={cartes}
+            reduireEffets={reduireEffets}
+            onChoisirOeuvre={setOeuvreOuverte}
+            onSuivante={() =>
+              sectionIndex === sections.length - 1 ? actions.sortir() : changerSection(sectionIndex + 1)
+            }
+            onPrecedente={() => changerSection(sectionIndex - 1)}
+            estPremiere={sectionIndex === 0}
+            estDerniere={sectionIndex === sections.length - 1}
+          />
+        </div>
+        {/* Écran plus petit : Unit-46 flotte en bas à gauche. Toujours monté : c'est lui qui réagit aux salles. */}
+        <Mascotte className="absolute bottom-5 left-5 z-30 lg:hidden" />
       </div>
 
       <VueOeuvre

@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 import { cn } from '@/lib/utils';
 import { LIBELLES_RARETE } from '../regles.js';
 import Cadre from './Cadre.jsx';
-import { COULEUR_RARETE, NIVEAU_RARETE, numeroCarte } from './rarete.js';
+import { COULEUR_RARETE, ENCRE_RARETE, NIVEAU_RARETE, numeroCarte } from './rarete.js';
 
 function Pips({ rarete }) {
   const n = NIVEAU_RARETE[rarete];
@@ -48,7 +48,7 @@ function Face({ rarete, couleur, encre, pied, className, children }) {
         {children}
       </div>
       <div
-        className="flex h-9 shrink-0 items-center justify-between px-2 font-mono text-[10px] tracking-[0.18em] uppercase"
+        className="flex h-9 shrink-0 items-center justify-between px-2 font-mono text-[11px] tracking-[0.14em] uppercase"
         style={{ color: legendaire ? '#2b1d03' : '#f4f0e6' }}
       >
         {pied}
@@ -61,9 +61,10 @@ function Face({ rarete, couleur, encre, pied, className, children }) {
 
 export default function Carte({ oeuvre, retournee = false, onRetourner, reduire = false, className }) {
   const rarete = oeuvre.rarete;
-  const couleur = COULEUR_RARETE[rarete];
-  // Couleur du texte sur le papier : l'or pur est trop clair pour être lu, on prend un or bruni.
-  const encre = rarete === 'legendaire' ? '#8a6206' : couleur;
+  const encre = ENCRE_RARETE[rarete]; // texte de rareté sur le papier
+  // Cadre : la même encre foncée (le pied de carte, écrit en clair dessus, reste lisible quel que soit le thème) ;
+  // la légendaire garde sa feuille d'or, avec un pied écrit en sombre.
+  const couleur = rarete === 'legendaire' ? COULEUR_RARETE.legendaire : encre;
   const libelle = LIBELLES_RARETE[oeuvre.rarete];
 
   // Face affichée : l'autre face est masquée à mi-rotation, quand la carte est de profil (transition symétrique,
@@ -147,7 +148,7 @@ export default function Carte({ oeuvre, retournee = false, onRetourner, reduire 
             }
             className={cn(faceVerso && 'invisible')}
           >
-            <header className="flex items-center justify-between px-4 pt-4 pb-2.5 font-mono text-[11px] tracking-[0.16em] uppercase">
+            <header className="flex items-center justify-between px-4 pt-4 pb-2.5 font-mono text-xs tracking-[0.14em] uppercase">
               <span>{numeroCarte(oeuvre)}</span>
               <span className="flex items-center gap-2" style={{ color: encre }}>
                 {libelle}
@@ -184,7 +185,7 @@ export default function Carte({ oeuvre, retournee = false, onRetourner, reduire 
             className={cn(!reduire && '[transform:rotateY(180deg)]', !faceVerso && 'invisible')}
           >
             <header
-              className="flex items-center justify-between border-b px-4 pt-4 pb-2.5 font-mono text-[11px] tracking-[0.16em] uppercase"
+              className="flex items-center justify-between border-b px-4 pt-4 pb-2.5 font-mono text-xs tracking-[0.14em] uppercase"
               style={{ borderColor: encre }}
             >
               <span>{numeroCarte(oeuvre)}</span>
@@ -202,7 +203,7 @@ export default function Carte({ oeuvre, retournee = false, onRetourner, reduire 
                   rel="noreferrer"
                   onClick={(e) => e.stopPropagation()}
                   onKeyDown={(e) => e.stopPropagation()}
-                  className="mt-3 self-start font-mono text-[11px] tracking-[0.16em] text-[#161514] uppercase underline underline-offset-4"
+                  className="mt-3 self-start font-mono text-xs tracking-[0.14em] text-[#161514] uppercase underline underline-offset-4"
                 >
                   Lire l’article ↗
                 </a>

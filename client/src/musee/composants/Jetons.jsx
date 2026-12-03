@@ -34,7 +34,7 @@ export default function Jetons({ className }) {
   const attente = secondesAvantJeton({ jetons, depuis }, reglesRoue, maintenant);
 
   return (
-    <div className={cn('flex items-center gap-2 font-mono text-xs tabular-nums', className)}>
+    <div className={cn('flex items-center gap-2 font-mono text-xs whitespace-nowrap tabular-nums', className)}>
       <IconeJeton />
       {jury ? (
         <span>
@@ -45,11 +45,11 @@ export default function Jetons({ className }) {
         <>
           <span>
             <span className="text-sm font-medium">{jetons}</span>
-            <span className="opacity-50">/{reglesRoue.jetonsMax}</span>
+            <span className="opacity-70">/{reglesRoue.jetonsMax}</span>
             <span className="sr-only"> jetons</span>
           </span>
           {attente !== null && (
-            <span className="opacity-60" aria-label={`prochain jeton dans ${attente} secondes`}>
+            <span className="opacity-75" aria-label={`prochain jeton dans ${attente} secondes`}>
               +1 {Math.floor(attente / 60)}:{String(attente % 60).padStart(2, '0')}
             </span>
           )}

@@ -1,6 +1,6 @@
 // Écran titre : le site s'ouvre comme un jeu, sur un vieux moniteur cathodique. Pas de landing à faire défiler.
 // Démarrage façon PC de 2006 (une fois par session) → « Appuyez sur Entrée » → menu au clavier ou à la souris.
-// Menu : Entrer dans le musée (une seule sauvegarde), Options (effets, son, mode jury), À propos, Crédits.
+// Menu : Entrer dans le musée (une seule sauvegarde), La roue (accès direct), Options (effets, son, mode jury), À propos, Crédits.
 // Tout tient dans l'écran ; « réduire les effets » coupe l'allumage, le scintillement et le balayage.
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
@@ -147,16 +147,17 @@ export default function Home() {
     document.title = 'Musée des réussites de l’Humanité';
   }, []);
 
-  // Une seule sauvegarde : « Entrer dans le musée » ouvre la salle de jeu (la roue, dans l'écran),
-  // puis le couloir reprend la visite là où elle en est.
+  // Une seule sauvegarde : « Entrer dans le musée » reprend la visite là où elle en est.
+  // « La roue » ouvre la salle de jeu directement dans l'écran (mêmes jetons et cartes que dans le musée).
   // Le mode jury est dans Options ; on recommence depuis le menu Options du jeu.
   const entrees = [
     {
       id: 'entrer',
       label: 'Entrer dans le musée',
       detail: introVue ? `${cartes.length}/${oeuvres.length} cartes` : null,
-      faire: () => setPanneau('jeu'),
+      faire: () => navigate(jury ? '/musee?jury=1' : '/musee'),
     },
+    { id: 'roue', label: 'La roue', detail: 'tenter sa chance', faire: () => setPanneau('jeu') },
     { id: 'options', label: 'Options', faire: () => setPanneau('options') },
     { id: 'apropos', label: 'À propos', faire: () => setPanneau('apropos') },
     { id: 'credits', label: 'Crédits', faire: () => setPanneau('credits') },
@@ -295,10 +296,10 @@ export default function Home() {
                       <div className="flex w-full max-w-[150cqmin] flex-wrap items-end justify-between gap-x-6 gap-y-2 text-left">
                         <div>
                           <p className="m-0 font-pixel text-[max(12px,3.2cqmin)] text-[var(--signal)] uppercase">
-                            Salle de jeu · avant le couloir
+                            Salle de jeu
                           </p>
                           <h2 className="m-0 font-pixel text-[max(20px,5.5cqmin)] leading-none font-normal uppercase">
-                            Avant d’entrer, tentez votre chance
+                            La roue
                           </h2>
                         </div>
                         <div className="flex items-center gap-5 font-pixel text-[max(15px,3.8cqmin)] uppercase">
@@ -307,10 +308,10 @@ export default function Home() {
                           </span>
                           <button
                             type="button"
-                            onClick={() => navigate(jury ? '/musee?jury=1' : '/musee')}
-                            className="bg-[#ece4cf] px-3 py-1 font-pixel uppercase text-[#0d0c0b] [text-shadow:none] hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ece4cf]"
+                            onClick={() => setPanneau(null)}
+                            className="font-pixel uppercase hover:underline focus-visible:outline-1 focus-visible:outline-current"
                           >
-                            Entrer dans le couloir ▶
+                            [Échap] Menu
                           </button>
                         </div>
                       </div>

@@ -104,10 +104,11 @@ instructionia.md     comment l'IA doit répondre (à coller avec PROJET.md)
 | `/connexion`, `/inscription` | `Login.jsx`, `Register.jsx` | connexion et création de compte, puis `/compte` |
 | `/compte` | `Compte.jsx` | profil ; un admin y voit la liste des comptes |
 | `/equipe`, `/images` | `Equipe.jsx`, `Images.jsx` | l'équipe ; le fil des images envoyées |
+| `/chat` | `Chat.jsx` | chat en direct (websockets, voir « Temps réel ») |
 | `/exemple` | `Exemple.jsx` | modèle complet front + API + base (items) |
 | `/composants` | `Composants.jsx` | design system (lien dans le pied de page) |
 
-En-tête (`Header.jsx`) : Accueil, Équipe, Images, puis Connexion / Inscription ou le menu du compte ; menu
+En-tête (`Header.jsx`) : Accueil, Équipe, Images, Chat, puis Connexion / Inscription ou le menu du compte ; menu
 latéral sur mobile. Pied de page (`Footer.jsx`) : liens secondaires dont Composants et Exemple API.
 
 ## Authentification
@@ -143,7 +144,7 @@ Couleurs : `client/src/index.css` ; en classes : `bg-primary`, `text-muted-foreg
 ## Temps réel (websockets)
 
 [Socket.IO](https://socket.io/fr/docs/v4/) sur le même port que l'API : rien à configurer, en local comme sur Railway.
-Exemple : un chat en direct sur `/composants` (ouvrir deux onglets). Serveur : `server/realtime.js`.
+Exemple : la page `/chat` (et une version courte sur `/composants`), à ouvrir dans deux onglets. Serveur : `server/realtime.js`.
 
 ```js
 // serveur (realtime.js, dans io.on('connection')) : recevoir puis prévenir tout le monde

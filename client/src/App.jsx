@@ -14,6 +14,7 @@ import Register from './pages/Register.jsx';
 import Compte from './pages/Compte.jsx';
 import Equipe from './pages/Equipe.jsx';
 import Images from './pages/Images.jsx';
+import Chat from './pages/Chat.jsx';
 import Exemple from './pages/Exemple.jsx';
 import NotFound from './pages/NotFound.jsx';
 
@@ -35,6 +36,7 @@ export default function App() {
               <Route path="/equipe" element={<Equipe />} />
               <Route path="/images" element={<Images />} />
               <Route path="/exemple" element={<Exemple />} />
+              <Route path="/chat" element={<Chat />} />
               <Route
                 path="/composants"
                 element={

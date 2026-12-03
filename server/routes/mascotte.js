@@ -3,10 +3,12 @@
 // Intérêt : pas de souci CORS, et une éventuelle clé (MASCOT_API_KEY) reste côté serveur.
 //
 // Contrat (celui de l'API de l'équipe) :
-//   requête  { messages: [{ role: 'user' | 'assistant', content }] }   (20 derniers messages au plus)
+//   le front envoie { messages: [{ role: 'user' | 'assistant', content }], etat: { jetons, jury, cartes, total, raretes, evenement } }
+//   on relaie { messages: [{ role: 'system', content: contexte du croupier + état du joueur }, ...20 derniers messages] }
 //   réponse  NDJSON en flux : une ligne JSON par morceau, { message: { content: "..." } } ou { error: "..." }
 // LLM absent ou en erreur : 503 (429 si trop de requêtes), et le front affiche une réplique écrite.
 import { Router } from 'express';
+import { contexteSysteme } from '../mascotte/contexte.js';
 
 const router = Router();
 const URL_PAR_DEFAUT = 'https://api.hujik.fr/chat';
@@ -27,6 +29,24 @@ function messagesValides(messages) {
   );
 }
 
+const RARETES = ['commune', 'rare', 'epique', 'legendaire'];
+const EVENEMENTS = ['arrivée', 'tour', 'message du joueur'];
+const entier = (n) => Number.isInteger(n) && n >= 0 && n <= 1000;
+
+// L'état du joueur est facultatif ; s'il est mal formé, on l'ignore.
+function etatValide(e) {
+  if (!e || typeof e !== 'object') return null;
+  const ok =
+    entier(e.jetons) &&
+    typeof e.jury === 'boolean' &&
+    entier(e.cartes) &&
+    entier(e.total) &&
+    Array.isArray(e.raretes) &&
+    e.raretes.every((r) => RARETES.includes(r)) &&
+    EVENEMENTS.includes(e.evenement);
+  return ok ? e : null;
+}
+
 router.post('/', async (req, res) => {
   const url = process.env.MASCOT_API_URL || URL_PAR_DEFAUT;
   const messages = req.body?.messages;
@@ -45,7 +65,12 @@ router.post('/', async (req, res) => {
     const r = await fetch(url, {
       method: 'POST',
       headers,
-      body: JSON.stringify({ messages: messages.slice(-MAX_MESSAGES) }),
+      body: JSON.stringify({
+        messages: [
+          { role: 'system', content: contexteSysteme(etatValide(req.body.etat)) },
+          ...messages.slice(-MAX_MESSAGES),
+        ],
+      }),
       signal: controleur.signal,
     });
     if (r.status === 429) return res.status(429).json({ error: 'Trop de requêtes' });

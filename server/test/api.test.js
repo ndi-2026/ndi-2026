@@ -171,7 +171,17 @@ test('POST /api/mascotte relaie le flux NDJSON du LLM', async () => {
     const res = await fetch(`${base}/api/mascotte`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ messages: [{ role: 'user', content: 'Salut' }] }),
+      body: JSON.stringify({
+        messages: [{ role: 'user', content: 'Salut' }],
+        etat: {
+          jetons: 3,
+          jury: false,
+          cartes: 2,
+          total: 24,
+          raretes: ['commune', 'rare'],
+          evenement: 'message du joueur',
+        },
+      }),
     });
     assert.equal(res.status, 200);
     const lignes = (await res.text())
@@ -179,7 +189,11 @@ test('POST /api/mascotte relaie le flux NDJSON du LLM', async () => {
       .split('\n')
       .map((l) => JSON.parse(l));
     assert.equal(lignes.map((l) => l.message.content).join(''), 'Bonjour.');
-    assert.deepEqual(recu, { messages: [{ role: 'user', content: 'Salut' }] });
+    assert.equal(recu.messages.length, 2);
+    assert.equal(recu.messages[0].role, 'system');
+    assert.match(recu.messages[0].content, /croupier/);
+    assert.match(recu.messages[0].content, /jetons 3 sur 10/);
+    assert.deepEqual(recu.messages[1], { role: 'user', content: 'Salut' });
   } finally {
     delete process.env.MASCOT_API_URL;
     llm.close();

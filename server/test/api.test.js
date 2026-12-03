@@ -121,7 +121,7 @@ const envoiImage = async (token, contenu, type, nom) => {
   });
 };
 
-test('envoi d\'image : connecté, image servie ensuite', async () => {
+test("envoi d'image : connecté, image servie ensuite", async () => {
   const { token } = await (await post('/api/auth/login', { identifiant: 'user', password: 'user' })).json();
   const png = Buffer.from('89504e470d0a1a0a', 'hex');
 
@@ -142,12 +142,60 @@ test('envoi d\'image : connecté, image servie ensuite', async () => {
   assert.equal(feed[0].username, 'user');
 });
 
-test('POST /api/mascotte sans LLM branché : 503 (le front prend ses répliques)', async () => {
-  delete process.env.MASCOT_API_URL;
+test('POST /api/mascotte refuse un historique invalide', async () => {
   const res = await fetch(`${base}/api/mascotte`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ message: 'bonjour' }),
+    body: JSON.stringify({ messages: [{ role: 'system', content: 'x' }] }),
   });
-  assert.equal(res.status, 503);
+  assert.equal(res.status, 400);
+});
+
+test('POST /api/mascotte relaie le flux NDJSON du LLM', async () => {
+  const http = await import('node:http');
+  let recu;
+  const llm = http.createServer((req, res) => {
+    let corps = '';
+    req.on('data', (c) => (corps += c));
+    req.on('end', () => {
+      recu = JSON.parse(corps);
+      res.writeHead(200, { 'Content-Type': 'application/x-ndjson' });
+      res.write(JSON.stringify({ message: { content: 'Bon' } }) + '\n');
+      res.end(JSON.stringify({ message: { content: 'jour.' } }) + '\n');
+    });
+  });
+  llm.listen(0);
+  await new Promise((r) => llm.once('listening', r));
+  process.env.MASCOT_API_URL = `http://localhost:${llm.address().port}/chat`;
+  try {
+    const res = await fetch(`${base}/api/mascotte`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ messages: [{ role: 'user', content: 'Salut' }] }),
+    });
+    assert.equal(res.status, 200);
+    const lignes = (await res.text())
+      .trim()
+      .split('\n')
+      .map((l) => JSON.parse(l));
+    assert.equal(lignes.map((l) => l.message.content).join(''), 'Bonjour.');
+    assert.deepEqual(recu, { messages: [{ role: 'user', content: 'Salut' }] });
+  } finally {
+    delete process.env.MASCOT_API_URL;
+    llm.close();
+  }
+});
+
+test('POST /api/mascotte avec un LLM injoignable : 503 (le front prend ses répliques)', async () => {
+  process.env.MASCOT_API_URL = 'http://localhost:1/chat';
+  try {
+    const res = await fetch(`${base}/api/mascotte`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ messages: [{ role: 'user', content: 'bonjour' }] }),
+    });
+    assert.equal(res.status, 503);
+  } finally {
+    delete process.env.MASCOT_API_URL;
+  }
 });

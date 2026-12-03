@@ -1,5 +1,5 @@
 // <Roue /> : la roue de la fortune, composant autonome (table de casino, sans le croupier).
-// Il lit/écrit le store (jetons, cartes) ; Unit-46 commente dans le chat (actions.messageMascotte).
+// Il lit/écrit le store (jetons, cartes) ; Unit-46 écrit dans le chat au lancer, pas au résultat.
 // On peut le poser n'importe où : écran titre, tablette, overlay, <Html> de drei.
 //
 //   <Roue />            taille normale
@@ -99,8 +99,7 @@ export default function Roue({ compact = false, className }) {
     actions.messageMascotte(replique('croupier.lance'));
     // Pas lié au montage du composant : si on range la tablette en plein tour, la carte est quand même gagnée.
     setTimeout(() => {
-      actions.validerTirage(res);
-      actions.messageMascotte(replique(`croupier.${res.rarete}`));
+      actions.validerTirage(res); // pas de message au résultat : la carte parle d'elle-même
       setEnCours(false);
       setCarte(res.oeuvre);
     }, duree);

@@ -154,11 +154,14 @@ export const actions = {
   },
 
   // Chat avec Unit-46 (historique sauvegardé, 100 derniers messages).
-  // Unit-46 écrit dans le chat quand le jeu réagit ; le visiteur peut lui écrire (pas encore de réponse, voir mascotteApi.js).
+  // Unit-46 écrit quand on arrive (écran de la roue, nouvelle salle) et quand on lance la roue ; il répond au visiteur
+  // via le LLM (mascotteApi.js). Renvoie la date du message (sert d'identifiant).
   messageMascotte(texte) {
     const dernier = etat.chat.at(-1);
-    if (!texte || (dernier?.de === 'unit46' && dernier.texte === texte)) return;
-    changer({ chat: [...etat.chat.slice(-99), { de: 'unit46', texte, date: Date.now() }] });
+    if (!texte || (dernier?.de === 'unit46' && dernier.texte === texte)) return dernier?.date;
+    const date = Date.now();
+    changer({ chat: [...etat.chat.slice(-99), { de: 'unit46', texte, date }] });
+    return date;
   },
   messageVisiteur(texte) {
     if (!texte.trim()) return;

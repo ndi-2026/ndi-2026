@@ -1,9 +1,10 @@
 // Unit-46 dans le couloir : robot + dernière réplique ; un clic ouvre le chat complet (Chat.jsx, avec historique).
-// Il réagit aux événements du jeu en écrivant dans le chat (répliques de musee.json).
+// Il écrit dans le chat quand on arrive dans une salle (répliques courtes de musee.json), affichées au fil des tokens.
 import { useEffect, useState } from 'react';
 import { cn } from '@/lib/utils';
 import { actions, getEtat, mascotte, onEvenement, sections, useMusee } from '../store.js';
 import Chat from './Chat.jsx';
+import { useFlux } from './flux.js';
 import { replique } from './mascotteApi.js';
 import Robot from './Robot.jsx';
 
@@ -28,7 +29,7 @@ export default function Mascotte({ className }) {
   const chat = useMusee((s) => s.chat);
   const [ouvert, setOuvert] = useState(false);
   const derniere = [...chat].reverse().find((m) => m.de === 'unit46')?.texte ?? '';
-  const [affiche, fini] = useMachineAEcrire(derniere, !reduire);
+  const [affiche, fini] = useFlux(derniere, !reduire);
 
   // Unit-46 écrit dans le chat quand le jeu réagit.
   useEffect(() => {
@@ -38,9 +39,6 @@ export default function Mascotte({ className }) {
       onEvenement('section-changee', ({ section }) =>
         actions.messageMascotte(replique('nouvelleSection', { periode: section.periode })),
       ),
-      onEvenement('carte-gagnee', ({ oeuvre }) => {
-        if (oeuvre.rarete === 'legendaire') actions.messageMascotte(replique('legendaire'));
-      }),
     ];
     return () => off.forEach((f) => f());
   }, []);

@@ -1,6 +1,6 @@
 // Le jeu : accueil (intro + billet) → couloir → œuvres / tablette → sortie (bilan).
 // Plein écran, sans header ni footer du site. Mode jury : /musee?jury=1 (jetons illimités).
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import {
@@ -97,12 +97,10 @@ export default function Musee() {
   const { sectionIndex, cartes, reduireEffets, son, jury, introVue, finVisite } = useMusee();
   const section = sections[sectionIndex];
   const [oeuvreOuverte, setOeuvreOuverte] = useState(null);
-  const [focus, setFocus] = useState(null);
   const [tablette, setTablette] = useState(false);
   const [transition, setTransition] = useState(null);
   const [confirmer, setConfirmer] = useState(false);
   const [mobileOk, setMobileOk] = useState(false);
-  const minuteur = useRef(null);
 
   const fermerTablette = useCallback(() => setTablette(false), []);
   const finTransition = useCallback(() => setTransition(null), []);
@@ -118,7 +116,6 @@ export default function Musee() {
       if (e.target.closest('input, textarea, [contenteditable]') || e.ctrlKey || e.metaKey || e.altKey) return;
       if (e.key === 't' || e.key === 'T') {
         setOeuvreOuverte(null);
-        setFocus(null);
         setTablette((t) => !t);
       }
     };
@@ -126,27 +123,15 @@ export default function Musee() {
     return () => window.removeEventListener('keydown', touche);
   }, [introVue, finVisite]);
 
-  useEffect(() => () => clearTimeout(minuteur.current), []);
-
   function changerSection(vers) {
     if (vers < 0 || vers >= sections.length || vers === sectionIndex) return;
     const debut = (p) => Number(p.periode.split('-')[0]);
-    setFocus(null);
     setTransition({ de: debut(section), vers: debut(sections[vers]), section: sections[vers] });
     actions.allerSection(vers);
   }
 
-  // Point and click : la caméra se tourne vers le tableau, puis la vue 2D s'ouvre.
-  function choisirOeuvre(oeuvre, mur, x) {
-    if (reduireEffets) return setOeuvreOuverte(oeuvre);
-    setFocus({ mur, x });
-    clearTimeout(minuteur.current);
-    minuteur.current = setTimeout(() => setOeuvreOuverte(oeuvre), 560);
-  }
-
   function fermerOeuvre() {
     setOeuvreOuverte(null);
-    setFocus(null);
   }
 
   const recommencer = (
@@ -263,21 +248,20 @@ export default function Musee() {
         </div>
       </header>
 
-      {/* Le couloir : remplacer Couloir2D par la scène 3D (mêmes props) */}
-      <div className="relative flex flex-1 flex-col">
+      {/* Le couloir : Couloir2D est un placeholder, à remplacer par la scène 3D (mêmes props) */}
+      <div className="relative flex min-h-0 flex-1 flex-col">
         <Couloir2D
           section={section}
           oeuvres={oeuvresDeSection(section.id)}
           cartes={cartes}
           reduireEffets={reduireEffets}
-          onChoisirOeuvre={choisirOeuvre}
+          onChoisirOeuvre={setOeuvreOuverte}
           onSuivante={() =>
             sectionIndex === sections.length - 1 ? actions.sortir() : changerSection(sectionIndex + 1)
           }
           onPrecedente={() => changerSection(sectionIndex - 1)}
           estPremiere={sectionIndex === 0}
           estDerniere={sectionIndex === sections.length - 1}
-          focus={focus}
         />
         <Mascotte className="absolute bottom-5 left-5 z-30" />
       </div>

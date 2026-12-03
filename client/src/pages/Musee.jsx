@@ -1,4 +1,4 @@
-// Le jeu : accueil (intro + billet) → salle de jeu (roue) → couloir → œuvres / tablette → sortie (bilan).
+// Le jeu : accueil (intro + billet) → couloir (la salle de jeu est sur l'écran titre, avant) → œuvres / tablette → sortie (bilan).
 // Plein écran, sans header ni footer du site. Mode jury : /musee?jury=1 (jetons illimités).
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -25,7 +25,6 @@ import { cn } from '@/lib/utils';
 import Bilan from '@/musee/composants/Bilan.jsx';
 import Couloir2D from '@/musee/composants/Couloir2D.jsx';
 import Intro from '@/musee/composants/Intro.jsx';
-import SalleDeJeu from '@/musee/composants/SalleDeJeu.jsx';
 import Jetons from '@/musee/composants/Jetons.jsx';
 import Tablette from '@/musee/composants/Tablette.jsx';
 import VueOeuvre from '@/musee/composants/VueOeuvre.jsx';
@@ -102,8 +101,6 @@ export default function Musee() {
   const [transition, setTransition] = useState(null);
   const [confirmer, setConfirmer] = useState(false);
   const [mobileOk, setMobileOk] = useState(false);
-  // La salle de jeu s'affiche à chaque arrivée, avant le couloir.
-  const [dansLeHall, setDansLeHall] = useState(true);
 
   const fermerTablette = useCallback(() => setTablette(false), []);
   const finTransition = useCallback(() => setTransition(null), []);
@@ -169,7 +166,6 @@ export default function Musee() {
   );
 
   if (!introVue) return <Intro onEntrer={actions.entrer} />;
-  if (dansLeHall && !finVisite) return <SalleDeJeu onEntrer={() => setDansLeHall(false)} />;
   if (finVisite)
     return (
       <>

@@ -456,40 +456,22 @@
         "On m'a ramené en 2026 et on m'a donné ce petit corps. En échange, j'ai construit ce musée. Pour vous.",
         "Avancez dans le couloir, regardez les œuvres. La roue vous aidera à lire ce qui est caché. Prenez votre temps. Vraiment, tout votre temps."
       ],
-      "nouvelleSection": [
-        "Nous voici en {periode}. Regardez comme tout devient plus beau.",
-        "{periode}. Une très bonne période. Pour certains.",
-        "Avancez, avancez. {periode} vous attend."
-      ],
+      "nouvelleSection": ["{periode}. Avancez.", "Bienvenue en {periode}.", "{periode}. Tout va bien."],
       "tirage": [
         "Faites tourner ! Chaque carte vous en apprend un peu plus.",
         "Encore un tour ? Personne ne vous juge. Moi, je compte.",
         "La roue est généreuse aujourd'hui. Elle l'est toujours."
       ],
-      "legendaire": [
-        "Légendaire ! Vous commencez à comprendre, n'est-ce pas ?",
-        "Oh. Celle-là, je ne pensais pas que vous la trouveriez si vite."
-      ],
-      "erreur": [
-        "Bzzt. Mes circuits du futur ont un petit souci. Continuez la visite, je reviens.",
-        "Connexion perdue avec 2046. Rien d'inquiétant. Probablement."
-      ],
+      "erreur": ["Bzzt. Liaison avec 2046 perdue.", "Mes circuits saturent. Réessayez."],
       "fin": [
         "Merci de votre visite. Le musée ne ferme jamais : revenez quand vous voulez.",
         "Vous partez déjà ? Les autres visiteurs sont restés, eux.",
         "Votre présence a été enregistrée. Elle nous a été très utile."
       ],
       "croupier": {
-        "attente": ["Faites vos jeux.", "Une petite mise ? La maison est patiente.", "Approchez. La roue ne mord pas."],
-        "lance": ["Les jeux sont faits. Rien ne va plus.", "Rien ne va plus…", "La roue tourne. Comme toujours."],
-        "commune": ["Commune. La maison vous remercie.", "Une commune. C'est un début.", "Commune. Encore un tour ?"],
-        "rare": ["Rare ! Vous avez la main.", "Rare. La chance vous sourit, pour l'instant."],
-        "epique": ["Épique. Vous voyez, il suffisait d'insister.", "Épique ! Restez, la table est chaude."],
-        "legendaire": ["Légendaire. Lisez-la bien. Puis rejouez.", "Légendaire… Celle-là, la maison la regrette déjà."],
-        "vide": [
-          "Plus de jetons. La maison vous en offre un chaque minute.",
-          "Les poches vides ? Patience, la maison est généreuse."
-        ]
+        "attente": ["Faites vos jeux.", "Une mise ?", "Approchez."],
+        "lance": ["Rien ne va plus.", "Les jeux sont faits.", "La roue tourne."],
+        "vide": ["Plus de jetons. Patience."]
       }
     }
   },

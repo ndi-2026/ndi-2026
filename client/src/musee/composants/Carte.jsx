@@ -1,6 +1,6 @@
 // Une carte d'invention façon carte à collectionner, qu'on retourne.
 // Recto : numéro, rareté, image, année, titre, auteur. Verso : la description (même longue, elle défile) et l'article.
-// Pas de salle sur la carte. Le design dépend seulement de la rareté (cadre, pastilles, bandeau).
+// Pas de salle sur la carte. Le design dépend seulement de la rareté (cadre, pastilles, reflets : index.css, .carte-face).
 // Clic, Entrée ou Espace sur la carte : la retourne. « Réduire les effets » : pas de rotation, simple bascule.
 import { cn } from '@/lib/utils';
 import { LIBELLES_RARETE } from '../regles.js';
@@ -22,40 +22,56 @@ function Pips({ rarete }) {
   );
 }
 
-// Le cadre commun aux deux faces : liseré de la couleur de la rareté, filet intérieur, papier.
-function Face({ couleur, legendaire, pied, className, children }) {
+// Le cadre commun aux deux faces : cadre de la rareté (uni, guilloché, losanges, feuille d'or), filet intérieur, papier.
+function Face({ rarete, couleur, encre, pied, className, children }) {
+  const legendaire = rarete === 'legendaire';
   return (
     <div
+      data-rarete={rarete}
       className={cn(
-        'absolute inset-0 flex flex-col rounded-[18px] p-[10px] pb-0 shadow-[0_30px_80px_rgba(0,0,0,0.6)] [backface-visibility:hidden]',
+        'carte-face absolute inset-0 flex flex-col overflow-hidden rounded-[18px] p-[10px] pb-0 [backface-visibility:hidden]',
         className,
       )}
-      style={{ background: couleur }}
+      style={{ backgroundColor: couleur }}
     >
       <div
-        className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-[10px] bg-[#f4f0e6] pb-4 text-[#161514]"
+        className="relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-[10px] pb-4 text-[#161514]"
         style={{
-          boxShadow: legendaire
-            ? `inset 0 0 0 5px #f4f0e6, inset 0 0 0 6px ${couleur}, inset 0 0 0 8px #f4f0e6, inset 0 0 0 9px ${couleur}`
-            : `inset 0 0 0 5px #f4f0e6, inset 0 0 0 6px ${couleur}`,
+          background: legendaire ? '#f7f0dc' : '#f4f0e6',
+          boxShadow:
+            rarete === 'commune'
+              ? `inset 0 0 0 5px #f4f0e6, inset 0 0 0 6px ${couleur}`
+              : `inset 0 0 0 5px transparent, inset 0 0 0 6px ${encre}, inset 0 0 0 8px transparent, inset 0 0 0 9px ${encre}`,
         }}
       >
         {children}
       </div>
-      <div className="flex h-9 shrink-0 items-center justify-between px-2 font-mono text-[10px] tracking-[0.18em] text-[#f4f0e6] uppercase">
+      <div
+        className="flex h-9 shrink-0 items-center justify-between px-2 font-mono text-[10px] tracking-[0.18em] uppercase"
+        style={{ color: legendaire ? '#2b1d03' : '#f4f0e6' }}
+      >
         {pied}
       </div>
+      <div aria-hidden data-rarete={rarete} className="carte-reflet" />
     </div>
   );
 }
 
 export default function Carte({ oeuvre, retournee = false, onRetourner, reduire = false, className }) {
-  const couleur = COULEUR_RARETE[oeuvre.rarete];
-  const legendaire = oeuvre.rarete === 'legendaire';
+  const rarete = oeuvre.rarete;
+  const couleur = COULEUR_RARETE[rarete];
+  // Couleur du texte sur le papier : l'or pur est trop clair pour être lu, on prend un or bruni.
+  const encre = rarete === 'legendaire' ? '#8a6206' : couleur;
   const libelle = LIBELLES_RARETE[oeuvre.rarete];
 
   return (
-    <div className={cn('aspect-[5/7] w-[min(88vw,23rem,calc((100svh-9rem)*5/7))] [perspective:1400px]', className)}>
+    <div
+      className={cn(
+        'aspect-[5/7] w-[min(88vw,23rem,calc((100svh-9rem)*5/7))] [perspective:1400px]',
+        !reduire && 'carte-anime',
+        className,
+      )}
+    >
       <div
         role="button"
         tabIndex={0}
@@ -72,7 +88,8 @@ export default function Carte({ oeuvre, retournee = false, onRetourner, reduire 
             onRetourner?.();
           }
         }}
-        className="relative size-full cursor-pointer rounded-[18px] outline-none [transform-style:preserve-3d] focus-visible:ring-2 focus-visible:ring-[#ebe7de] focus-visible:ring-offset-4 focus-visible:ring-offset-[#050505]"
+        data-rarete={rarete}
+        className="carte-halo relative size-full cursor-pointer rounded-[18px] shadow-[0_30px_80px_rgba(0,0,0,0.6)] outline-none [transform-style:preserve-3d] focus-visible:ring-2 focus-visible:ring-[#ebe7de] focus-visible:ring-offset-4 focus-visible:ring-offset-[#050505]"
         style={{
           transform: !reduire && retournee ? 'rotateY(180deg)' : 'none',
           transition: reduire ? 'none' : 'transform 600ms cubic-bezier(0.3, 0.7, 0.2, 1)',
@@ -80,8 +97,9 @@ export default function Carte({ oeuvre, retournee = false, onRetourner, reduire 
       >
         {/* --- Recto --- */}
         <Face
+          rarete={rarete}
           couleur={couleur}
-          legendaire={legendaire}
+          encre={encre}
           pied={
             <>
               <span>Musée 2006–2046</span>
@@ -92,16 +110,16 @@ export default function Carte({ oeuvre, retournee = false, onRetourner, reduire 
         >
           <header className="flex items-center justify-between px-4 pt-4 pb-2.5 font-mono text-[11px] tracking-[0.16em] uppercase">
             <span>{numeroCarte(oeuvre)}</span>
-            <span className="flex items-center gap-2" style={{ color: couleur }}>
+            <span className="flex items-center gap-2" style={{ color: encre }}>
               {libelle}
-              <Pips rarete={oeuvre.rarete} />
+              <Pips rarete={rarete} />
             </span>
           </header>
           <div className="mx-4 aspect-[4/3.4] shrink-0 overflow-hidden rounded-[4px] border border-[#161514]/80">
             <Cadre oeuvre={oeuvre} miniature className="h-full" />
           </div>
           <div className="flex min-h-0 flex-1 flex-col px-4 pt-3.5">
-            <p className="m-0 font-mono text-[13px] tracking-[0.2em]" style={{ color: couleur }}>
+            <p className="m-0 font-mono text-[13px] tracking-[0.2em]" style={{ color: encre }}>
               {oeuvre.annee}
             </p>
             <h2 className="titre-serif m-0 mt-1 text-[1.7rem] leading-[1.02] text-balance">{oeuvre.titre}</h2>
@@ -113,12 +131,13 @@ export default function Carte({ oeuvre, retournee = false, onRetourner, reduire 
 
         {/* --- Verso --- */}
         <Face
+          rarete={rarete}
           couleur={couleur}
-          legendaire={legendaire}
+          encre={encre}
           pied={
             <>
               <span className="flex items-center gap-2">
-                {libelle} <Pips rarete={oeuvre.rarete} />
+                {libelle} <Pips rarete={rarete} />
               </span>
               <span aria-hidden>↻</span>
             </>
@@ -127,7 +146,7 @@ export default function Carte({ oeuvre, retournee = false, onRetourner, reduire 
         >
           <header
             className="flex items-center justify-between border-b px-4 pt-4 pb-2.5 font-mono text-[11px] tracking-[0.16em] uppercase"
-            style={{ borderColor: couleur }}
+            style={{ borderColor: encre }}
           >
             <span>{numeroCarte(oeuvre)}</span>
             <span>{oeuvre.annee}</span>

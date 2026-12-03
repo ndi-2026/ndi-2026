@@ -1,24 +1,43 @@
-// Proxy vers le LLM de la mascotte (serveur de l'équipe, hors de ce dépôt).
-// Le navigateur appelle POST /api/mascotte ; on relaie vers MASCOT_API_URL.
+// Proxy vers le LLM de la mascotte (serveur de l'équipe, hors de ce dépôt ; exemple dans la branche llm).
+// Le navigateur appelle POST /api/mascotte ; on relaie vers MASCOT_API_URL et on renvoie le flux tel quel.
 // Intérêt : pas de souci CORS, et une éventuelle clé (MASCOT_API_KEY) reste côté serveur.
 //
-// CONTRAT PROVISOIRE (à adapter quand l'équipe donne le vrai format) :
-//   requête  { message: string, contexte: { section, periode, cartes: [ids], evenement } }
-//   réponse  { reponse: string }
-// Si MASCOT_API_URL est vide ou que le LLM ne répond pas : 503, et le front utilise ses répliques écrites.
+// Contrat (celui de l'API de l'équipe) :
+//   requête  { messages: [{ role: 'user' | 'assistant', content }] }   (20 derniers messages au plus)
+//   réponse  NDJSON en flux : une ligne JSON par morceau, { message: { content: "..." } } ou { error: "..." }
+// LLM absent ou en erreur : 503 (429 si trop de requêtes), et le front affiche une réplique écrite.
 import { Router } from 'express';
 
 const router = Router();
-const DELAI_MS = 8000;
+const URL_PAR_DEFAUT = 'https://api.hujik.fr/chat';
+const DELAI_MS = 120000;
+const MAX_MESSAGES = 20;
+const MAX_CARACTERES = 1000;
+
+function messagesValides(messages) {
+  return (
+    Array.isArray(messages) &&
+    messages.length > 0 &&
+    messages.every(
+      (m) =>
+        (m?.role === 'user' || m?.role === 'assistant') &&
+        typeof m.content === 'string' &&
+        m.content.length <= MAX_CARACTERES,
+    )
+  );
+}
 
 router.post('/', async (req, res) => {
-  const url = process.env.MASCOT_API_URL;
-  if (!url) return res.status(503).json({ error: 'Mascotte non branchée (MASCOT_API_URL vide)' });
-
-  const { message = '', contexte = {} } = req.body ?? {};
-  if (typeof message !== 'string' || message.length > 1000) {
-    return res.status(400).json({ error: 'Message invalide (1000 caractères max)' });
+  const url = process.env.MASCOT_API_URL || URL_PAR_DEFAUT;
+  const messages = req.body?.messages;
+  if (!messagesValides(messages)) {
+    return res.status(400).json({ error: `Messages invalides (${MAX_CARACTERES} caractères max par message)` });
   }
+
+  // Si le visiteur ferme la page, on coupe aussi la requête vers le LLM.
+  const controleur = new AbortController();
+  const minuteur = setTimeout(() => controleur.abort(), DELAI_MS);
+  res.on('close', () => controleur.abort());
 
   try {
     const headers = { 'Content-Type': 'application/json' };
@@ -26,18 +45,26 @@ router.post('/', async (req, res) => {
     const r = await fetch(url, {
       method: 'POST',
       headers,
-      body: JSON.stringify({ message, contexte }),
-      signal: AbortSignal.timeout(DELAI_MS),
+      body: JSON.stringify({ messages: messages.slice(-MAX_MESSAGES) }),
+      signal: controleur.signal,
     });
-    if (!r.ok) throw new Error(`LLM ${r.status}`);
-    const data = await r.json();
-    // Accepte quelques formes courantes tant que le contrat n'est pas fixé.
-    const reponse = data.reponse ?? data.response ?? data.message ?? data.text;
-    if (typeof reponse !== 'string') throw new Error('Réponse LLM sans texte');
-    res.json({ reponse });
+    if (r.status === 429) return res.status(429).json({ error: 'Trop de requêtes' });
+    if (!r.ok || !r.body) throw new Error(`LLM ${r.status}`);
+
+    res.status(200);
+    res.setHeader('Content-Type', 'application/x-ndjson; charset=utf-8');
+    res.setHeader('Cache-Control', 'no-cache, no-transform');
+    res.setHeader('X-Accel-Buffering', 'no'); // pas de mise en tampon par un proxy : les tokens arrivent au fil de l'eau
+    res.flushHeaders();
+    for await (const morceau of r.body) res.write(morceau);
+    res.end();
   } catch (e) {
+    if (controleur.signal.aborted && res.writableEnded) return;
     console.warn('[mascotte]', e.message);
-    res.status(503).json({ error: 'Mascotte indisponible' });
+    if (!res.headersSent) res.status(503).json({ error: 'Mascotte indisponible' });
+    else res.end(JSON.stringify({ error: 'Flux interrompu' }) + '\n');
+  } finally {
+    clearTimeout(minuteur);
   }
 });
 

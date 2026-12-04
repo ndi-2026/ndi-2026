@@ -41,130 +41,14 @@ function useTextureFeuille() {
   return useJetable(() => textureCanvas(64, 128, dessinFeuille), []);
 }
 
-/* ------------------------------------------------------------------ dehors : la ville verte */
-
-// Panorama peint sur de grands plans, loin derrière les vitres. L'horizon est à hauteur des yeux.
-const HORIZON = 1.7;
-const PANO = { distance: 16, bas: -8, haut: 22, longueur: 64 };
-
-function dessinVille(s) {
-  return (g, w, h) => {
-    const yh = h * (PANO.haut - HORIZON) / (PANO.haut - PANO.bas); // horizon, en pixels depuis le haut
-    const k = h / 1024;
-    // Ciel et nuages.
-    const ciel = g.createLinearGradient(0, 0, 0, yh);
-    ciel.addColorStop(0, s.ciel[0]);
-    ciel.addColorStop(1, '#e4f7fe');
-    g.fillStyle = ciel; g.fillRect(0, 0, w, yh);
-    for (let n = 0; n < 16; n++) {
-      const cx = Math.random() * w, cy = Math.random() * yh * 0.55;
-      for (let i = 0; i < 8; i++) {
-        const x = cx + (Math.random() - 0.5) * 220, y = cy + (Math.random() - 0.5) * 40, r = 25 + Math.random() * 45;
-        const d = g.createRadialGradient(x, y, 0, x, y, r);
-        d.addColorStop(0, 'rgba(255,255,255,0.85)'); d.addColorStop(1, 'rgba(255,255,255,0)');
-        g.fillStyle = d; g.fillRect(x - r, y - r, 2 * r, 2 * r);
-      }
-    }
-    // Collines lointaines et éoliennes.
-    const colline = (x) => yh - 40 * k - 28 * k * Math.sin(x * 0.004 + 1) - 14 * k * Math.sin(x * 0.013);
-    g.fillStyle = '#b4e2d2';
-    g.beginPath(); g.moveTo(0, yh);
-    for (let x = 0; x <= w; x += 16) g.lineTo(x, colline(x));
-    g.lineTo(w, yh); g.closePath(); g.fill();
-    g.strokeStyle = '#ffffff'; g.lineCap = 'round';
-    for (let i = 0; i < 9; i++) {
-      const x = (i + Math.random() * 0.6) * w / 9, y = colline(x) + 4, haut = 70 * k;
-      g.lineWidth = 2.5; g.beginPath(); g.moveTo(x, y); g.lineTo(x, y - haut); g.stroke();
-      const a0 = Math.random() * Math.PI;
-      g.lineWidth = 2;
-      for (let p = 0; p < 3; p++) {
-        const a = a0 + p * Math.PI * 2 / 3;
-        g.beginPath(); g.moveTo(x, y - haut); g.lineTo(x + Math.cos(a) * 30 * k, y - haut + Math.sin(a) * 30 * k); g.stroke();
-      }
-    }
-    // Tours blanches arrondies, vitrées d'aqua, couvertes de jardins en terrasses. Les plus hautes au fond.
-    const tours = Array.from({ length: 17 }, () => ({
-      x: Math.random() * w, l: (40 + Math.random() * 80) * k, haut: (130 + Math.random() * 330) * k,
-    })).sort((a, b) => b.haut - a.haut);
-    for (const { x, l, haut } of tours) {
-      const y = yh - haut;
-      const corps = g.createLinearGradient(x, 0, x + l, 0);
-      corps.addColorStop(0, '#ffffff'); corps.addColorStop(1, '#cfe7f2');
-      g.fillStyle = corps;
-      g.beginPath(); g.roundRect(x, y, l, haut + 4, [l / 2, l / 2, 0, 0]); g.fill();
-      g.save(); g.beginPath(); g.roundRect(x, y, l, haut + 4, [l / 2, l / 2, 0, 0]); g.clip();
-      g.fillStyle = 'rgba(92,207,230,0.45)';
-      for (let yy = y + l * 0.5; yy < yh; yy += 16 * k) g.fillRect(x, yy, l, 6 * k);
-      g.restore();
-      for (let yy = y + l * 0.6; yy < yh - 10; yy += 46 * k) {
-        for (let i = 0; i < 6; i++) {
-          g.fillStyle = i % 2 ? s.vert[0] : s.vert[1];
-          g.beginPath(); g.ellipse(x - 4 + (i / 5) * (l + 8), yy, 9 * k, 6 * k, 0, 0, Math.PI * 2); g.fill();
-        }
-      }
-    }
-    // Dômes de verre.
-    for (let i = 0; i < 5; i++) {
-      const x = Math.random() * w, r = (50 + Math.random() * 70) * k;
-      const d = g.createLinearGradient(0, yh - r, 0, yh);
-      d.addColorStop(0, 'rgba(184,240,250,0.95)'); d.addColorStop(1, 'rgba(92,207,230,0.85)');
-      g.fillStyle = d; g.beginPath(); g.arc(x, yh, r, Math.PI, 0); g.fill();
-      g.strokeStyle = 'rgba(255,255,255,0.8)'; g.lineWidth = 3;
-      g.beginPath(); g.arc(x, yh, r * 0.82, Math.PI * 1.15, Math.PI * 1.45); g.stroke();
-    }
-    // Monorail : voie blanche sur piliers, une rame en capsule.
-    const voie = (x) => yh - 95 * k - 12 * k * Math.sin(x * 0.003);
-    g.strokeStyle = '#ffffff'; g.lineWidth = 5 * k;
-    g.beginPath(); for (let x = 0; x <= w; x += 16) g.lineTo(x, voie(x)); g.stroke();
-    g.lineWidth = 3 * k;
-    for (let x = 60; x < w; x += 170) { g.beginPath(); g.moveTo(x, voie(x)); g.lineTo(x, yh); g.stroke(); }
-    const xr = w * (0.2 + Math.random() * 0.6);
-    g.fillStyle = '#ffffff';
-    g.beginPath(); g.roundRect(xr, voie(xr) - 16 * k, 150 * k, 14 * k, 7 * k); g.fill();
-    g.fillStyle = 'rgba(30,136,229,0.7)'; g.fillRect(xr + 10 * k, voie(xr) - 12 * k, 130 * k, 4 * k);
-    // Brume à l'horizon, puis la pelouse.
-    const brume = g.createLinearGradient(0, yh - 70 * k, 0, yh);
-    brume.addColorStop(0, 'rgba(240,251,255,0)'); brume.addColorStop(1, 'rgba(240,251,255,0.75)');
-    g.fillStyle = brume; g.fillRect(0, yh - 70 * k, w, 70 * k);
-    const sol = g.createLinearGradient(0, yh, 0, h);
-    sol.addColorStop(0, '#bfe79a'); sol.addColorStop(0.15, '#8fd05a'); sol.addColorStop(1, '#6fbf3f');
-    g.fillStyle = sol; g.fillRect(0, yh, w, h - yh);
-  };
-}
-
-function Paysage({ dims, style: s }) {
-  const { largeur: W, longueur: L } = dims;
-  const yc = (PANO.haut + PANO.bas) / 2, haut = PANO.haut - PANO.bas;
-  const texCote = useJetable(() => textureCanvas(2048, 1024, dessinVille(s)), [s]);
-  const texFond = useJetable(() => textureCanvas(2048, 1024, dessinVille(s)), [s]);
-  texCote.anisotropy = texFond.anisotropy = 8;
-  const matCote = useJetable(() => new THREE.MeshBasicMaterial({ map: texCote, fog: false, toneMapped: false }), [texCote]);
-  const matFond = useJetable(() => new THREE.MeshBasicMaterial({ map: texFond, fog: false, toneMapped: false }), [texFond]);
-  // Pelouse parfaite, coupée ras, jusqu'au pied du panorama (sans brouillard : rien ne se perd au loin).
-  const matPelouse = useJetable(() => new THREE.MeshStandardMaterial({ color: '#8fd05a', roughness: 0.9, fog: false }), []);
-  const xP = W / 2 + PANO.distance, zP = -L / 2 - PANO.distance;
-
-  return (
-    <group>
-      <mesh rotation-x={-Math.PI / 2} position-y={-0.02} material={matPelouse} raycast={sansClic}>
-        <planeGeometry args={[2 * xP, PANO.longueur]} />
-      </mesh>
-      {[-1, 1].map((cote) => (
-        <mesh key={cote} position={[cote * xP, yc, 0]} rotation-y={-cote * Math.PI / 2} material={matCote} raycast={sansClic}>
-          <planeGeometry args={[PANO.longueur, haut]} />
-        </mesh>
-      ))}
-      <mesh position={[0, yc, zP]} material={matFond} raycast={sansClic}>
-        <planeGeometry args={[2 * xP, haut]} />
-      </mesh>
-    </group>
-  );
-}
+// Le dehors (ville, pelouse, ficus) n'est plus dessiné : depuis que les vitres dépolies sont peintes
+// (index.jsx) au lieu de laisser passer la lumière, on ne le voyait plus du tout. Perf : 23 objets,
+// ~23 000 triangles et deux textures 2048 × 1024 en moins à chaque entrée dans la salle.
 
 /* ------------------------------------------------------------------ arbres */
 
 // Arbres réalistes : tronc et branches en écorce, ramifiés au hasard (chaque arbre est unique), feuillage fait
-// de milliers de feuilles. Dedans, des bonsaïs sur socle ; dehors, des ficus sur la pelouse.
+// de milliers de feuilles : des bonsaïs sur socle.
 
 // Écorce : brun gris, stries verticales irrégulières.
 function dessinEcorce(g, w, h) {
@@ -263,40 +147,6 @@ function Feuillage({ groupes, parGroupe, taille, mats }) {
   return <instancedMesh ref={poser} args={[mats.geoFeuille, mats.feuille, nombre]} raycast={sansClic} />;
 }
 
-/* -------- dehors : ficus de la pelouse (vus flous à travers le verre dépoli) */
-
-// Ramification : le tronc se divise en 3, puis chaque branche en 2, quatre fois, en s'affinant.
-function genererArbre() {
-  const segments = [], bouts = [];
-  const pousse = (depart, dir, longueur, rayon, niveau) => {
-    const fin = depart.clone().addScaledVector(dir, longueur);
-    segments.push({ depart, fin, r0: rayon, r1: rayon * 0.68 });
-    if (niveau <= 1) bouts.push(fin);
-    if (niveau === 0) return;
-    for (let i = 0; i < (niveau === 4 ? 3 : 2); i++) {
-      const axe = new THREE.Vector3().randomDirection().cross(dir).normalize();
-      const d = dir.clone().applyAxisAngle(axe, 0.3 + Math.random() * 0.3);
-      d.y = Math.max(d.y, 0.45);
-      d.normalize();
-      pousse(fin, d, longueur * (0.62 + Math.random() * 0.15), rayon * 0.66, niveau - 1);
-    }
-  };
-  pousse(new THREE.Vector3(0, 0, 0), new THREE.Vector3((Math.random() - 0.5) * 0.1, 1, (Math.random() - 0.5) * 0.1).normalize(), 1.3, 0.1, 4);
-  const r = new THREE.Vector3(0.36, 0.29, 0.36);
-  return { segments, groupes: bouts.map((centre) => ({ centre, rayons: r })) };
-}
-
-function Arbre({ x, z, echelle = 1, mats }) {
-  const { segments, groupes } = useMemo(genererArbre, []);
-  const geoBois = useJetable(() => fusionnerBois(segments), [segments]);
-  return (
-    <group position={[x, 0, z]} scale={echelle}>
-      <mesh geometry={geoBois} material={mats.ecorce} raycast={sansClic} />
-      <Feuillage groupes={groupes} parGroupe={40} taille={0.1} mats={mats} />
-    </group>
-  );
-}
-
 /* -------- dedans : bonsaïs sur socle */
 
 // Bonsaï : tronc épais et tortueux (courbe en S qui s'affine), quelques branches presque horizontales,
@@ -375,26 +225,12 @@ function Bonsai({ x, z, mats }) {
   );
 }
 
-// Dedans : deux bonsaïs sur leurs socles, de part et d'autre de la porte. Dehors : quelques ficus,
-// plantés sur la pelouse, espacés pour laisser voir la ville.
+// Deux bonsaïs sur leurs socles, de part et d'autre de la porte.
 function Arbres({ dims, style: s }) {
-  const { largeur: W, longueur: L } = dims;
   const mats = useMatsArbre(s);
-  const dehors = useMemo(() => {
-    const liste = [];
-    for (const cote of [-1, 1]) {
-      for (let i = 0; i < 4; i++) {
-        liste.push({ x: cote * (W / 2 + 5 + Math.random() * 5), z: L / 2 - 1 - i * (L + 4) / 4 + Math.random() * 2, echelle: 1.4 + Math.random() * 0.6 });
-      }
-    }
-    for (const x of [-W / 2 - 3, W / 2 + 3.5]) liste.push({ x, z: -L / 2 - 4 - Math.random() * 3, echelle: 1.5 + Math.random() * 0.5 });
-    return liste;
-  }, [W, L]);
-
   return (
     <group>
       {bonsais(dims).map((b, i) => <Bonsai key={'b' + i} {...b} mats={mats} />)}
-      {dehors.map((a, i) => <Arbre key={'e' + i} {...a} mats={mats} />)}
     </group>
   );
 }
@@ -574,7 +410,6 @@ export function Decor(props) {
     <>
       {/* Brouillard léger bleu ciel : il adoucit seulement le fond du couloir (pas le dehors). */}
       <fog attach="fog" args={[s.couleurFond, 9, dims.longueur + 14]} />
-      <Paysage {...props} />
       <Arbres {...props} />
       <Papillons {...props} />
       <Feuilles {...props} />

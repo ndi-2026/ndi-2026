@@ -297,8 +297,8 @@ export default function Couloir3D({
         dpr={dpr}
         frameloop={pause ? 'demand' : 'always'}
         onCreated={(etat) => {
-          // Verre dépoli (transmission, salle V) : il floute de toute façon ce qu'il y a derrière,
-          // une passe de transmission à demi-résolution suffit (4 fois moins de pixels).
+          // Aucune salle n'utilise plus la transmission (verre dépoli de la salle V peint) ; si une salle y
+          // revient, une passe à demi-résolution suffit (4 fois moins de pixels).
           etat.gl.transmissionResolutionScale = 0.5;
           if (import.meta.env.DEV) window.__r3f = etat; // mesures de perf en dev
         }}

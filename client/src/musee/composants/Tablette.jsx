@@ -1,12 +1,10 @@
 // Tablette portée par le joueur : un écran HTML posé en overlay au-dessus de la scène.
-// Applis : Roue, jackpot et plan. Ajouter une appli = une entrée dans APPLIS.
+// Applis : jeux et plan. Ajouter une appli = une entrée dans APPLIS.
 // (Pour une tablette DANS la 3D : mettre <EcranTablette /> dans un <Html transform> de drei.)
 import { useEffect, useRef, useState } from 'react';
 import { cn } from '@/lib/utils';
 import { oeuvres, sections, useMusee } from '../store.js';
-import Blackjack from './Blackjack.jsx';
-import MachineASous from './MachineASous.jsx';
-import Roue from './Roue.jsx';
+import Jeux from './Jeux.jsx';
 
 function Vide({ children }) {
   return <p className="m-auto max-w-56 py-16 text-center font-mono text-xs leading-relaxed opacity-60">{children}</p>;
@@ -63,9 +61,7 @@ function Plan({ onAller }) {
 }
 
 const APPLIS = [
-  { id: 'roue', nom: 'Roue', rendu: () => <Roue compact /> },
-  { id: 'machine', nom: 'Jackpot', rendu: () => <MachineASous /> },
-  { id: 'blackjack', nom: 'Blackjack', rendu: () => <Blackjack /> },
+  { id: 'jeux', nom: 'Jeux', rendu: () => <Jeux compact /> },
   { id: 'plan', nom: 'Plan', rendu: ({ onAller }) => <Plan onAller={onAller} /> },
 ];
 
@@ -79,7 +75,7 @@ function Heure() {
 }
 
 export function EcranTablette({ onAller = () => {} }) {
-  const [appli, setAppli] = useState('roue');
+  const [appli, setAppli] = useState('jeux');
   const contenu = useRef(null);
   const courante = APPLIS.find((a) => a.id === appli);
   return (
@@ -91,7 +87,7 @@ export function EcranTablette({ onAller = () => {} }) {
       <div ref={contenu} className="flex min-h-0 flex-1 flex-col overflow-y-auto px-5 py-4">
         {courante.rendu({ onAller })}
       </div>
-      <nav aria-label="Applis de la tablette" className="grid shrink-0 grid-cols-4 border-t border-current/15">
+      <nav aria-label="Applis de la tablette" className="grid shrink-0 grid-cols-2 border-t border-current/15">
         {APPLIS.map((a) => (
           <button
             key={a.id}
@@ -167,12 +163,12 @@ export default function Tablette({ ouverte, onFermer, onAller, onAnimationFin })
       aria-hidden={!ouverte}
       aria-label="Tablette"
       className={cn(
-        'tablette-plein-ecran pointer-events-none fixed inset-0 z-[60] flex items-center justify-center text-[#ebe7de]',
+        'tablette-plein-ecran pointer-events-none fixed inset-y-0 right-0 left-0 z-[60] flex items-center justify-center text-[#ebe7de] lg:left-[17rem] xl:left-[23rem]',
       )}
     >
       <div
         className={cn(
-          'pointer-events-auto relative flex h-[min(92svh,820px)] w-[min(88vw,1100px)] flex-col rounded-[2rem] border border-white/20 bg-[#292825] p-2 shadow-[0_24px_100px_rgba(0,0,0,0.8),inset_0_1px_1px_rgba(255,255,255,0.18)] sm:rounded-[2.5rem] sm:p-3',
+          'pointer-events-auto relative flex h-[min(92svh,820px)] w-[min(88vw,1100px)] max-w-[1100px] flex-col rounded-[2rem] border border-white/20 bg-[#292825] p-2 shadow-[0_24px_100px_rgba(0,0,0,0.8),inset_0_1px_1px_rgba(255,255,255,0.18)] sm:rounded-[2.5rem] sm:p-3 lg:w-[calc(100vw-19rem)] xl:w-[calc(100vw-25rem)]',
           !reduire && ouverte && 'tablette-plein-ecran--animation',
           !reduire && !ouverte && 'tablette-plein-ecran--rangement',
           !ouverte && 'pointer-events-none',

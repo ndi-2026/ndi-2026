@@ -15,6 +15,39 @@ front + back + base de données, déployée sur une seule URL.
 > [docs/01-installation.md](docs/01-installation.md) (à faire avant la nuit), [docs/02-workflow-git.md](docs/02-workflow-git.md).
 > Les fichiers de `docs/` sont courts : on peut les coller tels quels sur Discord.
 
+## Défi CESI — Mascotte
+
+**Site :** https://web-dev-e7e61df7.up.railway.app/
+
+**Le concept.** Unit-46 est le robot conservateur du musée : guide dans le couloir, croupier aux tables de jeu.
+Il prend la parole à des moments précis du jeu, répond aux questions dans le chat (modèle d'IA de l'équipe, avec des
+répliques écrites de secours) et réagit quand on clique sur lui. Son humeur suit la collection : chaleureux au début,
+de plus en plus froid, puis hostile, jusqu'à chasser le joueur quand toutes les cartes sont obtenues. Pour ne pas
+noyer l'écran, il ne commente jamais un résultat et ne répète pas un message déjà dit (une fois par table et par salle).
+
+**Situations déclenchantes, et comment les reproduire**
+
+1. **Arriver à une table** : menu titre › Jeux. Le croupier accueille le joueur selon sa situation (jetons, mode jury,
+   collection). Changer d'onglet (Machine à sous, Blackjack) : nouvel accueil.
+2. **Lancer un jeu** : « Lancer » à la roue. Unit-46 annonce « Rien ne va plus » et sursaute.
+3. **Blocage, plus de jetons** : sans le mode jury, jouer dix parties (un jeton chacune). Le bouton se grise ; en
+   passant à une autre table, le croupier explique qu'il faut attendre la recharge (un jeton par minute).
+4. **Entrer dans une salle** : « Entrer dans le musée », puis passer une porte. Le guide présente chaque salle.
+5. **Changement d'humeur** : Options › Collection › Débloquer toutes les cartes, puis revenir aux Jeux ou dans le
+   musée. Unit-46 devient hostile, le croupier se dessine fâché.
+6. **Lui parler, cliquer sur lui** : écrire dans le chat ; cliquer sur le robot (bavardage de robot, ou une fois sur
+   dix un « hee-hee » dansé).
+7. **Erreur du modèle d'IA** : si le serveur du modèle est injoignable ou trop lent, le statut passe à « hors ligne »
+   et Unit-46 répond par une réplique écrite. Le chat ne bloque jamais.
+
+Inactivité : Unit-46 ne réagit pas quand le joueur ne fait rien ; il ne parle que lorsque le jeu bouge.
+
+**Régler ou couper l'intrusion.** Unit-46 n'a pas de réglage d'intrusion et ne peut pas être coupé : il est un
+élément central de l'histoire (son humeur et ses messages mènent à la révélation finale), le retirer casserait le
+scénario. L'intrusion est limitée par conception : un seul message automatique par table et par salle (mémorisé pour
+l'onglet), aucun commentaire sur les résultats, chat réductible (bouton « Réduire » sur petit écran), historique du
+chat conservé au rechargement, et son coupé partout avec la touche M. Pas de bonus.
+
 ## Démarrer en 5 minutes
 
 Prérequis : **Node 22.12 ou plus** (`node -v` pour vérifier, sinon [nodejs.org](https://nodejs.org) version LTS) et Git.

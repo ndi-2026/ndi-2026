@@ -122,6 +122,7 @@ export default function Roue({ compact = false, croupier = false, className }) {
       {croupier && (
         <Robot
           croupier
+          vivant
           enervee={croupierEnerve(cartes, oeuvres)}
           parle={ecrit > 0}
           anime={!reduire}
@@ -238,7 +239,7 @@ export default function Roue({ compact = false, croupier = false, className }) {
           size="lg"
           onClick={tourner}
           disabled={!peutJouer}
-          className="min-w-52 rounded-full border border-[#6b5220] bg-[#ebe7de] font-mono tracking-wide text-[#0f0f0e] hover:bg-white"
+          className="min-w-52 rounded-full border border-[#6b5220] bg-[#ebe7de] font-mono tracking-wide text-[#0f0f0e] transition-[transform,background-color] duration-150 hover:-translate-y-px hover:bg-white active:translate-y-0 active:scale-95"
         >
           {complete
             ? 'Collection complète'

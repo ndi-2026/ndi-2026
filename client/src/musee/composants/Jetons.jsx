@@ -21,6 +21,7 @@ export default function Jetons({ className }) {
   const jetons = useMusee((s) => s.jetons);
   const depuis = useMusee((s) => s.depuis);
   const jury = useMusee((s) => s.jury);
+  const reduire = useMusee((s) => s.reduireEffets);
   const [maintenant, setMaintenant] = useState(Date.now());
 
   useEffect(() => {
@@ -44,7 +45,10 @@ export default function Jetons({ className }) {
       ) : (
         <>
           <span>
-            <span className="text-sm font-medium">{jetons}</span>
+            {/* Le compteur saute à chaque jeton dépensé ou regagné. */}
+            <span key={jetons} className={cn('inline-block text-sm font-medium', !reduire && 'anim-bosse')}>
+              {jetons}
+            </span>
             <span className="opacity-70">/{reglesRoue.jetonsMax}</span>
             <span className="sr-only"> jetons</span>
           </span>

@@ -205,7 +205,10 @@ function imageEnCache(e) {
   return c;
 }
 
-export function rendreNova(g, t, { enervee = false, croupier = false, parle = false, anime = true } = {}) {
+// salut : le bras droit fait coucou. regardX / regardY (-1, 0 ou 1) : les yeux suivent quelque chose.
+export function rendreNova(g, t, {
+  enervee = false, croupier = false, parle = false, anime = true, salut = false, regardX = 0, regardY = 0,
+} = {}) {
   if (!anime) t = 0;
   const flotte = anime ? Math.round(Math.sin(t / 520) * 2) : 0;
   const cycle = t % 6200;
@@ -221,10 +224,10 @@ export function rendreNova(g, t, { enervee = false, croupier = false, parle = fa
     oreille: anime && t % 4300 < 260 && Math.floor(t / 65) % 2 ? 1 : 0,
     pulse: anime ? [0, 1, 2, 1][Math.floor(t / 380) % 4] : 1,
     flamme: anime ? 1 + (Math.floor(t / 90) % 3) : 2,
-    salut: 0,
+    salut: anime && salut ? 1 + (Math.floor(t / 170) % 2) : 0,
     bouche: parle && Math.floor(t / 140) % 2 === 0,
-    regardX: 0,
-    regardY: 0,
+    regardX: anime ? regardX : 0,
+    regardY: anime ? regardY : 0,
   };
 
   g.clearRect(0, 0, W, H + 8);

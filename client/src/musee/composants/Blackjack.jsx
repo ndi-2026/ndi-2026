@@ -22,14 +22,17 @@ import TableCasino, { BOUTON_CASINO, BOUTON_LAITON, LAITON, LAITON_CLAIR, TAPIS 
 const NOMS_RANGS = { A: 'as', V: 'valet', D: 'dame', R: 'roi' };
 const CARTE = 'flex h-20 w-14 shrink-0 rounded-lg shadow-md sm:h-24 sm:w-16';
 
-function CarteJeu({ carte, cachee = false }) {
+// anim : 'donne' (glisse du sabot), 'retourne' (la carte cachée se révèle) ou rien. delai : ordre de la donne.
+function CarteJeu({ carte, cachee = false, anim, delai = 0 }) {
+  const classeAnim = anim === 'retourne' ? 'anim-retourne' : anim === 'donne' ? 'anim-donne' : null;
+  const style = { '--delai': `${delai}ms` };
   if (cachee) {
     return (
       <div
         role="img"
         aria-label="Carte face cachée"
-        className={cn(CARTE, 'items-center justify-center border-2 text-2xl')}
-        style={{ backgroundColor: TAPIS, borderColor: LAITON, color: LAITON_CLAIR }}
+        className={cn(CARTE, 'items-center justify-center border-2 text-2xl', classeAnim)}
+        style={{ ...style, backgroundColor: TAPIS, borderColor: LAITON, color: LAITON_CLAIR }}
       >
         <span aria-hidden>♠</span>
       </div>
@@ -40,8 +43,12 @@ function CarteJeu({ carte, cachee = false }) {
     <div
       role="img"
       aria-label={`${NOMS_RANGS[carte.rang] ?? carte.rang} de ${couleur.nom}`}
-      className={cn(CARTE, 'flex-col justify-between border border-black/15 bg-[#f5f2ea] p-1.5 font-mono sm:p-2')}
-      style={{ color: couleur.rouge ? '#b43232' : '#242320' }}
+      className={cn(
+        CARTE,
+        'flex-col justify-between border border-black/15 bg-[#f5f2ea] p-1.5 font-mono sm:p-2',
+        classeAnim,
+      )}
+      style={{ ...style, color: couleur.rouge ? '#b43232' : '#242320' }}
     >
       <span aria-hidden className="text-sm leading-none font-bold sm:text-base">
         {carte.rang}
@@ -57,8 +64,9 @@ function CarteJeu({ carte, cachee = false }) {
 }
 
 // Une main posée sur la table, avec son total. cacherDeuxieme : la carte cachée du croupier pendant le tour du joueur
-// (seul le total de la carte visible est alors affiché).
-function Main({ titre, cartes, cacherDeuxieme = false }) {
+// (seul le total de la carte visible est alors affiché). premiere : 0 pour le joueur, 1 pour le croupier (ordre de la
+// donne : joueur, croupier, joueur, croupier). anime : false si « réduire les effets ».
+function Main({ titre, cartes, manche, cacherDeuxieme = false, premiere = 0, anime = true }) {
   const visibles = cacherDeuxieme ? cartes.slice(0, 1) : cartes;
   let total = '—';
   if (visibles.length) {
@@ -73,7 +81,14 @@ function Main({ titre, cartes, cacherDeuxieme = false }) {
       </div>
       <div className="flex min-h-20 flex-1 items-center gap-2 overflow-x-auto sm:min-h-24">
         {cartes.map((c, i) => (
-          <CarteJeu key={c.id} carte={c} cachee={cacherDeuxieme && i === 1} />
+          <CarteJeu
+            key={`${manche}-${c.id}-${cacherDeuxieme && i === 1 ? 'dos' : 'face'}`}
+            carte={c}
+            cachee={cacherDeuxieme && i === 1}
+            anim={!anime ? null : premiere === 1 && i === 1 && !cacherDeuxieme ? 'retourne' : 'donne'}
+            // Donne : 2 cartes chacun en alternance ; ensuite les cartes tirées arrivent l'une après l'autre.
+            delai={i < 2 ? (i * 2 + premiere) * 140 : premiere === 1 ? 300 + (i - 2) * 320 : 0}
+          />
         ))}
         {cartes.length === 0 && <span className="font-mono text-xs opacity-50">En attente de la donne</span>}
       </div>
@@ -93,6 +108,7 @@ export default function Blackjack({ croupier = false }) {
   const [phase, setPhase] = useState('repos'); // 'repos' | 'joueur' (le joueur tire ou reste) | 'terminee'
   const [message, setMessage] = useState('Mise : 1 jeton. Victoire : une carte. Égalité : mise rendue.');
   const [carteGagnee, setCarteGagnee] = useState(null);
+  const [manche, setManche] = useState(0); // numéro de la main : les cartes d'une nouvelle donne rejouent leur arrivée
 
   const collectionComplete = cartes.length >= oeuvres.length;
   const enManche = phase === 'joueur';
@@ -144,6 +160,7 @@ export default function Blackjack({ croupier = false }) {
     mainDuCroupier.push(pioche.pop());
 
     setCarteGagnee(null);
+    setManche((m) => m + 1);
     setMainJoueur(joueur);
     setMainCroupier(mainDuCroupier);
     setPaquet(pioche);
@@ -204,9 +221,16 @@ export default function Blackjack({ croupier = false }) {
         className="flex flex-1 flex-col gap-2 rounded-xl border bg-[#0d2b21] p-2"
         style={{ borderColor: `${LAITON}4d` }}
       >
-        <Main titre="Croupier" cartes={mainCroupier} cacherDeuxieme={enManche} />
+        <Main
+          titre="Croupier"
+          cartes={mainCroupier}
+          cacherDeuxieme={enManche}
+          premiere={1}
+          manche={manche}
+          anime={!reduire}
+        />
         <div className="border-t border-dashed border-white/15" />
-        <Main titre="Ta main" cartes={mainJoueur} />
+        <Main titre="Ta main" cartes={mainJoueur} manche={manche} anime={!reduire} />
       </div>
 
       {enManche ? (
@@ -230,7 +254,9 @@ export default function Blackjack({ croupier = false }) {
         </Button>
       )}
       <p role="status" aria-live="polite" className="m-0 min-h-5 text-center font-mono text-xs opacity-85">
-        {statut}
+        <span key={statut} className={cn('inline-block', !reduire && (carteGagnee ? 'anim-gain' : 'anim-fondu'))}>
+          {statut}
+        </span>
       </p>
 
       <CartePopup oeuvre={carteGagnee} onFermer={() => setCarteGagnee(null)} reduire={reduire} />

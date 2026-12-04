@@ -1,14 +1,17 @@
 // Écran titre : le site s'ouvre comme un jeu, sur un vieux moniteur cathodique. Pas de landing à faire défiler.
 // Démarrage façon PC de 2006 (une fois par session) → « Appuyez sur Entrée » → menu au clavier ou à la souris.
 // Menu : Entrer dans le musée (une seule sauvegarde), Jeux (accès direct), Options (effets, son, mode jury), À propos, Crédits.
-// Tout tient dans l'écran ; « réduire les effets » coupe l'allumage, le scintillement et le balayage.
+// Tout tient dans l'écran ; « réduire les effets » coupe l'allumage, le scintillement, le balayage et les animations.
+// Plus le joueur a de cartes, plus l'écran se dérègle (Glitch.jsx : sursauts, aberration, pluie Matrix).
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 import { equipe } from '@/data/equipe.js';
+import Glitch, { TexteGlitch } from '@/musee/composants/Glitch.jsx';
 import Jeux from '@/musee/composants/Jeux.jsx';
 import Chat from '@/musee/mascotte/Chat.jsx';
 import { annonceCroupier } from '@/musee/mascotte/mascotteApi.js';
+import { reagir } from '@/musee/mascotte/reactions.js';
 import Robot from '@/musee/mascotte/Robot.jsx';
 import { actions, oeuvres, sections, useMusee } from '@/musee/store.js';
 
@@ -105,8 +108,12 @@ function Ajuste({ children }) {
 
 // Panneaux du menu (à propos, crédits, options), affichés dans l'écran à la place du menu.
 function Panneau({ titre, onRetour, children }) {
+  const reduire = useMusee((s) => s.reduireEffets);
   return (
-    <section aria-label={titre} className="flex min-h-0 w-full text-left max-w-[110cqmin] flex-col gap-[2cqmin]">
+    <section
+      aria-label={titre}
+      className={cn('flex min-h-0 w-full max-w-[110cqmin] flex-col gap-[2cqmin] text-left', !reduire && 'anim-zap')}
+    >
       <h2 className="m-0 font-pixel text-[5.5cqmin] leading-none font-normal tracking-wide uppercase">{titre}</h2>
       <div className="min-h-0 flex-1 overflow-y-auto pr-2 font-mono text-[max(13px,2.6cqmin)] leading-relaxed [text-shadow:none] opacity-90">
         {children}
@@ -233,6 +240,14 @@ export default function Home() {
     if (phase === 'menu' && !panneau) menuRef.current?.querySelectorAll('button')[choix]?.focus();
   }, [phase, panneau, choix]);
 
+  // Niveau de dérèglement de l'écran : la part des cartes obtenues.
+  const niveau = cartes.length / oeuvres.length;
+
+  // Unit-46 salue quand le menu apparaît.
+  useEffect(() => {
+    if (phase === 'menu' && panneau === null) reagir('salut');
+  }, [phase, panneau]);
+
   const finDemarrage = () => {
     noterDemarre();
     setPhase((p) => (p === 'demarrage' ? 'titre' : p));
@@ -254,199 +269,222 @@ export default function Home() {
             {phase === 'demarrage' ? (
               <Demarrage reduire={reduire} onFini={finDemarrage} />
             ) : (
-              <div className="relative z-[1] flex h-full flex-col items-center px-[5cqmin] py-[4cqmin]">
-                {/* Ligne d'état */}
-                <div className="flex w-full justify-between font-pixel text-[max(12px,3.2cqmin)] uppercase opacity-60">
-                  <span>Musée-OS 20.06</span>
-                  <span className="max-sm:hidden">Salles I–VIII · {oeuvres.length} œuvres</span>
-                </div>
+              <Glitch niveau={niveau} actif={!reduire} className="z-[1] h-full">
+                <div className="relative flex h-full flex-col items-center px-[5cqmin] py-[4cqmin]">
+                  {/* Ligne d'état */}
+                  <div className="flex w-full justify-between font-pixel text-[max(12px,3.2cqmin)] uppercase opacity-60">
+                    <span>Musée-OS 20.06</span>
+                    <span className="max-sm:hidden">Salles I–VIII · {oeuvres.length} œuvres</span>
+                  </div>
 
-                <div className="flex min-h-0 w-full flex-1 flex-col items-center justify-center gap-[2.4cqmin] text-center">
-                  {panneau === null && (
-                    <>
-                      <Robot className="w-[16cqmin] shrink-0 text-[#ece4cf]" anime={!reduire} />
-                      <h1 className="m-0 font-pixel text-[clamp(26px,8cqmin,88px)] leading-[0.9] font-normal tracking-wide uppercase">
-                        Musée des réussites
-                        <br />
-                        de l’Humanité
-                      </h1>
-                      <p className="m-0 flex items-center gap-[1.5cqmin] font-pixel text-[4.4cqmin]">
-                        <span>2006</span>
-                        <span aria-hidden className="h-px w-[18cqmin] bg-current opacity-50" />
-                        <span className="text-[var(--signal)] [text-shadow:0_0_8px_rgb(228_37_63/0.6)]">2046</span>
-                      </p>
-                    </>
-                  )}
+                  <div className="flex min-h-0 w-full flex-1 flex-col items-center justify-center gap-[2.4cqmin] text-center">
+                    {panneau === null && (
+                      <>
+                        <Robot
+                          vivant
+                          alerte={niveau}
+                          className={cn('w-[16cqmin] shrink-0 text-[#ece4cf]', !reduire && 'anim-monte')}
+                          anime={!reduire}
+                        />
+                        <h1 className="m-0 font-pixel text-[clamp(26px,8cqmin,88px)] leading-[0.9] font-normal tracking-wide uppercase">
+                          <TexteGlitch texte="Musée des réussites" niveau={niveau} actif={!reduire} />
+                          <br />
+                          <TexteGlitch texte="de l’Humanité" niveau={niveau} actif={!reduire} />
+                        </h1>
+                        <p className="m-0 flex items-center gap-[1.5cqmin] font-pixel text-[4.4cqmin]">
+                          <span>2006</span>
+                          <span aria-hidden className="h-px w-[18cqmin] bg-current opacity-50" />
+                          <span className="text-[var(--signal)] [text-shadow:0_0_8px_rgb(228_37_63/0.6)]">2046</span>
+                        </p>
+                      </>
+                    )}
 
-                  {phase === 'titre' && (
-                    <button
-                      type="button"
-                      autoFocus
-                      onClick={() => setPhase('menu')}
-                      className="mt-[3cqmin] font-pixel text-[4.6cqmin] uppercase focus-visible:outline-none"
-                    >
-                      <span className={cn(!reduire && '[animation:clignote_1.2s_steps(1)_infinite]')}>
-                        Appuyez sur Entrée
-                      </span>
-                    </button>
-                  )}
+                    {phase === 'titre' && (
+                      <button
+                        type="button"
+                        autoFocus
+                        onClick={() => setPhase('menu')}
+                        className="mt-[3cqmin] font-pixel text-[4.6cqmin] uppercase focus-visible:outline-none"
+                      >
+                        <span className={cn(!reduire && '[animation:clignote_1.2s_steps(1)_infinite]')}>
+                          Appuyez sur Entrée
+                        </span>
+                      </button>
+                    )}
 
-                  {phase === 'menu' && panneau === null && (
-                    <nav aria-label="Menu principal" className="mt-[1cqmin]">
-                      <ul ref={menuRef} className="m-0 grid gap-0 p-0 text-left">
-                        {entrees.map((e, i) => (
-                          <li key={e.id} className="list-none">
+                    {phase === 'menu' && panneau === null && (
+                      <nav aria-label="Menu principal" className="mt-[1cqmin]">
+                        <ul ref={menuRef} className="m-0 grid gap-0 p-0 text-left">
+                          {entrees.map((e, i) => (
+                            <li
+                              key={e.id}
+                              className={cn('list-none', !reduire && 'anim-monte')}
+                              style={{ '--delai': `${80 + i * 70}ms` }}
+                            >
+                              <button
+                                type="button"
+                                onMouseEnter={() => setChoix(i)}
+                                onFocus={() => setChoix(i)}
+                                onClick={e.faire}
+                                className="group flex items-baseline gap-[1.5cqmin] font-pixel text-[max(17px,4.4cqmin)] uppercase focus-visible:outline-none"
+                              >
+                                <span
+                                  aria-hidden
+                                  className={cn('w-[2.5cqmin]', choix !== i && 'invisible', !reduire && 'anim-pointe')}
+                                >
+                                  ▶
+                                </span>
+                                <span
+                                  className={cn(
+                                    choix === i
+                                      ? 'bg-[#ece4cf] px-[1cqmin] text-[#0d0c0b] [text-shadow:none]'
+                                      : 'px-[1cqmin]',
+                                  )}
+                                >
+                                  {e.label}
+                                </span>
+                                {e.detail && <span className="text-[max(12px,3.2cqmin)] opacity-75">{e.detail}</span>}
+                              </button>
+                            </li>
+                          ))}
+                        </ul>
+                      </nav>
+                    )}
+
+                    {panneau === 'jeu' && (
+                      <section
+                        aria-label="Salle de jeu"
+                        className={cn(
+                          'flex h-full min-h-0 w-full max-w-[160cqmin] flex-col gap-[2cqmin]',
+                          !reduire && 'anim-zap',
+                        )}
+                      >
+                        <div className="flex w-full flex-wrap items-end justify-between gap-x-6 gap-y-2 text-left">
+                          <div>
+                            <p className="m-0 font-pixel text-[max(12px,3.2cqmin)] text-[var(--signal)] uppercase">
+                              Salle de jeu
+                            </p>
+                            <h2 className="m-0 font-pixel text-[max(20px,5.5cqmin)] leading-none font-normal uppercase">
+                              <TexteGlitch texte="Jeux" niveau={niveau} actif={!reduire} />
+                            </h2>
+                          </div>
+                          <div className="flex items-center gap-5 font-pixel text-[max(15px,3.8cqmin)] uppercase">
+                            <span className="opacity-60">
+                              {cartes.length}/{oeuvres.length} cartes
+                            </span>
                             <button
                               type="button"
-                              onMouseEnter={() => setChoix(i)}
-                              onFocus={() => setChoix(i)}
-                              onClick={e.faire}
-                              className="group flex items-baseline gap-[1.5cqmin] font-pixel text-[max(17px,4.4cqmin)] uppercase focus-visible:outline-none"
+                              onClick={() => setPanneau(null)}
+                              className="font-pixel uppercase hover:underline focus-visible:outline-1 focus-visible:outline-current"
                             >
-                              <span aria-hidden className={cn('w-[2.5cqmin]', choix !== i && 'invisible')}>
-                                ▶
-                              </span>
-                              <span
-                                className={cn(
-                                  choix === i
-                                    ? 'bg-[#ece4cf] px-[1cqmin] text-[#0d0c0b] [text-shadow:none]'
-                                    : 'px-[1cqmin]',
-                                )}
-                              >
-                                {e.label}
-                              </span>
-                              {e.detail && <span className="text-[max(12px,3.2cqmin)] opacity-75">{e.detail}</span>}
+                              [Échap] Menu
                             </button>
-                          </li>
-                        ))}
-                      </ul>
-                    </nav>
-                  )}
-
-                  {panneau === 'jeu' && (
-                    <section
-                      aria-label="Salle de jeu"
-                      className="flex h-full min-h-0 w-full max-w-[160cqmin] flex-col gap-[2cqmin]"
-                    >
-                      <div className="flex w-full flex-wrap items-end justify-between gap-x-6 gap-y-2 text-left">
-                        <div>
-                          <p className="m-0 font-pixel text-[max(12px,3.2cqmin)] text-[var(--signal)] uppercase">
-                            Salle de jeu
-                          </p>
-                          <h2 className="m-0 font-pixel text-[max(20px,5.5cqmin)] leading-none font-normal uppercase">
-                            Jeux
-                          </h2>
+                          </div>
                         </div>
-                        <div className="flex items-center gap-5 font-pixel text-[max(15px,3.8cqmin)] uppercase">
-                          <span className="opacity-60">
-                            {cartes.length}/{oeuvres.length} cartes
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() => setPanneau(null)}
-                            className="font-pixel uppercase hover:underline focus-visible:outline-1 focus-visible:outline-current"
+                        {/* Le croupier est un chat (à gauche), la table à droite. La carte gagnée s'ouvre en plein écran. */}
+                        <div className="grid min-h-0 w-full flex-1 grid-cols-1 gap-[2.5cqmin] text-left [text-shadow:none] max-md:grid-rows-[minmax(0,1fr)_minmax(14rem,0.8fr)] md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
+                          <Chat croupier sansRobot className="min-h-0 min-w-0 max-md:order-2" />
+                          <div className="flex min-h-0 min-w-0 flex-col max-md:order-1">
+                            <Ajuste>
+                              <Jeux compact croupier className="w-[26rem]" />
+                            </Ajuste>
+                          </div>
+                        </div>
+                      </section>
+                    )}
+
+                    {panneau === 'options' && (
+                      <Panneau titre="Options" onRetour={() => setPanneau(null)}>
+                        <div className="grid gap-1">
+                          <Interrupteur actif={reduire} onBasculer={actions.basculerEffets}>
+                            Réduire les effets (trame, scintillement, animations)
+                          </Interrupteur>
+                          <Interrupteur actif={son} onBasculer={actions.basculerSon}>
+                            Son (bientôt)
+                          </Interrupteur>
+                          <Interrupteur actif={jury} onBasculer={actions.basculerJury}>
+                            Mode jury : jetons illimités
+                          </Interrupteur>
+                          <h3 className="m-0 mt-[2cqmin] font-pixel text-[3.6cqmin] font-normal uppercase opacity-60">
+                            Collection · {cartes.length}/{oeuvres.length} cartes
+                          </h3>
+                          <Action
+                            etiquette="Débloquer"
+                            onFaire={actions.debloquerCartes}
+                            desactive={cartes.length === oeuvres.length}
                           >
-                            [Échap] Menu
-                          </button>
+                            Débloquer toutes les cartes
+                          </Action>
+                          <Action
+                            etiquette="Effacer"
+                            onFaire={actions.effacerCartes}
+                            confirmer
+                            desactive={!cartes.length}
+                          >
+                            Effacer toutes les cartes (jetons et visite gardés)
+                          </Action>
                         </div>
-                      </div>
-                      {/* Le croupier est un chat (à gauche), la table à droite. La carte gagnée s'ouvre en plein écran. */}
-                      <div className="grid min-h-0 w-full flex-1 grid-cols-1 gap-[2.5cqmin] text-left [text-shadow:none] max-md:grid-rows-[minmax(0,1fr)_minmax(14rem,0.8fr)] md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
-                        <Chat croupier className="min-h-0 min-w-0 max-md:order-2" />
-                        <div className="flex min-h-0 min-w-0 flex-col max-md:order-1">
-                          <Ajuste>
-                            <Jeux compact croupier className="w-[26rem]" />
-                          </Ajuste>
-                        </div>
-                      </div>
-                    </section>
-                  )}
+                      </Panneau>
+                    )}
 
-                  {panneau === 'options' && (
-                    <Panneau titre="Options" onRetour={() => setPanneau(null)}>
-                      <div className="grid gap-1">
-                        <Interrupteur actif={reduire} onBasculer={actions.basculerEffets}>
-                          Réduire les effets (trame, scintillement, animations)
-                        </Interrupteur>
-                        <Interrupteur actif={son} onBasculer={actions.basculerSon}>
-                          Son (bientôt)
-                        </Interrupteur>
-                        <Interrupteur actif={jury} onBasculer={actions.basculerJury}>
-                          Mode jury : jetons illimités
-                        </Interrupteur>
-                        <h3 className="m-0 mt-[2cqmin] font-pixel text-[3.6cqmin] font-normal uppercase opacity-60">
-                          Collection · {cartes.length}/{oeuvres.length} cartes
-                        </h3>
-                        <Action
-                          etiquette="Débloquer"
-                          onFaire={actions.debloquerCartes}
-                          desactive={cartes.length === oeuvres.length}
-                        >
-                          Débloquer toutes les cartes
-                        </Action>
-                        <Action etiquette="Effacer" onFaire={actions.effacerCartes} confirmer desactive={!cartes.length}>
-                          Effacer toutes les cartes (jetons et visite gardés)
-                        </Action>
-                      </div>
-                    </Panneau>
-                  )}
+                    {panneau === 'apropos' && (
+                      <Panneau titre="À propos" onRetour={() => setPanneau(null)}>
+                        <p className="m-0">
+                          Un couloir, huit salles, quarante ans d’inventions, de 2006 à 2046. Au début, on parle de
+                          vélos partagés et de climat. Au fond, presque seulement de machines. Le conservateur, Unit-46,
+                          connaît très bien la fin : il vient de 2046.
+                        </p>
+                        <p className="mb-0">
+                          La roue est volontairement addictive : jetons, raretés, cartes qui tombent une à une. Ce sont
+                          les ressorts qui retiennent notre attention en ligne, et l’histoire du musée se cache
+                          derrière.
+                        </p>
+                        <p className="mb-0">
+                          Tout se joue au clavier. Les œuvres sont du texte, lisibles par un lecteur d’écran.{' '}
+                          <Link to="/a-propos" className="text-current underline">
+                            Tout lire
+                          </Link>
+                        </p>
+                      </Panneau>
+                    )}
 
-                  {panneau === 'apropos' && (
-                    <Panneau titre="À propos" onRetour={() => setPanneau(null)}>
-                      <p className="m-0">
-                        Un couloir, huit salles, quarante ans d’inventions, de 2006 à 2046. Au début, on parle de vélos
-                        partagés et de climat. Au fond, presque seulement de machines. Le conservateur, Unit-46, connaît
-                        très bien la fin : il vient de 2046.
-                      </p>
-                      <p className="mb-0">
-                        La roue est volontairement addictive : jetons, raretés, cartes qui tombent une à une. Ce sont
-                        les ressorts qui retiennent notre attention en ligne, et l’histoire du musée se cache derrière.
-                      </p>
-                      <p className="mb-0">
-                        Tout se joue au clavier. Les œuvres sont du texte, lisibles par un lecteur d’écran.{' '}
-                        <Link to="/a-propos" className="text-current underline">
-                          Tout lire
-                        </Link>
-                      </p>
-                    </Panneau>
-                  )}
+                    {panneau === 'credits' && (
+                      <Panneau titre="Crédits" onRetour={() => setPanneau(null)}>
+                        <p className="m-0">Nuit de l’Info 2026 · Équipe de l’USMB</p>
+                        <ul className="mt-3 mb-0 grid gap-0.5 p-0">
+                          {equipe.map((p) => (
+                            <li key={p.prenom} className="flex list-none justify-between gap-4">
+                              <span>{p.prenom}</span>
+                              <span className="opacity-60">{p.niveau}</span>
+                            </li>
+                          ))}
+                        </ul>
+                        <p className="mb-0">
+                          <Link to="/equipe" className="text-current underline">
+                            L’équipe
+                          </Link>{' '}
+                          ·{' '}
+                          <Link to="/composants" className="text-current underline">
+                            Composants
+                          </Link>{' '}
+                          ·{' '}
+                          <Link to="/exemple" className="text-current underline">
+                            Exemple API
+                          </Link>
+                        </p>
+                      </Panneau>
+                    )}
+                  </div>
 
-                  {panneau === 'credits' && (
-                    <Panneau titre="Crédits" onRetour={() => setPanneau(null)}>
-                      <p className="m-0">Nuit de l’Info 2026 · Équipe de l’USMB</p>
-                      <ul className="mt-3 mb-0 grid gap-0.5 p-0">
-                        {equipe.map((p) => (
-                          <li key={p.prenom} className="flex list-none justify-between gap-4">
-                            <span>{p.prenom}</span>
-                            <span className="opacity-60">{p.niveau}</span>
-                          </li>
-                        ))}
-                      </ul>
-                      <p className="mb-0">
-                        <Link to="/equipe" className="text-current underline">
-                          L’équipe
-                        </Link>{' '}
-                        ·{' '}
-                        <Link to="/composants" className="text-current underline">
-                          Composants
-                        </Link>{' '}
-                        ·{' '}
-                        <Link to="/exemple" className="text-current underline">
-                          Exemple API
-                        </Link>
-                      </p>
-                    </Panneau>
-                  )}
+                  {/* Bas d'écran */}
+                  <div className="flex w-full flex-wrap justify-between gap-x-6 font-pixel text-[max(12px,3.2cqmin)] uppercase opacity-60">
+                    <span className="max-sm:hidden">
+                      {phase === 'menu' && !panneau ? '↑ ↓ choisir · Entrée valider' : ' '}
+                    </span>
+                    <span>© 2026 Équipe USMB · Nuit de l’Info</span>
+                  </div>
                 </div>
-
-                {/* Bas d'écran */}
-                <div className="flex w-full flex-wrap justify-between gap-x-6 font-pixel text-[max(12px,3.2cqmin)] uppercase opacity-60">
-                  <span className="max-sm:hidden">
-                    {phase === 'menu' && !panneau ? '↑ ↓ choisir · Entrée valider' : ' '}
-                  </span>
-                  <span>© 2026 Équipe USMB · Nuit de l’Info</span>
-                </div>
-              </div>
+              </Glitch>
             )}
           </main>
         </div>

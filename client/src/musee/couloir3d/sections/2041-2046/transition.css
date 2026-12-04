@@ -1,0 +1,34 @@
+/* 2041–2046 : transition « scan d'identification » (voir transition.jsx). Classes préfixées scn-. */
+.scn { position: fixed; inset: 0; display: grid; place-items: center; pointer-events: none; overflow: hidden;
+  background: #0b0b0f; font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; color: #e8e2e0; }
+
+/* Faisceau : une ligne rouge vive avec une traîne au-dessus. */
+.scn-faisceau { position: absolute; left: 0; right: 0; height: 3px; background: #ff3b2f;
+  box-shadow: 0 0 18px 4px rgba(255, 59, 47, .65), 0 -60px 80px rgba(255, 59, 47, .12); }
+
+/* Réticule : quatre coins rouges autour du centre, qui se resserrent au verrouillage. */
+.scn-reticule { position: absolute; width: min(540px, 82vw); height: min(470px, 68vh);
+  transition: transform .25s cubic-bezier(.2, .9, .3, 1.3); }
+.scn-reticule i { position: absolute; width: 34px; height: 34px; border: 3px solid #ff3b2f; }
+.scn-reticule i:nth-child(1) { top: 0; left: 0; border-right: 0; border-bottom: 0; }
+.scn-reticule i:nth-child(2) { top: 0; right: 0; border-left: 0; border-bottom: 0; }
+.scn-reticule i:nth-child(3) { bottom: 0; left: 0; border-right: 0; border-top: 0; }
+.scn-reticule i:nth-child(4) { bottom: 0; right: 0; border-left: 0; border-top: 0; }
+.scn-verrouille { transform: scale(.82); }
+
+.scn-boite { position: relative; display: flex; flex-direction: column; align-items: center; gap: 14px;
+  width: min(560px, 86vw); text-align: center; }
+.scn-entete { font-size: 12px; letter-spacing: .18em; color: #b3261e; }
+.scn-annee { font-size: clamp(56px, 11vw, 112px); font-weight: 800; line-height: 1; color: #ff3b2f;
+  font-variant-numeric: tabular-nums; letter-spacing: -.02em; text-shadow: 0 0 28px rgba(255, 59, 47, .5); }
+.scn-journal { min-height: 4.8em; font-size: clamp(14px, 1.8vw, 18px); line-height: 1.6; text-align: left; }
+.scn-journal div { transition: opacity .12s; }
+
+/* Tampon « ACCÈS ACCORDÉ » : tombe de plus haut, légèrement de travers. */
+.scn-acces { padding: 6px 18px; border: 3px solid #ff3b2f; color: #ff3b2f; font-size: clamp(20px, 3vw, 30px);
+  font-weight: 800; letter-spacing: .2em; transform: rotate(-4deg) scale(1.6); transition: transform .18s ease-in; }
+.scn-tamponne { transform: rotate(-4deg) scale(1); }
+
+@media (prefers-reduced-motion: reduce) {
+  .scn-acces, .scn-tamponne { transform: none; transition: none; }
+}

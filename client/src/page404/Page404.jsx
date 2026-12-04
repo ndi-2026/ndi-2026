@@ -164,58 +164,84 @@ export default function Page404() {
                   </span>
                 </div>
 
-                {/* Titre */}
-                <header className="zone-titre min-w-0">
-                  <p
-                    style={{ '--delai': '650ms' }}
-                    className={cn(
-                      'm-0 inline-block border border-current px-2 font-pixel text-[clamp(13px,1.4vw,20px)] tracking-[0.2em] text-[var(--signal)] uppercase [text-shadow:0_0_8px_rgb(255_59_78/0.6)]',
-                      !reduire && 'anim-monte',
-                    )}
-                  >
-                    Erreur 404
-                  </p>
-                  <h1
-                    style={{ '--delai': '740ms' }}
-                    className={cn(
-                      'titre-404 m-0 mt-2 font-pixel leading-[0.92] font-normal uppercase',
-                      !reduire && 'anim-monte',
-                    )}
-                  >
-                    <TexteGlitch texte="Vous vous êtes perdu" niveau={niveau} actif={!reduire} />{' '}
-                    <span className="opacity-70">
-                      <TexteGlitch texte="dans le néant d’internet" niveau={niveau} actif={!reduire} />
-                    </span>
-                  </h1>
-                  <p
-                    style={{ '--delai': '830ms' }}
-                    className={cn(
-                      'm-0 mt-3 truncate font-mono text-[clamp(11px,1vw,14px)] opacity-60 [text-shadow:none] max-md:hidden',
-                      !reduire && 'anim-monte',
-                    )}
-                  >
-                    &gt; GET {chemin} · aucune salle à cette adresse
-                  </p>
-                </header>
-
-                {/* Unit-46 et sa bulle */}
-                <div
-                  style={{ '--delai': '920ms' }}
-                  className={cn('zone-robot flex min-h-0 items-end gap-3 md:gap-5', !reduire && 'anim-monte')}
-                >
-                  <Robot
-                    vivant
-                    anime={!reduire}
-                    enervee={fache}
-                    parle={parle}
-                    className="robot-404 shrink-0 text-[#ece4cf]"
-                  />
-                  <div className="min-w-0 flex-1 pb-[1vmin]">
-                    <p className="m-0 mb-1 font-pixel text-[clamp(12px,1.2vw,16px)] tracking-widest uppercase opacity-50">
-                      Unit-46 · conservateur
+                {/* Colonne de texte (bureau) : titre, Unit-46 et sorties groupés ; sur mobile, chaque bloc se place seul. */}
+                <div className="zone-texte">
+                  {/* Titre */}
+                  <header className="zone-titre min-w-0">
+                    <p
+                      style={{ '--delai': '650ms' }}
+                      className={cn(
+                        'm-0 inline-block border border-current px-2 font-pixel text-[clamp(13px,1.4vw,20px)] tracking-[0.2em] text-[var(--signal)] uppercase [text-shadow:0_0_8px_rgb(255_59_78/0.6)]',
+                        !reduire && 'anim-monte',
+                      )}
+                    >
+                      Erreur 404
                     </p>
-                    <Bulle texte={replique} reduire={reduire} onEcrit={setParle} />
+                    <h1
+                      style={{ '--delai': '740ms' }}
+                      className={cn(
+                        'titre-404 m-0 mt-2 font-pixel leading-[0.92] font-normal uppercase',
+                        !reduire && 'anim-monte',
+                      )}
+                    >
+                      <TexteGlitch texte="Vous vous êtes perdu" niveau={niveau} actif={!reduire} />{' '}
+                      <span className="opacity-70">
+                        <TexteGlitch texte="dans le néant d’internet" niveau={niveau} actif={!reduire} />
+                      </span>
+                    </h1>
+                    <p
+                      style={{ '--delai': '830ms' }}
+                      className={cn(
+                        'm-0 mt-3 truncate font-mono text-[clamp(11px,1vw,14px)] opacity-60 [text-shadow:none] max-md:hidden',
+                        !reduire && 'anim-monte',
+                      )}
+                    >
+                      &gt; GET {chemin} · aucune salle à cette adresse
+                    </p>
+                  </header>
+
+                  {/* Unit-46 et sa bulle */}
+                  <div
+                    style={{ '--delai': '920ms' }}
+                    className={cn('zone-robot flex min-h-0 items-center gap-3 md:gap-5', !reduire && 'anim-monte')}
+                  >
+                    <Robot
+                      vivant
+                      anime={!reduire}
+                      enervee={fache}
+                      parle={parle}
+                      className="robot-404 shrink-0 text-[#ece4cf]"
+                    />
+                    <div className="min-w-0 flex-1">
+                      <p className="m-0 mb-1 font-pixel text-[clamp(12px,1.2vw,16px)] tracking-widest uppercase opacity-50">
+                        Unit-46 · conservateur
+                      </p>
+                      <Bulle texte={replique} reduire={reduire} onEcrit={setParle} />
+                    </div>
                   </div>
+
+                  {/* Sorties */}
+                  <nav
+                    aria-label="Sortir de la page 404"
+                    style={{ '--delai': '1010ms' }}
+                    className={cn('zone-actions flex flex-wrap items-center gap-x-5 gap-y-2', !reduire && 'anim-monte')}
+                  >
+                    <a
+                      href="/"
+                      target="_top"
+                      className="inline-flex items-center gap-2 bg-[#ece4cf] no-underline px-3 py-0.5 font-pixel text-[clamp(17px,1.8vw,26px)] text-[#0d0c0b] uppercase [text-shadow:none] hover:bg-transparent hover:text-[#ece4cf] hover:outline-2 hover:outline-[#ece4cf] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ece4cf]"
+                    >
+                      <span aria-hidden>▶</span>
+                      Retour à l’accueil
+                    </a>
+                    <a
+                      href="/musee"
+                      target="_top"
+                      className="font-pixel text-[clamp(16px,1.6vw,24px)] text-[#ece4cf] uppercase no-underline underline-offset-4 hover:underline focus-visible:outline-1 focus-visible:outline-current"
+                    >
+                      Entrer dans le musée
+                    </a>
+                  </nav>
                 </div>
 
                 {/* Le jeu */}
@@ -285,32 +311,9 @@ export default function Page404() {
                   </div>
                 </section>
 
-                {/* Sorties */}
-                <nav
-                  aria-label="Sortir de la page 404"
-                  style={{ '--delai': '1010ms' }}
-                  className={cn('zone-actions flex flex-wrap items-center gap-x-5 gap-y-2', !reduire && 'anim-monte')}
-                >
-                  <a
-                    href="/"
-                    target="_top"
-                    className="inline-flex items-center gap-2 bg-[#ece4cf] no-underline px-3 py-0.5 font-pixel text-[clamp(17px,1.8vw,26px)] text-[#0d0c0b] uppercase [text-shadow:none] hover:bg-transparent hover:text-[#ece4cf] hover:outline-2 hover:outline-[#ece4cf] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ece4cf]"
-                  >
-                    <span aria-hidden>▶</span>
-                    Retour à l’accueil
-                  </a>
-                  <a
-                    href="/musee"
-                    target="_top"
-                    className="font-pixel text-[clamp(16px,1.6vw,24px)] text-[#ece4cf] uppercase no-underline underline-offset-4 hover:underline focus-visible:outline-1 focus-visible:outline-current"
-                  >
-                    Entrer dans le musée
-                  </a>
-                </nav>
-
                 <div className="zone-pied flex justify-between gap-4 font-pixel text-[clamp(12px,1.2vw,17px)] uppercase opacity-50">
                   <span className="max-md:hidden">Souris ou ← → · Espace lancer</span>
-                  <span>© 2026 Équipe USMB · Nuit de l’Info</span>
+                  <span className="max-md:hidden">© 2026 Équipe USMB · Nuit de l’Info</span>
                 </div>
               </div>
             </Glitch>

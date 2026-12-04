@@ -126,7 +126,8 @@ export default function MachineASous({ croupier = false }) {
           actions.validerTirage(resultat);
           setEnCours(false);
           setGain(resultat.rarete);
-          setCarte(resultat.oeuvre);
+          // On laisse voir la combinaison avant d'ouvrir la carte.
+          setTimeout(() => setCarte(resultat.oeuvre), reduire ? 400 : 1300);
         }
       }, arrets[rouleau]);
     });

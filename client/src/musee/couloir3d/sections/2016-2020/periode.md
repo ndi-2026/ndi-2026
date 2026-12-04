@@ -42,6 +42,8 @@ Objets (dans `decor.jsx`), toujours hors de la zone des cadres (murs entre 1,2 e
 - **Confettis** au sol, plus nombreux le long des murs.
 Pas de pièce maîtresse (balançoire, piscine à balles) : l'arche suffit comme photo spot.
 
+**Porte** (`porte.jsx`, 2026-12-04, remplace la porte en bois du moteur) : porte laquée menthe (`#6fd6b4`, plus soutenue que la menthe des confettis pour ne pas griser sous la brume rose) dans l'arche corail, deux panneaux moulurés blancs, chambranle blanc laqué, poignée ronde dorée. Au-dessus, un néon cursif « next post → » à la place de l'enseigne. Au survol, le néon s'intensifie et la porte s'entrouvre sur une lueur rose.
+
 ## Placement des cartes
 
 Ramassé vers l'entrée (`placement.json`) pour que tous les posts soient visibles dès le départ : rien au-delà de z 0.7, la fin du couloir reste à l'arche. Posts par paires face à face (gauche puis droite, dans l'ordre chronologique), sauf à 3 cartes (quinconce). Au moins 0.35 d'écart sur un même mur (2,3 m, soit environ 50 cm de mur entre deux posts de 1,8 m). Les néons peuvent passer au-dessus d'un post, comme une légende.

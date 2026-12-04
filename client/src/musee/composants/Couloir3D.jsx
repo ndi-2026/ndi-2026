@@ -13,8 +13,7 @@
 // le site garde le jeu (salle courante, cartes, vue de l'œuvre).
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { PerformanceMonitor } from '@react-three/drei';
-import { CameraRig, Resolution } from '../couloir3d/moteur/Camera';
+import { CameraRig } from '../couloir3d/moteur/Camera';
 import Couloir from '../couloir3d/moteur/Couloir';
 import { SECTIONS } from '../couloir3d/moteur/sections';
 import { useScene } from '../couloir3d/moteur/store';
@@ -65,6 +64,8 @@ function AccesClavier({ oeuvres, cartes, estPremiere, estDerniere, salleFinale, 
   );
 }
 
+const BUDGET_TEXTURES = 6; // ms par image pour envoyer les textures d'une salle au GPU
+
 // Rendu piloté ici (priorité 1) : à l'arrivée dans une salle, ses shaders sont d'abord compilés en
 // arrière-plan (compileAsync, extension KHR_parallel_shader_compile), et la salle n'est dessinée
 // qu'ensuite. Sans ça, la première image d'une salle bloquait le navigateur 0,5 à 3 s (gel de la
@@ -81,6 +82,7 @@ function RenduCompile({ salle, onPret }) {
   useEffect(() => {
     pret.current = false;
     let annule = false;
+    let idEnvoi;
     // Une image d'attente laisse React monter toute la salle avant de compiler.
     const id = requestAnimationFrame(() => {
       // Les objets cachés au départ (survol, animations) sont compilés aussi : sinon ils figeaient
@@ -103,23 +105,37 @@ function RenduCompile({ salle, onPret }) {
         .catch(() => {})
         .then(() => {
           if (annule) return;
-          // Textures envoyées au GPU tout de suite, pas au premier regard vers elles (gel en pleine visite).
+          // Textures envoyées au GPU avant le premier dessin, pas au premier regard vers elles (gel en pleine
+          // visite). Réparties sur plusieurs images, quelques millisecondes à chaque fois : envoyées d'un
+          // bloc, elles figeaient la transition (jusqu'à 35 ms d'affilée en salle V).
+          const aEnvoyer = [];
           const vues = new Set();
           scene.traverse((o) => {
             for (const m of o.material ? [].concat(o.material) : []) {
               for (const v of Object.values(m)) {
                 if (v?.isTexture && !vues.has(v) && v.image && !v.isRenderTargetTexture) {
                   vues.add(v);
-                  try {
-                    gl.initTexture(v);
-                  } catch {
-                    /* texture pas encore prête : elle partira au premier rendu */
-                  }
+                  aEnvoyer.push(v);
                 }
               }
             }
           });
-          pret.current = true;
+          const envoyer = () => {
+            if (annule) return;
+            const fin = performance.now() + BUDGET_TEXTURES;
+            do {
+              const t = aEnvoyer.pop();
+              if (!t) break;
+              try {
+                gl.initTexture(t);
+              } catch {
+                /* texture pas encore prête : elle partira au premier rendu */
+              }
+            } while (performance.now() < fin);
+            if (aEnvoyer.length) idEnvoi = requestAnimationFrame(envoyer);
+            else pret.current = true;
+          };
+          envoyer();
         });
     });
     // Filet de sécurité : on dessine quoi qu'il arrive au bout de 4 s.
@@ -127,6 +143,7 @@ function RenduCompile({ salle, onPret }) {
     return () => {
       annule = true;
       cancelAnimationFrame(id);
+      cancelAnimationFrame(idEnvoi);
       clearTimeout(secours);
     };
   }, [salle, gl, scene, camera]);
@@ -142,6 +159,54 @@ function RenduCompile({ salle, onPret }) {
   }, 1);
   return null;
 }
+
+// Résolution adaptative : paliers fixes de qualité (part de la résolution de la salle). On ne descend que
+// si la salle rame vraiment, mesurée sur la médiane des images (un pic isolé ne compte pas), jamais pendant
+// une transition ni dans les 2 s qui suivent l'entrée dans une salle (compilation, envoi des textures).
+// Chaque changement redimensionne le buffer et coûte une image lente : pas d'allers-retours, au premier
+// rebond (remonter puis redescendre) le palier est figé jusqu'au rechargement.
+const PALIERS = [1, 0.8, 0.65];
+const FENETRE = 1;          // s, durée d'une mesure
+const GRACE = 2;            // s après l'entrée dans une salle, sans mesure
+const FPS_BAS = 45;         // en dessous (médiane), la fenêtre est « lente »
+const FENETRES_BAISSE = 2;  // fenêtres lentes d'affilée avant de descendre d'un palier
+const FENETRES_HAUSSE = 8;  // fenêtres au maximum de l'écran d'affilée avant de remonter
+
+function QualiteAdaptative({ salle, actif, palier, setPalier }) {
+  const etat = useRef({ debut: 0, images: [], lentes: 0, rapides: 0, ecran: 0, sens: 0, fige: false });
+  const clock = useThree((s) => s.clock);
+  // Nouvelle salle : délai de grâce, compteurs remis à zéro.
+  useEffect(() => {
+    Object.assign(etat.current, { debut: clock.elapsedTime + GRACE, images: [], lentes: 0, rapides: 0 });
+  }, [salle, actif, clock]);
+
+  useFrame(({ clock: c }, dt) => {
+    const e = etat.current;
+    if (!actif || e.fige || c.elapsedTime < e.debut || document.hidden) return;
+    e.images.push(dt);
+    if (c.elapsedTime - e.debut < FENETRE) return;
+    const tri = e.images.sort((a, b) => a - b);
+    const fps = 1 / tri[Math.floor(tri.length / 2)];
+    e.ecran = Math.max(e.ecran, Math.min(fps, 240)); // fréquence de l'écran, estimée
+    e.images = [];
+    e.debut = c.elapsedTime;
+    e.lentes = fps < FPS_BAS ? e.lentes + 1 : 0;
+    e.rapides = fps > e.ecran * 0.92 ? e.rapides + 1 : 0;
+    const changer = (d) => {
+      if (e.sens === -1 && d === 1) e.fige = true; // remonté puis redescendu : on n'y touche plus
+      e.sens = d;
+      e.lentes = e.rapides = 0;
+      e.debut = c.elapsedTime + GRACE; // le redimensionnement fausse les images suivantes
+      setPalier(palier + d);
+    };
+    if (e.lentes >= FENETRES_BAISSE && palier < PALIERS.length - 1) changer(1);
+    else if (e.rapides >= FENETRES_HAUSSE && palier > 0) changer(-1);
+  });
+  return null;
+}
+
+// Écran tactile (téléphone, tablette) : pas de surdensité, le GPU est petit et l'écran déjà fin.
+const PLAFOND_DPR = typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches ? 1 : 1.5;
 
 // Antialiasing coûteux sur les petits GPU, et inutile sur un écran haute densité.
 const ANTIALIAS = typeof window === 'undefined' || window.devicePixelRatio < 1.5;
@@ -226,8 +291,13 @@ export default function Couloir3D({
   const Transition = transition?.vers.Transition;
   const resolutionSalle = reduireEffets ? Math.max(scene.style.resolution, 0.5) : scene.style.resolution;
   // Résolution adaptative : si les images par seconde chutent, on dessine moins de pixels (jusqu’à 65 %).
-  const [qualite, setQualite] = useState(1);
-  const resolution = resolutionSalle * qualite;
+  const [palier, setPalier] = useState(0);
+  const resolution = resolutionSalle * PALIERS[palier];
+  // Densité de pixels du rendu, passée en prop au Canvas. Plafond à 1,5 (1 sur écran tactile) : au-delà,
+  // la différence ne se voit pas et le coût double (écrans Retina, 4K). Elle doit passer par la prop et non par setDpr :
+  // R3F remet le DPR à la valeur de sa prop (défaut [1, 2]) à chaque rendu du Canvas, ce qui annulait la
+  // résolution des salles une à deux secondes après chaque entrée (tout se dessinait en DPR 2).
+  const dpr = Math.min(typeof window === 'undefined' ? 1 : window.devicePixelRatio, PLAFOND_DPR) * resolution;
   // Œuvre ouverte : la caméra est arrivée, la scène ne bouge plus derrière le cartel. On ne redessine
   // qu'à la demande (rien ne tourne pour rien), et on reprend à la fermeture.
   const [pause, setPause] = useState(false);
@@ -242,22 +312,18 @@ export default function Couloir3D({
       <Canvas
         camera={{ fov: 60, near: 0.1, far: 200 }}
         gl={{ antialias: ANTIALIAS, powerPreference: 'high-performance' }}
+        dpr={dpr}
         frameloop={pause ? 'demand' : 'always'}
         onCreated={(etat) => {
-          // Verre dépoli (transmission, salle V) : il floute de toute façon ce qu'il y a derrière,
-          // une passe de transmission à demi-résolution suffit (4 fois moins de pixels).
+          // Aucune salle n'utilise plus la transmission (verre dépoli de la salle V peint) ; si une salle y
+          // revient, une passe à demi-résolution suffit (4 fois moins de pixels).
           etat.gl.transmissionResolutionScale = 0.5;
           if (import.meta.env.DEV) window.__r3f = etat; // mesures de perf en dev
         }}
         aria-label={salleFinale ? 'Salle IX, après 2046' : `Couloir 3D, salle ${section.periode}`}
       >
-        <PerformanceMonitor
-          flipflops={3}
-          onChange={({ factor }) => setQualite(Math.round((0.65 + 0.35 * factor) * 20) / 20)}
-          onFallback={() => setQualite(0.65)}
-        />
+        <QualiteAdaptative salle={scene.id} actif={!pause && !transition} palier={palier} setPalier={setPalier} />
         <RenduCompile salle={scene.id} onPret={onPret} />
-        <Resolution facteur={resolution} />
         <CameraRig />
         <Couloir key={scene.id} section={scene} oeuvres={oeuvresSalle} />
       </Canvas>

@@ -364,6 +364,18 @@
       "description": "La centrale à fusion nucléaire, issue du projet international ITER visant à réduire les émissions de gaz à effet de serre, marqua l'entrée dans une nouvelle ère énergétique. Malgré cette avancée technologique, de nombreux pays n'y eurent jamais accès, en raison d'un effondrement mondial survenu dans les années qui suivirent son déploiement initial."
     },
     {
+      "id": 34,
+      "sectionId": "2026-2030",
+      "position": 5,
+      "titre": "Hypothèse de Riemann",
+      "annee": 2026,
+      "inventeur": "Levent Alpöge feat. Claude",
+      "image": "/musee/oeuvres/34.webp",
+      "credit": "",
+      "rarete": "legendaire",
+      "description": "En novembre 2026, le mathématicien Levent Alpöge (chercheur chez Anthropic) a annoncé avoir démontré l'hypothèse de Riemann, qui fait partie des sept problèmes du millénaire, à l'aide de l'intelligence artificielle Claude. Il a publié du code formel sous Lean (environ 17 millions de lignes) plutôt qu'une longue rédaction classique de plus de 250 000 pages."
+    },
+    {
       "id": 21,
       "sectionId": "2031-2035",
       "position": 1,

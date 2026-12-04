@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { annonceCroupier } from '../mascotte/mascotteApi.js';
+import { jouer } from '../son/effets.js';
 import {
   compterMain,
   COULEURS_CARTE,
@@ -120,6 +121,8 @@ export default function Blackjack({ croupier = false }) {
     setMainCroupier(mainDuCroupier);
     setPaquet(pioche);
     setPhase('terminee');
+    // Défaite ou égalité : après les cartes. Victoire : la carte gagnée a sa propre fanfare.
+    if (issue !== 'victoire') setTimeout(() => jouer(issue === 'defaite' ? 'perdu' : 'egalite'), 450);
 
     if (issue === 'egalite') {
       actions.rembourserBlackjack();
@@ -166,6 +169,8 @@ export default function Blackjack({ croupier = false }) {
     setPaquet(pioche);
     setPhase('joueur');
     setMessage('À toi de jouer : tire une carte ou reste.');
+    // Une carte à chaque arrivée sur le tapis (joueur, croupier, joueur, croupier).
+    (reduire ? [0] : [0, 140, 280, 420]).forEach((d) => setTimeout(() => jouer('carte-jeu'), d));
 
     // Un blackjack d'entrée (d'un côté ou de l'autre) règle la manche tout de suite.
     if (estBlackjack(joueur) || estBlackjack(mainDuCroupier)) {
@@ -175,6 +180,7 @@ export default function Blackjack({ croupier = false }) {
 
   function tirer() {
     if (!enManche || paquet.length === 0) return;
+    jouer('carte-jeu');
     const pioche = paquet.slice(0, -1);
     const joueur = [...mainJoueur, paquet.at(-1)];
     setPaquet(pioche);
@@ -188,6 +194,9 @@ export default function Blackjack({ croupier = false }) {
   function rester(joueur = mainJoueur, pioche = paquet) {
     if (!enManche) return;
     const tour = jouerCroupier(pioche, mainCroupier);
+    // La carte cachée se retourne, puis le croupier tire les siennes.
+    jouer('retourner');
+    if (!reduire) tour.main.slice(2).forEach((_, i) => setTimeout(() => jouer('carte-jeu'), 300 + i * 320));
     terminer(determinerIssue(joueur, tour.main), joueur, tour.main, tour.paquet);
   }
 
@@ -235,7 +244,7 @@ export default function Blackjack({ croupier = false }) {
 
       {enManche ? (
         <div className="flex flex-wrap justify-center gap-2">
-          <Button type="button" onClick={tirer} className={cn(BOUTON_CASINO, 'min-w-32')}>
+          <Button type="button" data-son="aucun" onClick={tirer} className={cn(BOUTON_CASINO, 'min-w-32')}>
             Tirer
           </Button>
           <Button type="button" onClick={() => rester()} className={cn(BOUTON_LAITON, 'min-w-32')}>
@@ -246,6 +255,7 @@ export default function Blackjack({ croupier = false }) {
         <Button
           type="button"
           size="lg"
+          data-son="aucun"
           onClick={distribuer}
           disabled={!peutDistribuer}
           className={cn(BOUTON_CASINO, 'w-full max-w-sm self-center')}

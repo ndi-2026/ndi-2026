@@ -29,7 +29,7 @@ export default function TableCasino({ titre, detail, croupier = false, className
   return (
     <div className={cn('flex w-full flex-1 flex-col items-center', className)}>
       {croupier && (
-        <Robot croupier vivant enervee={enerve} parle={ecrit > 0} anime={!reduire} className="-mb-14 w-32 shrink-0" />
+        <Robot croupier vivant cliquable enervee={enerve} parle={ecrit > 0} anime={!reduire} className="-mb-14 w-32 shrink-0" />
       )}
       <div
         className="relative z-[1] flex w-full flex-1 flex-col gap-3 rounded-[18px] border border-black/60 p-3 text-[#ebe7de] shadow-[inset_0_0_60px_rgba(0,0,0,0.55)] sm:p-4"

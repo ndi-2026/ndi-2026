@@ -53,19 +53,17 @@ export default function Mascotte({ className }) {
 
   return (
     <div className={cn('pointer-events-none flex items-end gap-3 text-[#ebe7de]', className)}>
-      <button
-        type="button"
-        onClick={() => setOuvert(true)}
-        aria-label={`Ouvrir la discussion avec ${mascotte.nom}`}
-        className="pointer-events-auto shrink-0 rounded-md p-1 transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ebe7de]"
+      {/* Un clic sur Unit-46 le fait réagir ; la bulle, elle, ouvre le chat. */}
+      <div
+        className="pointer-events-auto shrink-0 p-1"
         style={
           !reduire
             ? { animation: 'tremble 0.4s steps(2) infinite', animationPlayState: fini ? 'paused' : 'running' }
             : undefined
         }
       >
-        <Robot alerte={alerte} parle={!fini} anime={!reduire} className="w-32" />
-      </button>
+        <Robot cliquable alerte={alerte} parle={!fini} anime={!reduire} className="w-32" />
+      </div>
 
       <button
         type="button"

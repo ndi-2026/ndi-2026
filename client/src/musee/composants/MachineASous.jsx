@@ -7,6 +7,7 @@ import { Crown, Hourglass } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { annonceCroupier } from '../mascotte/mascotteApi.js';
+import { jouer } from '../son/effets.js';
 import { LIBELLES_RARETE, MYTHIQUE, RARETES, TOUTES_RARETES } from '../regles.js';
 import { actions, probabilitesRoue, useMusee } from '../store.js';
 import CartePopup from './CartePopup.jsx';
@@ -115,11 +116,15 @@ export default function MachineASous({ croupier = false }) {
     setGain(null);
     setTournent([true, true, true]);
     annonceCroupier('tour', 'machine');
+    jouer('levier');
+    const roulement = setInterval(() => jouer('rouleau'), 70);
 
     // Pas lié au montage du composant : la carte est gagnée même si on quitte la table en plein tirage.
     const arrets = reduire ? ARRETS_REDUITS : ARRETS;
     COMBINAISONS[resultat.rarete].forEach((symbole, rouleau) => {
       setTimeout(() => {
+        jouer('arret');
+        if (rouleau === arrets.length - 1) clearInterval(roulement);
         setSymboles((s) => s.map((ancien, i) => (i === rouleau ? symbole : ancien)));
         setTournent((t) => t.map((tourne, i) => (i === rouleau ? false : tourne)));
         if (rouleau === arrets.length - 1) {
@@ -214,6 +219,7 @@ export default function MachineASous({ croupier = false }) {
 
       <Button
         size="lg"
+        data-son="aucun"
         onClick={lancer}
         disabled={!peutJouer}
         className={cn(BOUTON_CASINO, 'w-full max-w-sm self-center')}

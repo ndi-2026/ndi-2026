@@ -50,7 +50,10 @@ export default function APropos() {
           </li>
           <li>Les œuvres et leurs descriptions sont du texte : lecteur d'écran et zoom du navigateur fonctionnent.</li>
           <li>Option « Réduire les effets » : coupe les trames rétro, les mouvements de caméra et les animations.</li>
-          <li>Le son est coupé par défaut.</li>
+          <li>
+            Son : musique propre à chaque salle et petits effets, jamais avant le premier clic. Touche M pour le couper
+            partout ; volumes de la musique et des effets dans les options.
+          </li>
         </ul>
       </Bloc>
 

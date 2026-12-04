@@ -4,6 +4,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { cn } from '@/lib/utils';
 import { nbCartes, oeuvres, sections, useMusee } from '../store.js';
+import { jouer } from '../son/effets.js';
 import Jeux from './Jeux.jsx';
 
 function Vide({ children }) {
@@ -115,6 +116,12 @@ export default function Tablette({ ouverte, onFermer, onAller, onAnimationFin })
   const reduire = useMusee((s) => s.reduireEffets);
   const boite = useRef(null);
   const [affichee, setAffichee] = useState(ouverte);
+  const avant = useRef(ouverte);
+  useEffect(() => {
+    if (avant.current === ouverte) return;
+    avant.current = ouverte;
+    jouer(ouverte ? 'tablette-ouvre' : 'tablette-ferme');
+  }, [ouverte]);
 
   useEffect(() => {
     if (ouverte) {

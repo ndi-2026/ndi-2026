@@ -14,6 +14,10 @@ import Chat from '@/musee/mascotte/Chat.jsx';
 import { annonceCroupier } from '@/musee/mascotte/mascotteApi.js';
 import { reagir } from '@/musee/mascotte/reactions.js';
 import Robot from '@/musee/mascotte/Robot.jsx';
+import { jouer } from '@/musee/son/effets.js';
+import { useMusique } from '@/musee/son/musique.js';
+import { PISTES } from '@/musee/son/pistes.js';
+import { CurseurVolume } from '@/musee/son/ReglagesSon.jsx';
 import { actions, nbCartes, oeuvres, sections, toutDebloque, useMusee } from '@/musee/store.js';
 
 const CLE_DEMARRAGE = 'musee-2046:demarre';
@@ -187,6 +191,7 @@ function Panneau({ titre, onRetour, children, className }) {
       </div>
       <button
         type="button"
+        data-son="retour"
         onClick={onRetour}
         className="self-start font-pixel text-[3.6cqmin] uppercase hover:underline focus-visible:outline-1 focus-visible:outline-current"
       >
@@ -237,12 +242,14 @@ function Action({ etiquette, onFaire, confirmer = false, desactive = false, chil
 
 export default function Home({ initialPanel = null }) {
   const navigate = useNavigate();
-  const { cartes, reduireEffets: reduire, son, jury } = useMusee();
+  const { cartes, reduireEffets: reduire, sonActif, jury } = useMusee();
   const [phase, setPhase] = useState(() => (initialPanel || dejaDemarre() ? 'menu' : 'demarrage'));
   const [panneau, setPanneau] = useState(initialPanel); // null | 'jeu' | 'histoire' | 'apropos' | 'credits' | 'options'
   const [choix, setChoix] = useState(0);
   const [extinction, setExtinction] = useState(false);
   const menuRef = useRef(null);
+  // Musique d'accueil, aussi dans la salle de jeu tant qu'il n'y a pas de musique de casino à part.
+  useMusique(panneau === 'jeu' && PISTES.casino ? 'casino' : 'accueil');
 
   useEffect(() => {
     document.title = initialPanel === 'histoire' ? 'Histoire · Jury · Musée 2046' : 'Musée des réussites de l’Humanité';
@@ -255,6 +262,7 @@ export default function Home({ initialPanel = null }) {
     {
       id: 'entrer',
       label: 'Entrer dans le musée',
+      son: 'extinction',
       // L'écran s'éteint façon cathodique (trait puis point) avant d'entrer dans le musée.
       faire: () => {
         const aller = () => navigate(jury ? '/musee?jury=1' : '/musee');
@@ -290,6 +298,7 @@ export default function Home({ initialPanel = null }) {
       if (phase === 'titre') {
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
+          jouer('allumage');
           setPhase('menu');
         }
         return;
@@ -298,6 +307,7 @@ export default function Home({ initialPanel = null }) {
         // Échap qui vient de fermer une carte en plein écran (Radix fait preventDefault) : on reste ici.
         if (e.defaultPrevented || document.querySelector('[role="dialog"]')) return;
         if (e.key === 'Escape' || e.key === 'Backspace') {
+          jouer('retour');
           if (initialPanel === 'histoire') navigate('/');
           else setPanneau(null);
         }
@@ -305,11 +315,14 @@ export default function Home({ initialPanel = null }) {
       }
       if (e.key === 'ArrowDown' || e.key === 's') {
         e.preventDefault();
+        jouer('survol');
         setChoix((c) => (c + 1) % entrees.length);
       } else if (e.key === 'ArrowUp' || e.key === 'z' || e.key === 'w') {
         e.preventDefault();
+        jouer('survol');
         setChoix((c) => (c - 1 + entrees.length) % entrees.length);
       } else if (e.key === 'Escape') {
+        jouer('retour');
         setPhase('titre');
       }
     };
@@ -365,6 +378,7 @@ export default function Home({ initialPanel = null }) {
                       <>
                         <Robot
                           vivant
+                          cliquable
                           alerte={niveau}
                           className={cn('w-[16cqmin] shrink-0 text-[#ece4cf]', !reduire && 'anim-monte')}
                           anime={!reduire}
@@ -410,6 +424,7 @@ export default function Home({ initialPanel = null }) {
                                 onMouseEnter={() => setChoix(i)}
                                 onFocus={() => setChoix(i)}
                                 onClick={e.faire}
+                                data-son={e.son ?? 'valider'}
                                 className="group flex items-baseline gap-[1.5cqmin] font-pixel text-[max(17px,4.4cqmin)] uppercase focus-visible:outline-none"
                               >
                                 <span
@@ -458,6 +473,7 @@ export default function Home({ initialPanel = null }) {
                             </span>
                             <button
                               type="button"
+                              data-son="retour"
                               onClick={() => setPanneau(null)}
                               className="font-pixel uppercase hover:underline focus-visible:outline-1 focus-visible:outline-current"
                             >
@@ -483,9 +499,11 @@ export default function Home({ initialPanel = null }) {
                           <Interrupteur actif={reduire} onBasculer={actions.basculerEffets}>
                             Réduire les effets (trame, scintillement, animations)
                           </Interrupteur>
-                          <Interrupteur actif={son} onBasculer={actions.basculerSon}>
-                            Son (bientôt)
+                          <Interrupteur actif={sonActif} onBasculer={actions.basculerSon}>
+                            Son (raccourci M, partout)
                           </Interrupteur>
+                          <CurseurVolume canal="musique" className="py-1" />
+                          <CurseurVolume canal="effets" className="py-1" />
                           <Interrupteur actif={jury} onBasculer={actions.basculerJury}>
                             Mode jury : jetons illimités
                           </Interrupteur>
@@ -572,7 +590,18 @@ export default function Home({ initialPanel = null }) {
                       {phase === 'menu' && !panneau ? '↑ ↓ choisir · Entrée valider' : ' '}
                     </span>
                     {phase === 'menu' && !panneau && <AvisPleinEcran reduire={reduire} discret />}
-                    <span>© 2026 Équipe USMB · Nuit de l’Info</span>
+                    <span className="ml-auto flex items-baseline gap-x-6">
+                      <button
+                        type="button"
+                        onClick={actions.basculerSon}
+                        aria-pressed={sonActif}
+                        aria-keyshortcuts="M"
+                        className="uppercase hover:underline focus-visible:outline-1 focus-visible:outline-current"
+                      >
+                        [M] Son {sonActif ? 'oui' : 'non'}
+                      </button>
+                      <span>© 2026 Équipe USMB · Nuit de l’Info</span>
+                    </span>
                   </div>
                 </div>
               </Glitch>

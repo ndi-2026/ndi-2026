@@ -196,8 +196,11 @@ export const mascotte = donnees.mascotte;
 export const fin = donnees.fin; // citation de l'écran de fin
 export const reglesRoue = roue;
 
+// salleFinale : œuvre gardée pour la toute dernière salle (pas encore construite), montrée sur l'écran de fin.
+export const oeuvreFinale = oeuvres.find((o) => o.salleFinale) ?? null;
+
 export function oeuvresDeSection(sectionId) {
   return oeuvres
-    .filter((o) => o.sectionId === sectionId)
+    .filter((o) => o.sectionId === sectionId && !o.salleFinale)
     .sort((a, b) => (a.mur === b.mur ? a.position - b.position : a.mur === 'gauche' ? -1 : 1));
 }

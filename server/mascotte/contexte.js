@@ -135,6 +135,8 @@ export function construireContexte(c, message = '') {
   let ctx;
   if (c?.role === 'guide') {
     ctx = /^\d{4}-\d{4}$/.test(c.periode) ? { role: 'guide', periode: c.periode } : { role: 'guide' };
+    // Seconde moitié du couloir : l'API passe au guide énervé, celui qui commence à dire des choses inquiétantes.
+    if (c.enerve === true) ctx.enerve = true;
   } else if (c?.role === 'croupier' && EVENEMENTS.includes(c.evenement)) {
     ctx = { role: 'croupier', evenement: c.evenement };
     if (c.enerve === true) ctx.enerve = true;

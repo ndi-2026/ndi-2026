@@ -9,7 +9,8 @@
 //     état du joueur, histoire d'Unit-46 (personnage, confidences) et fiche des cartes citées (carteEvoquee).
 //     role 'croupier' (la roue) ou 'guide' (le couloir) : le serveur du LLM choisit le modèle (nova-croupier, nova-guide)
 //     croupier : evenement 'arrivee' | 'tour' | 'chat' et l'état du joueur ; guide : la période de la salle
-//     enerve (croupier) : true au-delà de la moitié des cartes (regles.js) → modèle nova-croupier-enerve
+//     enerve (croupier) : true au-delà de la moitié des cartes (regles.js) → personnage croupier_enerve
+//     enerve (guide) : true dans la seconde moitié du couloir (2026 et après) → personnage guide_enerve
 //   on relaie { message, contexte } avec les valeurs rédigées en français (« oui », « commune, rare »)
 //   réponse : flux NDJSON d'Ollama (une ligne { message: { content } } par morceau, API depuis le 04/12)
 //     ou { reponse: "..." } d'un bloc (ancienne API) ; on renvoie au front { reponse } d'un bloc

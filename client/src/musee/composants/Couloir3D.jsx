@@ -64,6 +64,8 @@ function AccesClavier({ oeuvres, cartes, estPremiere, estDerniere, salleFinale, 
   );
 }
 
+const BUDGET_TEXTURES = 6; // ms par image pour envoyer les textures d'une salle au GPU
+
 // Rendu piloté ici (priorité 1) : à l'arrivée dans une salle, ses shaders sont d'abord compilés en
 // arrière-plan (compileAsync, extension KHR_parallel_shader_compile), et la salle n'est dessinée
 // qu'ensuite. Sans ça, la première image d'une salle bloquait le navigateur 0,5 à 3 s (gel de la
@@ -80,6 +82,7 @@ function RenduCompile({ salle, onPret }) {
   useEffect(() => {
     pret.current = false;
     let annule = false;
+    let idEnvoi;
     // Une image d'attente laisse React monter toute la salle avant de compiler.
     const id = requestAnimationFrame(() => {
       // Les objets cachés au départ (survol, animations) sont compilés aussi : sinon ils figeaient
@@ -102,23 +105,37 @@ function RenduCompile({ salle, onPret }) {
         .catch(() => {})
         .then(() => {
           if (annule) return;
-          // Textures envoyées au GPU tout de suite, pas au premier regard vers elles (gel en pleine visite).
+          // Textures envoyées au GPU avant le premier dessin, pas au premier regard vers elles (gel en pleine
+          // visite). Réparties sur plusieurs images, quelques millisecondes à chaque fois : envoyées d'un
+          // bloc, elles figeaient la transition (jusqu'à 35 ms d'affilée en salle V).
+          const aEnvoyer = [];
           const vues = new Set();
           scene.traverse((o) => {
             for (const m of o.material ? [].concat(o.material) : []) {
               for (const v of Object.values(m)) {
                 if (v?.isTexture && !vues.has(v) && v.image && !v.isRenderTargetTexture) {
                   vues.add(v);
-                  try {
-                    gl.initTexture(v);
-                  } catch {
-                    /* texture pas encore prête : elle partira au premier rendu */
-                  }
+                  aEnvoyer.push(v);
                 }
               }
             }
           });
-          pret.current = true;
+          const envoyer = () => {
+            if (annule) return;
+            const fin = performance.now() + BUDGET_TEXTURES;
+            do {
+              const t = aEnvoyer.pop();
+              if (!t) break;
+              try {
+                gl.initTexture(t);
+              } catch {
+                /* texture pas encore prête : elle partira au premier rendu */
+              }
+            } while (performance.now() < fin);
+            if (aEnvoyer.length) idEnvoi = requestAnimationFrame(envoyer);
+            else pret.current = true;
+          };
+          envoyer();
         });
     });
     // Filet de sécurité : on dessine quoi qu'il arrive au bout de 4 s.
@@ -126,6 +143,7 @@ function RenduCompile({ salle, onPret }) {
     return () => {
       annule = true;
       cancelAnimationFrame(id);
+      cancelAnimationFrame(idEnvoi);
       clearTimeout(secours);
     };
   }, [salle, gl, scene, camera]);

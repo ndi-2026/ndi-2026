@@ -4,16 +4,6 @@ import { Action, Interrupteur, Repli } from '@/components/ControlesCrt.jsx';
 import { actions, nbCartes, oeuvres, sections, toutDebloque, useMusee } from '@/musee/store.js';
 import HistoireJury from './HistoireJury.jsx';
 
-// Liens complets (rechargement) : les paramètres ?jury, ?couloir sont lus au chargement du jeu.
-const RACCOURCIS_TEST = [
-  { href: '/musee?jury=1', label: 'Entrer dans le musée en mode jury', detail: '?jury=1' },
-  { href: '/musee?fin=1', label: 'Tester la cinématique de fin', detail: '?fin=1' },
-  { href: '/musee?couloir=2d', label: 'Forcer le couloir en 2D', detail: '?couloir=2d' },
-];
-
-// Plans de la cinématique de fin (musee/fin/Cinematique.jsx) : /musee?fin=1&plan=…
-const PLANS = ['noir', 'citation', 'portail', 'ferme', 'bleu'];
-
 const CLAVIER = [
   ['M', 'Couper ou remettre le son (partout)'],
   ['T', 'Ouvrir la tablette (dans le couloir)'],
@@ -44,27 +34,10 @@ export default function EspaceJury() {
       </Repli>
 
       <Repli titre="Raccourcis de test" ouvertParDefaut>
-        <ul className="m-0 grid gap-1 p-0">
-          {RACCOURCIS_TEST.map((r) => (
-            <li key={r.href} className="flex min-w-0 list-none flex-wrap items-baseline justify-between gap-x-4">
-              <a href={r.href} data-son="valider" className={lien}>
-                {r.label}
-              </a>
-              <code className="text-[max(12px,1.9cqmin)] opacity-75">{r.detail}</code>
-            </li>
-          ))}
-          <li className="list-none">
-            <span>Cinématique de fin à partir d’un plan : </span>
-            {PLANS.map((plan, i) => (
-              <span key={plan}>
-                {i > 0 && ' · '}
-                <a href={`/musee?fin=1&plan=${plan}`} data-son="valider" className={lien}>
-                  {plan}
-                </a>
-              </span>
-            ))}
-          </li>
-        </ul>
+        {/* Lien complet (rechargement) : ?fin=1 est lu au chargement du jeu. */}
+        <a href="/musee?fin=1" data-son="valider" className={lien}>
+          Tester la cinématique de fin
+        </a>
       </Repli>
 
       <Repli titre="Lore" ouvertParDefaut>

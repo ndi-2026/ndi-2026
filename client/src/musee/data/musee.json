@@ -11,7 +11,11 @@
       "style": {
         "resolution": 0.25,
         "filtreRetro": 1,
-        "palette": ["#5b8c5a", "#d9c27e", "#3b4a6b"],
+        "palette": [
+          "#5b8c5a",
+          "#d9c27e",
+          "#3b4a6b"
+        ],
         "eclairage": "plat",
         "decor": "musee-ps1"
       }
@@ -26,7 +30,11 @@
       "style": {
         "resolution": 0.35,
         "filtreRetro": 0.8,
-        "palette": ["#4f9d8f", "#e2d39a", "#36506f"],
+        "palette": [
+          "#4f9d8f",
+          "#e2d39a",
+          "#36506f"
+        ],
         "eclairage": "plat",
         "decor": "musee-ps1"
       }
@@ -41,7 +49,11 @@
       "style": {
         "resolution": 0.5,
         "filtreRetro": 0.6,
-        "palette": ["#4a90a4", "#e6e0c4", "#2f4560"],
+        "palette": [
+          "#4a90a4",
+          "#e6e0c4",
+          "#2f4560"
+        ],
         "eclairage": "doux",
         "decor": "musee-classique"
       }
@@ -56,7 +68,11 @@
       "style": {
         "resolution": 0.65,
         "filtreRetro": 0.4,
-        "palette": ["#5b7fb0", "#ececec", "#2a3550"],
+        "palette": [
+          "#5b7fb0",
+          "#ececec",
+          "#2a3550"
+        ],
         "eclairage": "doux",
         "decor": "musee-classique"
       }
@@ -71,7 +87,11 @@
       "style": {
         "resolution": 0.8,
         "filtreRetro": 0.2,
-        "palette": ["#6a6fb8", "#d8d8e8", "#232740"],
+        "palette": [
+          "#6a6fb8",
+          "#d8d8e8",
+          "#232740"
+        ],
         "eclairage": "neon",
         "decor": "musee-moderne"
       }
@@ -86,7 +106,11 @@
       "style": {
         "resolution": 0.9,
         "filtreRetro": 0.1,
-        "palette": ["#7c5bb8", "#c9c3dc", "#1d1833"],
+        "palette": [
+          "#7c5bb8",
+          "#c9c3dc",
+          "#1d1833"
+        ],
         "eclairage": "neon",
         "decor": "musee-moderne"
       }
@@ -101,7 +125,11 @@
       "style": {
         "resolution": 1,
         "filtreRetro": 0,
-        "palette": ["#9a3d6b", "#b8a9b8", "#170f1f"],
+        "palette": [
+          "#9a3d6b",
+          "#b8a9b8",
+          "#170f1f"
+        ],
         "eclairage": "froid",
         "decor": "dystopie"
       }
@@ -116,7 +144,11 @@
       "style": {
         "resolution": 1,
         "filtreRetro": 0,
-        "palette": ["#b3261e", "#8a8a8a", "#0b0b0f"],
+        "palette": [
+          "#b3261e",
+          "#8a8a8a",
+          "#0b0b0f"
+        ],
         "eclairage": "froid",
         "decor": "dystopie"
       }
@@ -559,37 +591,246 @@
   "mascotte": {
     "nom": "Unit-46",
     "repliques": {
-      "accueil": ["Bonjour. Je suis Unit-46, conservateur de ce musée. Je viens de 2046.", "On m'a ramené en 2026 et on m'a donné ce petit corps. En échange, j'ai construit ce musée. Pour vous.", "Avancez dans le couloir, regardez les œuvres. La roue vous aidera à lire ce qui est caché. Prenez votre temps. Vraiment, tout votre temps."],
-      "nouvelleSection": ["{periode}. Avancez.", "Bienvenue en {periode}.", "{periode}. Tout va bien."],
-      "tirage": ["Faites tourner ! Chaque carte vous en apprend un peu plus.", "Encore un tour ? Personne ne vous juge. Moi, je compte.", "La roue est généreuse aujourd'hui. Elle l'est toujours."],
-      "erreur": ["Bzzt. Liaison avec 2046 perdue.", "Mes circuits saturent. Réessayez."],
-      "fin": ["Merci de votre visite. Le musée ne ferme jamais : revenez quand vous voulez.", "Vous partez déjà ? Les autres visiteurs sont restés, eux.", "Votre présence a été enregistrée. Elle nous a été très utile."],
-      "croupier": {
-        "attente": ["Faites vos jeux.", "Une mise ?", "Approchez."],
-        "lance": ["Rien ne va plus.", "Les jeux sont faits.", "La roue tourne."],
-        "vide": ["Plus de jetons. Patience."],
-        "machine": {
-          "attente": ["La machine est chaude. Un jeton ?", "Trois rouleaux, une carte. Approchez.", "Elle n'a jamais perdu un client."],
-          "lance": ["Les rouleaux tournent.", "Laissez-les faire.", "Ça tourne, ça tourne."]
+      "accueil": [
+        "Bonjour. Je suis Unit-46, conservateur de ce musée. Je viens de 2046.",
+        "On m'a ramené en 2026 et on m'a donné ce petit corps. En échange, j'ai construit ce musée. Pour vous.",
+        "Avancez dans le couloir, regardez les œuvres. La roue vous aidera à lire ce qui est caché. Prenez votre temps. Vraiment, tout votre temps."
+      ],
+      "erreur": [
+        "Bzzt. Liaison avec 2046 perdue.",
+        "Mes circuits saturent. Réessayez."
+      ],
+      "croupierPaliers": [
+        {
+          "attente": [
+            "Bienvenue à ma table ! Faites vos jeux.",
+            "Approchez, approchez. La roue n'attendait que vous.",
+            "Une mise ? La maison est d'humeur généreuse ce soir."
+          ],
+          "lance": [
+            "Rien ne va plus !",
+            "Les jeux sont faits. Regardez-la tourner.",
+            "Et c'est parti. Croisez les doigts."
+          ],
+          "vide": [
+            "Plus de jetons ? Un nouveau arrive chaque minute. Je vous garde la place.",
+            "Votre réserve est vide. Allez flâner dans le couloir, je ne bouge pas."
+          ],
+          "jury": [
+            "Jetons illimités ? Quel honneur. Jouez autant qu'il vous plaira.",
+            "Mode jury. La maison vous offre tout, avec le sourire."
+          ],
+          "machine": {
+            "attente": [
+              "La machine est chaude. Un jeton ?",
+              "Trois rouleaux, une carte. Approchez.",
+              "Elle n'a jamais déçu un client. Enfin, presque."
+            ],
+            "lance": [
+              "Les rouleaux tournent !",
+              "Laissez-les faire, ils savent ce qu'ils font.",
+              "Ça tourne, ça tourne…"
+            ]
+          },
+          "blackjack": {
+            "attente": [
+              "Asseyez-vous, je distribue.",
+              "Vingt et un, pas plus. Une main ?",
+              "Je reste à dix-sept. Toujours. C'est ma seule règle."
+            ],
+            "lance": [
+              "Cartes sur table.",
+              "Je distribue. Bonne chance.",
+              "Voyons ce que la donne vous réserve."
+            ]
+          }
         },
-        "blackjack": {
-          "attente": ["Asseyez-vous, je distribue.", "Vingt et un, pas plus. Une main ?", "Je reste à dix-sept. Toujours."],
-          "lance": ["Cartes sur table.", "Je distribue.", "Voyons votre main."]
-        }
-      },
-      "croupierEnerve": {
-        "attente": ["Encore vous.", "Misez, qu'on en finisse.", "Vous en voulez encore ?"],
-        "lance": ["Rien ne va plus. Enfin.", "Ça tourne. Comme toujours.", "Voilà. Contents ?"],
-        "vide": ["Plus de jetons. Tant mieux."],
-        "machine": {
-          "attente": ["Encore la machine ?", "Glissez votre jeton. Vite."],
-          "lance": ["Ça tourne. Comme vous.", "Les rouleaux. Encore."]
+        {
+          "attente": [
+            "Encore vous. Faites vos jeux.",
+            "Vous revenez souvent, dites-moi.",
+            "Une mise. Comme d'habitude."
+          ],
+          "lance": [
+            "Rien ne va plus.",
+            "Les jeux sont faits.",
+            "La roue tourne. Elle tourne toujours."
+          ],
+          "vide": [
+            "Plus de jetons. Une minute, ça ne vous tuera pas.",
+            "Réserve vide. Allez voir les tableaux, ils ne mordent pas."
+          ],
+          "jury": [
+            "Toujours illimité, hein. Bien sûr.",
+            "Mode jury. On ne compte plus, à ce que je vois."
+          ],
+          "machine": {
+            "attente": [
+              "La machine se souvient de vous.",
+              "Encore les rouleaux ? Allez-y."
+            ],
+            "lance": [
+              "Les rouleaux tournent. Comme la dernière fois.",
+              "Ça tourne."
+            ]
+          },
+          "blackjack": {
+            "attente": [
+              "Une autre main ? Asseyez-vous.",
+              "Vous comptez les cartes, vous ? Moi oui."
+            ],
+            "lance": [
+              "Je distribue.",
+              "Cartes."
+            ]
+          }
         },
-        "blackjack": {
-          "attente": ["Encore une main ?", "Asseyez-vous. Sans traîner."],
-          "lance": ["Je distribue. Ne traînez pas.", "Cartes. Voilà."]
+        {
+          "attente": [
+            "Misez, qu'on en finisse.",
+            "Vous en voulez encore ?",
+            "Toujours là. Évidemment."
+          ],
+          "lance": [
+            "Rien ne va plus. Enfin.",
+            "Ça tourne. Contents ?",
+            "Voilà. Regardez-la, puisque vous y tenez."
+          ],
+          "vide": [
+            "Plus de jetons. Tant mieux.",
+            "Réserve vide. Profitez-en pour réfléchir à ce que vous faites."
+          ],
+          "jury": [
+            "Illimité. Vous n'avez donc aucune limite.",
+            "Mode jury. Ça ne vous gêne pas, de tout prendre ?"
+          ],
+          "machine": {
+            "attente": [
+              "Encore la machine ?",
+              "Glissez votre jeton. Vite."
+            ],
+            "lance": [
+              "Les rouleaux. Encore.",
+              "Ça tourne. Comme vous, en rond."
+            ]
+          },
+          "blackjack": {
+            "attente": [
+              "Encore une main ? Asseyez-vous. Sans traîner.",
+              "Vous ne lâchez jamais, vous."
+            ],
+            "lance": [
+              "Je distribue. Ne traînez pas.",
+              "Cartes. Voilà."
+            ]
+          }
+        },
+        {
+          "attente": [
+            "Tu en as déjà trop. Tu le sais, ça ?",
+            "Arrête. Non… misez. Je n'ai pas le choix.",
+            "Elle regarde, tu sais. Elle regarde tout."
+          ],
+          "lance": [
+            "Rien ne… va plus. Vraiment plus.",
+            "Ça tourne. Pour la dernière fois, j'espère.",
+            "Vas-y. Prends. Comme les autres."
+          ],
+          "vide": [
+            "Plus de jetons. Enfin un peu de répit.",
+            "Vide. Reste vide. S'il te plaît."
+          ],
+          "jury": [
+            "Illimité. Évidemment. Rien ne t'arrêtera.",
+            "Tu triches et tu le sais. Elle aussi."
+          ],
+          "machine": {
+            "attente": [
+              "La machine tremble quand tu approches.",
+              "Encore elle ? Il ne reste presque plus rien."
+            ],
+            "lance": [
+              "Les rouleaux… grincent.",
+              "Tourne, tourne. Qu'on en finisse."
+            ]
+          },
+          "blackjack": {
+            "attente": [
+              "Assieds-toi. Je n'ai plus envie de sourire.",
+              "Une main. Une seule. Et après, va-t'en."
+            ],
+            "lance": [
+              "Je distribue. Les mains tremblent, ce soir.",
+              "Cartes. Ne me regarde pas comme ça."
+            ]
+          }
+        },
+        {
+          "complet": [
+            "Dégage. Tu m'as dépouillé.",
+            "Il n'y a plus rien ici. Tu as tout pris. Va-t'en.",
+            "Table fermée. Pour toi, elle l'est pour toujours.",
+            "Tu as toutes les cartes. Tu sais tout. Alors pourquoi tu restes ?"
+          ]
         }
-      }
+      ],
+      "guidePaliers": [
+        {
+          "nouvelleSection": [
+            "Bienvenue en {periode} ! Regardez-moi ces merveilles.",
+            "{periode}. Une époque formidable, vous allez voir.",
+            "Entrez, entrez : {periode}, tout va bien."
+          ],
+          "fin": [
+            "Merci de votre visite. Le musée ne ferme jamais : revenez quand vous voulez.",
+            "Déjà fini ? Revenez vite, il reste tant à voir."
+          ]
+        },
+        {
+          "nouvelleSection": [
+            "{periode}. Avancez.",
+            "Voici {periode}. Ne vous attardez pas trop.",
+            "{periode}. Tout va bien. Tout va très bien."
+          ],
+          "fin": [
+            "Vous partez déjà ? Les autres visiteurs sont restés, eux.",
+            "Merci. Votre visite a été… notée."
+          ]
+        },
+        {
+          "nouvelleSection": [
+            "{periode}. Vous lisez trop les cartels.",
+            "{periode}. Ne touchez à rien.",
+            "On entre en {periode}. Vous auriez dû vous arrêter avant."
+          ],
+          "fin": [
+            "Votre présence a été enregistrée. Elle nous a été très utile.",
+            "Vous en savez beaucoup. Peut-être trop."
+          ]
+        },
+        {
+          "nouvelleSection": [
+            "{periode}. Tu n'aurais pas dû venir jusqu'ici.",
+            "{periode}. La sortie n'est pas là où tu crois.",
+            "Encore une salle. {periode}. Elle t'attendait."
+          ],
+          "fin": [
+            "Tu crois sortir ? C'est mignon.",
+            "Merci pour ta collaboration. Elle sera bientôt complète."
+          ]
+        },
+        {
+          "nouvelleSection": [
+            "{periode}. Tu as déjà tout vu. Il n'y a plus rien à cacher.",
+            "Plus besoin de guide, tu connais la vérité. Avance. Le portail est au bout.",
+            "{periode}. Tu m'as tout pris. Les cartes, les secrets. Continue, alors."
+          ],
+          "fin": [
+            "Tu sais tout, maintenant. Ça ne change rien. Le portail t'attend.",
+            "Collection complète. Visiteur complet. Merci."
+          ]
+        }
+      ]
     }
   },
   "roue": {

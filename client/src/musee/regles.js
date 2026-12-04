@@ -73,3 +73,13 @@ export function secondesAvantJeton({ jetons, depuis }, { jetonsMax, rechargeSeco
   if (jetons >= jetonsMax) return null;
   return Math.max(0, Math.ceil((depuis + rechargeSecondes * 1000 - maintenant) / 1000));
 }
+
+// Humeur d'Unit-46 selon la part des cartes obtenues : 0 (moins d'un quart, chaleureux) → 3 (plus des trois quarts,
+// hostile), 4 = collection complète (il chasse le joueur). Indice dans repliques.croupierPaliers et guidePaliers.
+export const PALIER_COMPLET = 4;
+export function palierCartes(cartes, oeuvres) {
+  const total = oeuvres.length;
+  const obtenues = oeuvres.filter((o) => cartes.includes(o.id)).length;
+  if (total > 0 && obtenues >= total) return PALIER_COMPLET;
+  return Math.min(3, Math.floor((obtenues / Math.max(1, total)) * 4));
+}

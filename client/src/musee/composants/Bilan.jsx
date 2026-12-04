@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 import { LIBELLES_RARETE, RARETES } from '../regles.js';
-import { replique } from '../mascotte/mascotteApi.js';
+import { repliqueGuide } from '../mascotte/mascotteApi.js';
 import { useMachineAEcrire } from '../mascotte/Mascotte.jsx';
 import Robot from '../mascotte/Robot.jsx';
 import { actions, fin, oeuvreFinale, oeuvres, sections, useMusee } from '../store.js';
@@ -83,7 +83,7 @@ function Ligne({ libelle, valeur }) {
 export default function Bilan({ onRecommencer }) {
   const e = useMusee();
   const reduire = e.reduireEffets;
-  const [adieu] = useState(() => replique('fin'));
+  const [adieu] = useState(() => repliqueGuide('fin'));
   const [texte, fini] = useMachineAEcrire(adieu, !reduire);
   const verrouillees = oeuvres.length - e.cartes.length;
 

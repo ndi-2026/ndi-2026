@@ -60,6 +60,7 @@ export default function Jeux({ compact = false, croupier = false, className }) {
             id={`onglet-${item.id}`}
             type="button"
             role="tab"
+            data-son="menu"
             aria-selected={jeu === item.id}
             aria-controls={`panneau-${item.id}`}
             onClick={() => choisir(item.id)}

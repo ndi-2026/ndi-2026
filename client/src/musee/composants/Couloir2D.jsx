@@ -62,6 +62,7 @@ export default function Couloir2D({
   onPrecedente,
   estPremiere,
   estDerniere,
+  verrouPorte = null, // « 21/28 » tant que la porte de la salle IX est fermée
 }) {
   const suivante = sections[sections.findIndex((s) => s.id === section.id) + 1];
   const [, , c3] = section.style.palette;
@@ -121,7 +122,11 @@ export default function Couloir2D({
               estDerniere ? 'Porte vers la salle IX, après 2046' : `Porte vers la salle ${suivante?.numero}, ${suivante?.periode}`
             }
           >
-            {estDerniere ? 'Porte · Salle IX →' : `Porte · Salle ${suivante?.numero} · ${suivante?.periode} →`}
+            {estDerniere
+              ? verrouPorte
+                ? `Porte verrouillée · ${verrouPorte}`
+                : 'Porte · Salle IX →'
+              : `Porte · Salle ${suivante?.numero} · ${suivante?.periode} →`}
           </button>
         </div>
       </div>

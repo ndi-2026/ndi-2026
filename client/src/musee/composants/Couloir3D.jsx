@@ -31,7 +31,7 @@ function clavierLibre(e) {
 export const SALLE_FINALE = '2046-2046';
 
 // Accès clavier et lecteurs d'écran : la liste des tableaux et des portes, visible au focus.
-function AccesClavier({ oeuvres, cartes, estPremiere, estDerniere, salleFinale }) {
+function AccesClavier({ oeuvres, cartes, estPremiere, estDerniere, salleFinale, verrouPorte }) {
   const aller = (sens) => useScene.getState().allerSection(sens);
   const bouton =
     'border border-white/30 bg-[#0c0c0b]/90 px-3 py-1.5 text-left font-mono text-xs hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-white';
@@ -58,7 +58,7 @@ function AccesClavier({ oeuvres, cartes, estPremiere, estDerniere, salleFinale }
       )}
       {!salleFinale && (
         <button type="button" className={bouton} onClick={() => aller(1)}>
-          {estDerniere ? 'Porte : salle IX →' : 'Porte : salle suivante →'}
+          {estDerniere ? (verrouPorte ? `Porte : salle IX, verrouillée (${verrouPorte} cartes)` : 'Porte : salle IX →') : 'Porte : salle suivante →'}
         </button>
       )}
     </nav>
@@ -159,6 +159,8 @@ export default function Couloir3D({
   estPremiere,
   estDerniere,
   salleFinale = false,
+  verrouPorte = null,
+  onPorteVerrouillee,
 }) {
   // Salle affichée : celle du site, ou la salle IX derrière la dernière porte.
   const idSalle = salleFinale ? SALLE_FINALE : section.id;
@@ -175,8 +177,17 @@ export default function Couloir3D({
 
   // Les actions de la scène remontent au site.
   useEffect(() => {
-    useScene.getState().setRappels({ sectionId: idSalle, onChoisirOeuvre, onSuivante, onPrecedente, reduireEffets });
-  }, [idSalle, onChoisirOeuvre, onSuivante, onPrecedente, reduireEffets]);
+    // verrouPorte : compteur (« 21/28 ») tant que la porte de la salle VIII est fermée, sinon null.
+    useScene.getState().setRappels({
+      sectionId: idSalle,
+      onChoisirOeuvre,
+      onSuivante,
+      onPrecedente,
+      reduireEffets,
+      verrouPorte: salleFinale ? null : verrouPorte,
+      onPorteVerrouillee,
+    });
+  }, [idSalle, onChoisirOeuvre, onSuivante, onPrecedente, reduireEffets, salleFinale, verrouPorte, onPorteVerrouillee]);
 
   // Salle changée hors de la scène (tablette, recommencer) : on oublie la transition en cours.
   useEffect(() => {
@@ -257,6 +268,7 @@ export default function Couloir3D({
         estPremiere={estPremiere}
         estDerniere={estDerniere}
         salleFinale={salleFinale}
+        verrouPorte={verrouPorte}
       />
 
       <p
@@ -267,7 +279,9 @@ export default function Couloir3D({
       >
         {salleFinale
           ? 'Cliquez sur la carte · Flèche au sol ou ↓ : salle VIII'
-          : 'Cliquez sur un tableau · Porte au fond ou ↑ : salle suivante · Flèche au sol ou ↓ : salle précédente'}
+          : verrouPorte
+            ? `Cliquez sur un tableau · Porte du fond verrouillée : ${verrouPorte} cartes · Flèche au sol ou ↓ : salle précédente`
+            : 'Cliquez sur un tableau · Porte au fond ou ↑ : salle suivante · Flèche au sol ou ↓ : salle précédente'}
       </p>
 
       {Transition && (

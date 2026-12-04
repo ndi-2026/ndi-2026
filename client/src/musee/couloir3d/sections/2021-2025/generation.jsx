@@ -8,8 +8,9 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { useScene } from '../../moteur/store';
+import { DEPART_GENERATION } from './transition.jsx';
 
-const DUREE = 5;      // s, durée du balayage
+const DUREE = 3.2;    // s, durée du balayage
 const ZONE = 3;       // m, profondeur de la zone en grille devant le front
 const PAS_GRILLE = 2.5; // lignes par mètre
 
@@ -63,14 +64,15 @@ function completer(materiau, uniforms) {
   materiau.needsUpdate = true;
 }
 
-// Moment où démarre la génération : dès que la transition d'entrée est finie (ou tout de suite sans transition).
+// Moment où démarre la génération : pendant le fondu de la transition d'entrée (la salle est montée au
+// moment où l'écran est couvert), ou tout de suite sans transition.
 function useDepart() {
   const depart = useRef(null);
   const clock = useThree((s) => s.clock);
   useEffect(() => {
-    const lancer = () => { if (depart.current === null) depart.current = clock.elapsedTime; };
-    if (!useScene.getState().transition) { lancer(); return undefined; }
-    return useScene.subscribe((s) => { if (!s.transition) lancer(); });
+    const transition = useScene.getState().transition;
+    const delai = transition?.vers?.id === '2021-2025' ? DEPART_GENERATION / 1000 : 0;
+    depart.current = clock.elapsedTime + delai;
   }, [clock]);
   return depart;
 }
@@ -97,8 +99,8 @@ export function Generation({ dims, style: s }) {
       for (const m of mats) if (!m.userData.generation) completer(m, uniforms);
     });
     if (depart.current === null) return;
-    const t = Math.min(1, (clock.elapsedTime - depart.current) / DUREE);
-    const lisse = t * t * (3 - 2 * t); // démarrage et arrivée en douceur
+    const t = Math.min(1, Math.max(0, (clock.elapsedTime - depart.current) / DUREE));
+    const lisse = 1 - (1 - t) ** 3; // départ franc (pas d'écran blanc), arrivée en douceur
     uniforms.uFrontGeneration.value = debut + (fin - debut) * lisse;
     if (t === 1) fini.current = true;
   });

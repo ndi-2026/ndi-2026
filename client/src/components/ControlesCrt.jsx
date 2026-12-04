@@ -22,7 +22,7 @@ export function Panneau({ titre, onRetour, children, className }) {
       </div>
       <button
         type="button"
-        data-son="retour"
+        data-son="menu-retour"
         onClick={onRetour}
         className="self-start font-pixel text-[3.6cqmin] uppercase hover:underline focus-visible:outline-1 focus-visible:outline-current"
       >

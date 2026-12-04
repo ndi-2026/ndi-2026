@@ -55,7 +55,7 @@ Réparties régulièrement sur toute la longueur, par paires face à face (gauch
 
 ## Transition d'entrée
 
-« Le prompt » (`transition.jsx`, environ 2,5 s) : écran blanc lavande, une barre de chat au centre. Le prompt s'écrit tout seul (« un musée des réussites de l'Humanité, 2021–2025 »), Entrée, puis une barre de génération avance pendant que l'année défile. Le fond lavande s'efface en fondu et révèle le couloir.
+« Le prompt » (`transition.jsx`, environ 1,3 s) : écran blanc lavande, une barre de chat au centre. Le prompt s'écrit tout seul (« un musée des réussites de l'Humanité, 2021–2025 »), Entrée, puis une barre de génération avance pendant que l'année défile. Le fond lavande s'efface en fondu et révèle le couloir, dont la génération (3,2 s, départ franc) a commencé au début du fondu : pas d'écran blanc entre les deux.
 
 ## Moodboard
 

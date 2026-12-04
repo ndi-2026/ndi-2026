@@ -28,6 +28,7 @@ import Couloir2D from '@/musee/composants/Couloir2D.jsx';
 import EcranChargement from '@/musee/composants/EcranChargement.jsx';
 import Intro from '@/musee/composants/Intro.jsx';
 import Jetons from '@/musee/composants/Jetons.jsx';
+import PopupPorte, { porteOuverte } from '@/musee/composants/PopupPorte.jsx';
 import SalleFinale from '@/musee/composants/SalleFinale.jsx';
 import Tablette from '@/musee/composants/Tablette.jsx';
 import VueOeuvre from '@/musee/composants/VueOeuvre.jsx';
@@ -36,6 +37,7 @@ import Mascotte from '@/musee/mascotte/Mascotte.jsx';
 import { imageDosFinal } from '@/musee/composants/dosCarteFinale.js';
 import { useAmbiance, useMusique } from '@/musee/son/musique.js';
 import { ambianceDeSalle, musiqueDeSalle } from '@/musee/son/pistes.js';
+import { useBruitsDeSalle } from '@/musee/son/salles.js';
 import ReglagesSon from '@/musee/son/ReglagesSon.jsx';
 import {
   actions,
@@ -182,13 +184,14 @@ export default function Musee() {
       />
     </Suspense>
   );
-  // Musique : celle de la salle dans le couloir (la cinématique garde celle de la dernière), l'accueil sinon ;
-  // les oiseaux de la salle V par-dessus.
-  const dansLeCouloir = introVue && !finVisite && !cinematique;
-  useMusique(
-    cinematique ? musiqueDeSalle(sections.length - 1) : dansLeCouloir ? musiqueDeSalle(sectionIndex) : 'accueil',
-  );
+  // Musique : celle de la salle dans le couloir, l'accueil à l'intro et au bilan ; les oiseaux de la salle V
+  // par-dessus et des bruits d'époque de temps en temps. Salle IX (la salle 3D comme la vue de la carte) : silence
+  // complet. La cinématique a ses propres sons (musee/son/fin.js).
+  const enSalleIX = dansSalleFinale || salleFinale;
+  const dansLeCouloir = introVue && !finVisite && !cinematique && !enSalleIX;
+  useMusique(cinematique || enSalleIX ? null : dansLeCouloir ? musiqueDeSalle(sectionIndex) : 'accueil');
   useAmbiance(dansLeCouloir ? ambianceDeSalle(sectionIndex) : null);
+  useBruitsDeSalle(sectionIndex, dansLeCouloir);
   const [oeuvreOuverte, setOeuvreOuverte] = useState(null);
   // true : la caméra 3D s'est approchée du tableau, le cartel s'affiche seul à côté.
   const [cartelSeul, setCartelSeul] = useState(false);
@@ -201,6 +204,16 @@ export default function Musee() {
   // Salle IX en 3D : la carte posée sur le pupitre. Non obtenue, on n'en montre que le dos et le compteur.
   const obtenueFinale = oeuvreFinale ? cartes.includes(oeuvreFinale.id) : false;
   const nbCollection = nbCartes(cartes);
+  // La porte de la salle VIII reste verrouillée sous le seuil (« 21/28 ») ; un clic dessus le rappelle.
+  const verrouPorte =
+    sectionIndex === sections.length - 1 && !porteOuverte(cartes) ? `${Math.min(nbCollection, seuilFin)}/${seuilFin}` : null;
+  const [avisPorte, setAvisPorte] = useState(false);
+  const signalerPorte = useCallback(() => setAvisPorte(Date.now()), []);
+  useEffect(() => {
+    if (!avisPorte) return;
+    const id = setTimeout(() => setAvisPorte(false), 2800);
+    return () => clearTimeout(id);
+  }, [avisPorte]);
   const oeuvresSalle = useMemo(() => {
     if (!dansSalleFinale) return oeuvresDeSection(section.id);
     if (!oeuvreFinale) return [];
@@ -452,6 +465,8 @@ export default function Musee() {
                 estPremiere={sectionIndex === 0}
                 estDerniere={sectionIndex === sections.length - 1}
                 salleFinale={dansSalleFinale}
+                verrouPorte={verrouPorte}
+                onPorteVerrouillee={signalerPorte}
               />
             </Suspense>
           ) : (
@@ -462,8 +477,13 @@ export default function Musee() {
               reduireEffets={reduireEffets}
               onChoisirOeuvre={choisirOeuvre}
               onSuivante={() =>
-                sectionIndex === sections.length - 1 ? setSalleFinale(true) : changerSection(sectionIndex + 1)
+                sectionIndex === sections.length - 1
+                  ? verrouPorte
+                    ? signalerPorte()
+                    : setSalleFinale(true)
+                  : changerSection(sectionIndex + 1)
               }
+              verrouPorte={verrouPorte}
               onPrecedente={() => changerSection(sectionIndex - 1)}
               estPremiere={sectionIndex === 0}
               estDerniere={sectionIndex === sections.length - 1}
@@ -501,19 +521,23 @@ export default function Musee() {
       {transition && <Transition {...transition} reduire={reduireEffets} onFin={finTransition} />}
       <SalleFinale
         ouverte={salleFinale}
-        dansLaScene={COULOIR_3D}
         onRetour={() => setSalleFinale(false)}
-        onSortir={() => {
-          setSalleFinale(false);
-          setDansSalleFinale(false);
-          actions.sortir();
-        }}
         onFin={() => {
           // La salle (une fenêtre modale) se ferme d'abord : sinon elle bloquerait les clics sur l'écran bleu.
           setSalleFinale(false);
           setCinematique({ test: false });
         }}
       />
+      {avisPorte && verrouPorte && (
+        <p
+          key={avisPorte}
+          role="status"
+          className="pointer-events-none fixed top-20 left-1/2 z-40 m-0 -translate-x-1/2 border border-[var(--signal)] bg-black/85 px-5 py-3 text-center font-mono text-xs tracking-[0.14em] text-[#ff8a95] uppercase"
+        >
+          Porte verrouillée · {verrouPorte} cartes
+        </p>
+      )}
+      <PopupPorte />
       {recommencer}
       {cinematiqueEnCours}
     </div>

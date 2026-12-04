@@ -110,6 +110,8 @@ export default function Roue({ compact = false, croupier = false, className }) {
   const complete = SECTEURS.length === 0;
 
   const duree = reduire ? 300 : 4200;
+  // Après l'arrêt de la roue, on laisse le temps de voir où elle s'est arrêtée avant d'ouvrir la carte.
+  const pause = reduire ? 400 : 1500;
   const peutJouer = !enCours && !tirageEnAttente && !complete && (jury || jetons > 0);
   const vide = !jury && jetons <= 0 && !enCours && !tirageEnAttente && !complete;
 
@@ -137,7 +139,7 @@ export default function Roue({ compact = false, croupier = false, className }) {
       actions.validerTirage(res); // pas de message au résultat : la carte parle d'elle-même
       setEnCours(false);
       setCarte(res.oeuvre);
-    }, duree);
+    }, duree + pause);
   }
 
   function fermerCarte() {

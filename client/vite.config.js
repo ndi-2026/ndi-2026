@@ -10,7 +10,15 @@ export default defineConfig({
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
   // Animations (motion) + graphiques : ~200 kB gzip, acceptable pour une nuit. /composants est chargée à part.
   // Le couloir 3D (three.js, ~260 kB gzip) est un morceau à part, chargé à l'entrée dans le couloir.
-  build: { chunkSizeWarningLimit: 1000 },
+  build: {
+    rollupOptions: {
+      input: [
+        fileURLToPath(new URL('./index.html', import.meta.url)),
+        fileURLToPath(new URL('./404.html', import.meta.url)),
+      ],
+    },
+    chunkSizeWarningLimit: 1000,
+  },
   server: {
     port: 5173,
     proxy: {

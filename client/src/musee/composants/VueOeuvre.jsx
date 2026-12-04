@@ -6,6 +6,8 @@
 import { useEffect, useRef } from 'react';
 import { Dialog as DialogPrimitive } from 'radix-ui';
 import { cn } from '@/lib/utils';
+import { jouer } from '../son/effets.js';
+import { useAttenuation } from '../son/musique.js';
 import { actions, sections, useMusee } from '../store.js';
 import Cadre from './Cadre.jsx';
 import Pastilles from './Pastilles.jsx';
@@ -26,6 +28,10 @@ export default function VueOeuvre({ oeuvre, dansLaScene = false, onFermer, onOuv
   if (oeuvre) derniere.current = oeuvre;
   const o = derniere.current;
 
+  useAttenuation(!!oeuvre, 0.5);
+  useEffect(() => {
+    if (oeuvre) jouer('oeuvre');
+  }, [oeuvre]);
   useEffect(() => {
     if (oeuvre) actions.regarder(oeuvre.id);
   }, [oeuvre]);

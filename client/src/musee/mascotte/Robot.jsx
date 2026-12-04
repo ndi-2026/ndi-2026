@@ -5,9 +5,14 @@
 // `parle` : la bouche bouge. `anime` : false = image fixe.
 // `vivant` (écran titre, salle de jeu) : les yeux suivent la souris, la bouche bouge le temps qu'un message
 // d'Unit-46 s'écrit dans le chat, il salue à l'arrivée à une table et sursaute au lancer (reactions.js).
-import { useEffect, useRef } from 'react';
+// `cliquable` : un clic le fait réagir. Neuf fois sur dix, un bavardage de robot et un petit saut ; une fois sur
+// dix, le « hee-hee », avec sa danse (tour sur lui-même, pose penchée, saut, éclats). Sans « réduire les effets »
+// seulement pour le mouvement : le son, lui, suit les réglages de son.
+import { useEffect, useRef, useState } from 'react';
 import { cn } from '@/lib/utils';
-import { getEtat, useMusee } from '../store.js';
+import { jouer, jouerEchantillon } from '../son/effets.js';
+import { attenuer } from '../son/moteur.js';
+import { getEtat, mascotte, useMusee } from '../store.js';
 import { HAUTEUR, LARGEUR, rendreNova } from './novaDessin.js';
 import { onReaction } from './reactions.js';
 
@@ -23,6 +28,33 @@ const SAUT = [
   { transform: 'translateY(0) rotate(0) scale(1)' },
 ];
 
+// Réaction au clic, version robot : deux petits sauts, la tête qui penche.
+const BIP = [
+  { transform: 'translateY(0) rotate(0)' },
+  { transform: 'translateY(-8%) rotate(-5deg)', offset: 0.25 },
+  { transform: 'translateY(0) rotate(0) scale(1.05, 0.95)', offset: 0.45 },
+  { transform: 'translateY(-4%) rotate(4deg)', offset: 0.7 },
+  { transform: 'translateY(0) rotate(0)' },
+];
+
+// Version « hee-hee » : tour complet, pose penchée en avant tenue un instant, petit saut, retour.
+const DANSE = [
+  { transform: 'translateY(0) rotateY(0) rotate(0)', transformOrigin: '50% 85%' },
+  { transform: 'translateY(-6%) rotateY(180deg) rotate(0)', transformOrigin: '50% 85%', offset: 0.16 },
+  { transform: 'translateY(-8%) rotateY(360deg) rotate(0)', transformOrigin: '50% 85%', offset: 0.32 },
+  { transform: 'translateY(0) scale(1.05, 0.95)', transformOrigin: '50% 85%', offset: 0.4 },
+  { transform: 'translateX(5%) rotate(-15deg)', transformOrigin: '50% 85%', offset: 0.52 },
+  { transform: 'translateX(5%) rotate(-15deg)', transformOrigin: '50% 85%', offset: 0.76 },
+  { transform: 'translateY(-10%) rotate(4deg) scale(0.97, 1.04)', transformOrigin: '50% 85%', offset: 0.88 },
+  { transform: 'translateY(0) rotate(0)', transformOrigin: '50% 85%' },
+];
+const DUREE_DANSE = 1500;
+const ECLATS = [
+  { left: '8%', top: '12%', '--delai': '0.45s' },
+  { left: '82%', top: '6%', '--delai': '0.6s' },
+  { left: '74%', top: '42%', '--delai': '0.75s' },
+];
+
 export default function Robot({
   enervee,
   alerte = 0,
@@ -30,9 +62,12 @@ export default function Robot({
   anime = true,
   croupier = false,
   vivant = false,
+  cliquable = false,
   className,
 }) {
   const ref = useRef(null);
+  const occupe = useRef(false);
+  const [eclats, setEclats] = useState(false);
   const fachee = enervee ?? alerte > 0.5;
   // État du mode vivant, lu à chaque image (pas de rendu React).
   const vie = useRef({ regardX: 0, regardY: 0, salutJusqua: 0, parleJusqua: 0 });
@@ -94,14 +129,53 @@ export default function Robot({
     return () => cancelAnimationFrame(id);
   }, [fachee, croupier, parle, anime]);
 
-  return (
+  async function reagirAuClic() {
+    if (occupe.current) return; // pas de mitraillage : une réaction à la fois
+    occupe.current = true;
+    const liberer = (ms) => setTimeout(() => (occupe.current = false), ms);
+    if (Math.random() < 0.1) {
+      const lever = attenuer(0.25); // la musique s'efface derrière le « hee-hee »
+      const duree = await jouerEchantillon('heehee');
+      setTimeout(lever, Math.max(duree * 1000, 1100) + 250);
+      vie.current.parleJusqua = performance.now() + 1100;
+      if (anime) {
+        ref.current?.animate?.(DANSE, { duration: DUREE_DANSE, easing: 'cubic-bezier(.3,.7,.3,1)' });
+        setEclats(true);
+        setTimeout(() => setEclats(false), DUREE_DANSE);
+      }
+      liberer(DUREE_DANSE);
+    } else {
+      const ms = Math.max(520, (jouer('robot') || 0.6) * 1000);
+      vie.current.parleJusqua = performance.now() + ms;
+      if (anime) ref.current?.animate?.(BIP, { duration: ms, easing: 'cubic-bezier(.3,.7,.3,1)' });
+      liberer(ms);
+    }
+  }
+
+  const dessin = (
     <canvas
       ref={ref}
       width={LARGEUR}
       height={HAUTEUR}
-      className={cn('h-auto w-16', className)}
+      className={cn('h-auto', cliquable ? 'block w-full' : cn('w-16', className))}
       style={{ imageRendering: 'pixelated' }}
       aria-hidden
     />
+  );
+  if (!cliquable) return dessin;
+  return (
+    <button
+      type="button"
+      data-son="aucun"
+      onClick={reagirAuClic}
+      aria-label={`${mascotte.nom} : cliquer pour le faire réagir`}
+      className={cn(
+        'relative block h-auto w-16 cursor-pointer rounded-md [perspective:400px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current',
+        className,
+      )}
+    >
+      {dessin}
+      {eclats && ECLATS.map((style, i) => <span key={i} aria-hidden className="robot-eclat" style={style} />)}
+    </button>
   );
 }

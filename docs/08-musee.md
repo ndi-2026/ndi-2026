@@ -23,7 +23,12 @@ Spec complète : `plans/musee-3d-dystopique-spec.md` (pas dans le dépôt : la d
 - Lisibilité : pas de texte sous 12 px ni d'opacité sous 70 % pour du texte ; rareté écrite sur le papier (cartes, cartels, ticket) avec `ENCRE_RARETE` (foncée), rareté sur fond sombre avec la classe `.raretes-nuit`.
 - Options (écran titre et menu du jeu) > Collection : débloquer toutes les cartes, ou les effacer (jetons, salles et chat gardés) : `actions.debloquerCartes` / `effacerCartes`.
 - Sauvegarde : directement dans `localStorage` (clé `musee-2046:v2`) ; `store.js` garde juste une copie en mémoire pour que tous les composants se mettent à jour ensemble. Menu ⚙ du jeu > Recommencer pour effacer.
-- Clavier dans le musée : Tab/flèches, Entrée, Échap, **T** pour la tablette.
+- Clavier dans le musée : Tab/flèches, Entrée, Échap, **T** pour la tablette, **M** pour couper le son (partout).
+- Son (`musee/son/`) :
+  - Musiques (`pistes.js`, fichiers dans `client/public/sons/`) : une par salle, l'accueil sur l'écran titre, la salle de jeu, l'intro et le bilan, des oiseaux par-dessus la salle V. Préparées avec ffmpeg à −18 LUFS (même volume partout) en MP3 léger. Fondu enchaîné, reprise là où on s'était arrêté, musique baissée quand un cartel est ouvert, pause quand l'onglet est caché. Dans un composant : `useMusique('salle3')`, `useAmbiance('oiseaux')`, `useAttenuation(true)`.
+  - Effets (`effets.js`) : synthétisés (pas de fichier, pas de droits), `jouer('clic')`. Tout bouton fait un petit bruit ; `data-son="valider"` en choisit un autre, `data-son="aucun"` le coupe quand le code joue déjà le sien (roue, rouleaux, cartes, tablette).
+  - Réglages : son actif par défaut mais rien avant le premier geste du visiteur (règle des navigateurs) ; volumes musique et effets dans les Options et le menu « Son » du jeu (`ReglagesSon.jsx`), enregistrés.
+  - Clic sur Unit-46 (`<Robot cliquable />`) : bavardage de robot, ou une fois sur dix le « hee-hee » avec sa danse.
 - Événements : `'tirage'` et `'carte-gagnee'` `{ rarete, oeuvre }`, `'section-changee'` `{ section }`.
 - Le contenu de `musee.json` est un **brouillon** : l'équipe le remplace.
 

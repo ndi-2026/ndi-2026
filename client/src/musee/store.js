@@ -48,7 +48,11 @@ function etatInitial() {
     depuis: Date.now(),
     cartes: [], // ids des œuvres débloquées
     sectionIndex: 0,
-    son: false, // coupé par défaut (lecture auto bloquée par les navigateurs)
+    // Son (musee/son/) : actif par défaut, mais rien ne joue avant le premier geste du visiteur (règle des navigateurs).
+    // Nouveau nom (l'ancien « son » ne faisait rien) : chacun repart avec le son actif.
+    sonActif: true,
+    volumeMusique: 0.6, // 0 → 1, courbe perceptive appliquée par le moteur
+    volumeEffets: 0.7,
     reduireEffets: !!reduire,
     introVue: false,
     sectionMax: 0, // plus loin atteint dans le couloir (pour le plan)
@@ -119,6 +123,9 @@ function abonner(f) {
   return () => abonnes.delete(f);
 }
 
+// Être prévenu de chaque changement d'état hors de React (le moteur audio suit les réglages de son).
+export const onChangement = abonner;
+
 // Hook : useMusee() renvoie tout l'état, useMusee((s) => s.jetons) une partie seulement.
 export function useMusee(selecteur = (s) => s) {
   return useSyncExternalStore(abonner, () => selecteur(etat));
@@ -178,7 +185,10 @@ export const actions = {
     emettre('section-changee', { section: sections[i] });
   },
 
-  basculerSon: () => changer({ son: !etat.son }),
+  basculerSon: () => changer({ sonActif: !etat.sonActif }),
+  // canal : 'musique' | 'effets' ; valeur entre 0 et 1.
+  reglerVolume: (canal, valeur) =>
+    changer({ [canal === 'musique' ? 'volumeMusique' : 'volumeEffets']: Math.min(1, Math.max(0, valeur)) }),
   basculerEffets: () => changer({ reduireEffets: !etat.reduireEffets }),
   basculerJury: () => changer({ jury: !etat.jury }),
   // Entrée dans le couloir (après l'intro) et sortie (bilan de visite).
@@ -215,10 +225,10 @@ export const actions = {
   debloquerCartes: () => changer({ cartes: donnees.oeuvres.map((o) => o.id), enAttente: null }),
   effacerCartes: () => changer({ cartes: [], enAttente: null }),
 
-  // Bouton « recommencer » : efface la progression, fin comprise (garde les options d'accessibilité).
+  // Bouton « recommencer » : efface la progression, fin comprise (garde les options d'accessibilité et le son).
   recommencer() {
-    const { son, reduireEffets, jury } = etat;
-    changer({ ...etatInitial(), son, reduireEffets, jury });
+    const { sonActif, volumeMusique, volumeEffets, reduireEffets, jury } = etat;
+    changer({ ...etatInitial(), sonActif, volumeMusique, volumeEffets, reduireEffets, jury });
   },
 };
 

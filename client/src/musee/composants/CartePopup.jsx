@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { cn } from '@/lib/utils';
 import { Dialog as DialogPrimitive } from 'radix-ui';
 import { LIBELLES_RARETE } from '../regles.js';
+import { jouer } from '../son/effets.js';
 import Carte from './Carte.jsx';
 import { COULEUR_RARETE } from './rarete.js';
 
@@ -23,6 +24,10 @@ export default function CartePopup({ oeuvre, onFermer, reduire = false, etiquett
   const fermer = () => {
     setRetournee(false);
     onFermer();
+  };
+  const retourner = () => {
+    jouer('retourner');
+    setRetournee((r) => !r);
   };
   return (
     <DialogPrimitive.Root open={!!oeuvre} onOpenChange={(o) => !o && fermer()}>
@@ -72,14 +77,15 @@ export default function CartePopup({ oeuvre, onFermer, reduire = false, etiquett
                 <Carte
                   oeuvre={oeuvre}
                   retournee={retournee}
-                  onRetourner={() => setRetournee((r) => !r)}
+                  onRetourner={retourner}
                   reduire={reduire}
                 />
               </div>
               <div className="relative flex gap-3">
                 <button
                   type="button"
-                  onClick={() => setRetournee((r) => !r)}
+                  data-son="aucun"
+                  onClick={retourner}
                   className="border border-[#ebe7de]/40 px-6 py-3.5 font-mono text-xs tracking-[0.2em] text-[#ebe7de] uppercase hover:bg-[#ebe7de]/10 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#ebe7de]"
                 >
                   {retournee ? 'Voir le recto' : 'Lire la description'}

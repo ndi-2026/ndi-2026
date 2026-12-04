@@ -510,6 +510,7 @@
     },
     {
       "id": 33,
+      "salleFinale": true,
       "sectionId": "2041-2046",
       "position": 5,
       "titre": "Machine Fable Cronos 2.0",

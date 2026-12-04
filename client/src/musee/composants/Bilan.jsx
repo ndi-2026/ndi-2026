@@ -6,7 +6,8 @@ import { LIBELLES_RARETE, RARETES } from '../regles.js';
 import { replique } from '../mascotte/mascotteApi.js';
 import { useMachineAEcrire } from '../mascotte/Mascotte.jsx';
 import Robot from '../mascotte/Robot.jsx';
-import { actions, fin, oeuvres, sections, useMusee } from '../store.js';
+import { actions, fin, oeuvreFinale, oeuvres, sections, useMusee } from '../store.js';
+import Cadre from './Cadre.jsx';
 import Pastilles from './Pastilles.jsx';
 
 function duree(ms) {
@@ -37,6 +38,35 @@ function Citation() {
         </div>
       </div>
     </figure>
+  );
+}
+
+// La dernière œuvre du musée (musee.json : salleFinale), en attendant sa salle tout au bout du couloir.
+function DerniereOeuvre({ obtenue }) {
+  const o = oeuvreFinale;
+  if (!o) return null;
+  return (
+    <section aria-labelledby="derniere-oeuvre" className="border-t border-current/15">
+      <div className="mx-auto grid max-w-5xl items-center gap-8 px-6 py-16 md:grid-cols-[1.2fr_1fr] md:gap-12">
+        <div className="border-[12px] border-[#2a221b] shadow-2xl">
+          <Cadre oeuvre={o} className="aspect-[4/3]" />
+        </div>
+        <div className="grid gap-4">
+          <p className="etiquette m-0 opacity-60">Dernière salle · {o.annee}</p>
+          <h2 id="derniere-oeuvre" className="titre-serif m-0 text-4xl leading-tight">
+            {o.titre}
+          </h2>
+          {o.inventeur && <p className="m-0 font-serif text-lg italic opacity-75">{o.inventeur}</p>}
+          {obtenue ? (
+            <p className="m-0 font-serif text-lg leading-relaxed opacity-90">{o.description}</p>
+          ) : (
+            <p className="m-0 border-l-2 border-[var(--signal)] pl-4 text-sm opacity-80">
+              Sa description reste verrouillée : sa carte se gagne à la roue, comme les autres.
+            </p>
+          )}
+        </div>
+      </div>
+    </section>
   );
 }
 
@@ -153,6 +183,7 @@ export default function Bilan({ onRecommencer }) {
           <p className="m-0 mt-6 mb-2 text-center tracking-[0.2em] uppercase">Merci, revenez vite</p>
         </section>
       </main>
+      <DerniereOeuvre obtenue={oeuvreFinale && e.cartes.includes(oeuvreFinale.id)} />
       <Citation />
     </div>
   );

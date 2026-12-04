@@ -143,6 +143,24 @@ export default function Roue({ compact = false, croupier = false, className }) {
         </div>
 
         <div className={cn('pointer-events-none relative mt-6', taille)}>
+          {/* Ampoules fixes autour de la roue : chenillard lent au repos, qui s'emballe pendant le tour. */}
+          <svg
+            viewBox="-100 -100 200 200"
+            className={cn('absolute -inset-[9%] size-[118%]', enCours && 'ampoules--vite')}
+            aria-hidden
+          >
+            {Array.from({ length: 20 }, (_, i) => (
+              <circle
+                key={i}
+                cx={96 * Math.cos(rad(i * 18))}
+                cy={96 * Math.sin(rad(i * 18))}
+                r="2.6"
+                fill="#ffd76a"
+                className={cn(!reduire && 'ampoule')}
+                style={{ '--i': i % 4 }}
+              />
+            ))}
+          </svg>
           {/* index en laiton */}
           <svg
             viewBox="0 0 20 26"

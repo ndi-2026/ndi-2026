@@ -890,3 +890,27 @@
     transform: translateY(1150%);
   }
 }
+
+/* Écran titre → musée : l'image s'écrase en un trait lumineux, puis en un point, comme un vieux téléviseur qu'on éteint. */
+.crt-extinction {
+  animation: crt-eteint 560ms ease-in both !important;
+}
+@keyframes crt-eteint {
+  0% {
+    transform: none;
+    filter: brightness(1);
+  }
+  45% {
+    transform: scale(1, 0.006);
+    filter: brightness(3);
+  }
+  75% {
+    transform: scale(0.004, 0.006);
+    filter: brightness(4);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(0, 0);
+    opacity: 0;
+  }
+}

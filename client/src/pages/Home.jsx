@@ -174,6 +174,7 @@ export default function Home() {
   const [phase, setPhase] = useState(() => (dejaDemarre() ? 'titre' : 'demarrage'));
   const [panneau, setPanneau] = useState(null); // null | 'jeu' | 'apropos' | 'credits' | 'options'
   const [choix, setChoix] = useState(0);
+  const [extinction, setExtinction] = useState(false);
   const menuRef = useRef(null);
 
   useEffect(() => {
@@ -187,7 +188,13 @@ export default function Home() {
     {
       id: 'entrer',
       label: 'Entrer dans le musée',
-      faire: () => navigate(jury ? '/musee?jury=1' : '/musee'),
+      // L'écran s'éteint façon cathodique (trait puis point) avant d'entrer dans le musée.
+      faire: () => {
+        const aller = () => navigate(jury ? '/musee?jury=1' : '/musee');
+        if (reduire) return aller();
+        setExtinction(true);
+        setTimeout(aller, 560);
+      },
     },
     {
       id: 'jeux',
@@ -262,6 +269,7 @@ export default function Home() {
             className={cn(
               'crt-ecran h-full [container-type:size] rounded-[18px/22px] sm:rounded-[28px/34px]',
               !reduire && 'crt-anime crt-allumage',
+              extinction && 'crt-extinction',
             )}
           >
             {!reduire && <div className="crt-balayage" aria-hidden />}

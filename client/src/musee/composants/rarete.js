@@ -23,3 +23,14 @@ export const NIVEAU_RARETE = { commune: 1, rare: 2, epique: 3, legendaire: 4 };
 export function numeroCarte(oeuvre) {
   return `N° ${String(oeuvre.id).padStart(2, '0')}`;
 }
+
+// Nom lisible de la source d'un article : « Wikipédia », « franceinfo.fr »…
+export function sourceArticle(url) {
+  try {
+    const hote = new URL(url).hostname.replace(/^www\./, '');
+    if (hote.endsWith('wikipedia.org')) return hote.startsWith('fr.') ? 'Wikipédia' : 'Wikipédia (anglais)';
+    return hote;
+  } catch {
+    return 'article';
+  }
+}

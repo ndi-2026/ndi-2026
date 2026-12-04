@@ -1,0 +1,15 @@
+/* 2046 : transition « le projecteur s'allume » (voir transition.jsx). Classes préfixées prj-. */
+.prj { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+
+/* Battants de l'Œil (salle VIII) : acier sombre teinté de rouge, qui se referment derrière nous. */
+.prj-battant { position: absolute; top: 0; bottom: 0; width: 50%;
+  background: linear-gradient(180deg, #2a0807, #120303 60%, #1d0505); }
+.prj-gauche { left: 0; box-shadow: inset -2px 0 0 #3a0c0a; }
+.prj-droite { right: 0; box-shadow: inset 2px 0 0 #3a0c0a; }
+/* Jointure rouge au centre, qui s'éteint une fois les battants fermés. */
+.prj-joint { position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; transform: translateX(-50%);
+  background: #ff3b2f; box-shadow: 0 0 18px 4px rgba(255, 59, 47, .55); }
+
+/* Noir complet, puis percé par le faisceau du projecteur (centré sur le pupitre). */
+.prj-noir { position: fixed; inset: 0; pointer-events: none; background: #000; }
+.prj-faisceau { background: radial-gradient(ellipse 16% 48% at 50% 46%, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, .15) 55%, #000 100%); }

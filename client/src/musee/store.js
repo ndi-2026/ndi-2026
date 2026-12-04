@@ -4,9 +4,10 @@
 //
 //   const jetons = useMusee((s) => s.jetons);
 //   actions.tournerRoue();             // dépense un jeton, renvoie le résultat
+//   actions.tirerMachine();            // même tirage et coût pour la machine à sous
 //   onEvenement('carte-gagnee', fn);   // la mascotte et la vue 2D écoutent
 import { useSyncExternalStore } from 'react';
-import donnees from './data/musee.json';
+import donnees from './data/musee.json' with { type: 'json' };
 import { recharger, tourDeRoue } from './regles.js';
 
 // v2 : ids des œuvres devenus des numéros (les sauvegardes v1 sont abandonnées).
@@ -50,18 +51,18 @@ function etatInitial() {
     introVue: false,
     sectionMax: 0, // plus loin atteint dans le couloir (pour le plan)
     vues: [], // œuvres regardées de près
-    tours: 0, // tours de roue joués
+    tours: 0, // tours de roue joués (pas les machines à sous)
     jetonsDepenses: 0,
     debutVisite: null, // date d'entrée dans le couloir
     finVisite: null, // date de sortie (null = visite en cours)
     jury: false,
     chat: [], // historique du chat avec Unit-46 : { de: 'unit46' | 'visiteur', texte, date, role? }
-    enAttente: null, // œuvre tirée dont la roue tourne encore (jeton déjà dépensé)
+    enAttente: null, // œuvre tirée dont l'animation est en cours (jeton déjà dépensé)
   };
 }
 
 let etat = { ...etatInitial(), ...lire(), sectionIndex: 0, jury: juryDansUrl() };
-// Page fermée pendant que la roue tournait : le jeton est parti, la carte est donnée quand même.
+// Page fermée pendant une animation : le jeton est parti, la carte est donnée quand même.
 if (etat.enAttente != null) {
   if (!etat.cartes.includes(etat.enAttente)) etat.cartes = [...etat.cartes, etat.enAttente];
   etat.enAttente = null;
@@ -87,6 +88,30 @@ export function onEvenement(type, f) {
   return () => ecouteurs.get(type).delete(f);
 }
 
+function tirerRecompense(compterTourDeRoue) {
+  actions.recharger();
+  if (etat.enAttente != null) return null;
+  if (!etat.jury && etat.jetons <= 0) return null;
+  const res = tourDeRoue(donnees.oeuvres, etat.cartes, roue.probabilites);
+  if (res.oeuvre) {
+    const plein = etat.jetons >= roue.jetonsMax;
+    const attente = { enAttente: res.oeuvre.id };
+    if (compterTourDeRoue) attente.tours = etat.tours + 1;
+    changer(
+      etat.jury
+        ? attente
+        : {
+            ...attente,
+            jetons: etat.jetons - 1,
+            depuis: plein ? Date.now() : etat.depuis,
+            jetonsDepenses: etat.jetonsDepenses + 1,
+          },
+    );
+  }
+  emettre('tirage', res);
+  return res;
+}
+
 export function getEtat() {
   return etat;
 }
@@ -109,30 +134,13 @@ export const actions = {
   },
 
   // Dépense un jeton (sauf mode jury) et tire une carte (jamais un doublon).
-  // Renvoie { rarete, oeuvre } ; oeuvre = null si tout est déjà obtenu (aucun jeton dépensé).
-  // Le résultat est calculé AVANT l'animation : la roue s'arrête ensuite sur `rarete`,
-  // puis appelle actions.validerTirage(resultat) pour débloquer la carte.
+  // L'animation du jeu appelle actions.validerTirage(resultat) à la fin pour débloquer la carte.
   tournerRoue() {
-    actions.recharger();
-    if (!etat.jury && etat.jetons <= 0) return null;
-    const res = tourDeRoue(donnees.oeuvres, etat.cartes, roue.probabilites);
-    if (res.oeuvre) {
-      const plein = etat.jetons >= roue.jetonsMax;
-      // Le chrono de recharge démarre quand on passe sous le plafond.
-      changer(
-        etat.jury
-          ? { tours: etat.tours + 1, enAttente: res.oeuvre.id }
-          : {
-              jetons: etat.jetons - 1,
-              depuis: plein ? Date.now() : etat.depuis,
-              tours: etat.tours + 1,
-              jetonsDepenses: etat.jetonsDepenses + 1,
-              enAttente: res.oeuvre.id,
-            },
-      );
-    }
-    emettre('tirage', res);
-    return res;
+    return tirerRecompense(true);
+  },
+
+  tirerMachine() {
+    return tirerRecompense(false);
   },
 
   validerTirage(res) {

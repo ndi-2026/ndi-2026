@@ -1,9 +1,10 @@
 // Tablette portée par le joueur : un écran HTML posé en overlay au-dessus de la scène.
-// Applis : Roue et Plan. Ajouter une appli = une entrée dans APPLIS.
+// Applis : Roue, jackpot et plan. Ajouter une appli = une entrée dans APPLIS.
 // (Pour une tablette DANS la 3D : mettre <EcranTablette /> dans un <Html transform> de drei.)
 import { useEffect, useRef, useState } from 'react';
 import { cn } from '@/lib/utils';
 import { oeuvres, sections, useMusee } from '../store.js';
+import MachineASous from './MachineASous.jsx';
 import Roue from './Roue.jsx';
 
 function Vide({ children }) {
@@ -62,6 +63,7 @@ function Plan({ onAller }) {
 
 const APPLIS = [
   { id: 'roue', nom: 'Roue', rendu: () => <Roue compact /> },
+  { id: 'machine', nom: 'Jackpot', rendu: () => <MachineASous /> },
   { id: 'plan', nom: 'Plan', rendu: ({ onAller }) => <Plan onAller={onAller} /> },
 ];
 
@@ -76,6 +78,7 @@ function Heure() {
 
 export function EcranTablette({ onAller = () => {} }) {
   const [appli, setAppli] = useState('roue');
+  const contenu = useRef(null);
   const courante = APPLIS.find((a) => a.id === appli);
   return (
     <div className="theme-nuit flex h-full flex-col">
@@ -83,15 +86,18 @@ export function EcranTablette({ onAller = () => {} }) {
         <span>Unit-46 OS</span>
         <Heure />
       </div>
-      <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">
+      <div ref={contenu} className="flex min-h-0 flex-1 flex-col overflow-y-auto px-5 py-4">
         {courante.rendu({ onAller })}
       </div>
-      <nav aria-label="Applis de la tablette" className="grid shrink-0 grid-cols-2 border-t border-current/15">
+      <nav aria-label="Applis de la tablette" className="grid shrink-0 grid-cols-3 border-t border-current/15">
         {APPLIS.map((a) => (
           <button
             key={a.id}
             type="button"
-            onClick={() => setAppli(a.id)}
+            onClick={() => {
+              setAppli(a.id);
+              if (contenu.current) contenu.current.scrollTop = 0;
+            }}
             aria-current={a.id === appli ? 'page' : undefined}
             className={cn(
               'relative py-3 font-mono text-xs tracking-wider uppercase transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-current',
@@ -123,7 +129,9 @@ export default function Tablette({ ouverte, onFermer, onAller, onAnimationFin })
   useEffect(() => {
     if (!ouverte || !affichee) return;
     const precedent = document.activeElement;
-    boite.current?.querySelector('button:not([disabled])')?.focus();
+    boite.current
+      ?.querySelector('nav[aria-label="Applis de la tablette"] button:not([disabled])')
+      ?.focus();
     const clavier = (e) => {
       if (e.key === 'Escape' && !e.defaultPrevented) {
         onFermer();
@@ -171,9 +179,6 @@ export default function Tablette({ ouverte, onFermer, onAller, onAnimationFin })
           if (e.target !== e.currentTarget) return;
           if (!ouverte) setAffichee(false);
           onAnimationFin?.();
-        }}
-        onAnimationCancel={(e) => {
-          if (e.target === e.currentTarget) onAnimationFin?.();
         }}
       >
         <div className="relative flex min-h-0 flex-1 flex-col rounded-[1.55rem] border border-white/10 bg-[#1d1c1a] p-2 shadow-[inset_0_1px_4px_rgba(255,255,255,0.08)] sm:rounded-[2rem] sm:p-3">

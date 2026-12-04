@@ -17,9 +17,9 @@ export const LAITON_CLAIR = '#e2c36e';
 
 // Bouton principal (ivoire) et bouton secondaire (laiton) des tables.
 export const BOUTON_CASINO =
-  'h-11 rounded-full border border-[#6b5220] bg-[#ebe7de] font-mono tracking-wide text-[#0f0f0e] hover:bg-white';
+  'h-11 rounded-full border border-[#6b5220] bg-[#ebe7de] font-mono tracking-wide text-[#0f0f0e] transition-[transform,background-color] duration-150 hover:-translate-y-px hover:bg-white active:translate-y-0 active:scale-95';
 export const BOUTON_LAITON =
-  'h-11 rounded-full border border-[#c9a14a] bg-[#c9a14a] font-mono tracking-wide text-[#0f0f0e] hover:bg-[#e2c36e]';
+  'h-11 rounded-full border border-[#c9a14a] bg-[#c9a14a] font-mono tracking-wide text-[#0f0f0e] transition-[transform,background-color] duration-150 hover:-translate-y-px hover:bg-[#e2c36e] active:translate-y-0 active:scale-95';
 
 export default function TableCasino({ titre, detail, croupier = false, className, children }) {
   const { ecrit } = useStatutMascotte();
@@ -29,7 +29,7 @@ export default function TableCasino({ titre, detail, croupier = false, className
   return (
     <div className={cn('flex w-full flex-1 flex-col items-center', className)}>
       {croupier && (
-        <Robot croupier enervee={enerve} parle={ecrit > 0} anime={!reduire} className="-mb-14 w-32 shrink-0" />
+        <Robot croupier vivant enervee={enerve} parle={ecrit > 0} anime={!reduire} className="-mb-14 w-32 shrink-0" />
       )}
       <div
         className="relative z-[1] flex w-full flex-1 flex-col gap-3 rounded-[18px] border border-black/60 p-3 text-[#ebe7de] shadow-[inset_0_0_60px_rgba(0,0,0,0.55)] sm:p-4"

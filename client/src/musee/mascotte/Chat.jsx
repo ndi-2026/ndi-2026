@@ -45,7 +45,15 @@ function TexteFlux({ texte, date, reduire, onProgres }) {
 }
 
 // portrait : Unit-46 en grand en tête du chat, présenté comme une pièce du musée (colonne du guide).
-export default function Chat({ croupier = false, portrait = false, alerte = 0, onFermer, className }) {
+// sansRobot : pas de robot en tête (salle de jeu, où Unit-46 se tient déjà derrière les tables).
+export default function Chat({
+  croupier = false,
+  portrait = false,
+  sansRobot = false,
+  alerte = 0,
+  onFermer,
+  className,
+}) {
   const champ = useId(); // plusieurs chats peuvent être ouverts (colonne du guide + tablette)
   const chat = useMusee((s) => s.chat);
   const reduire = useMusee((s) => s.reduireEffets);
@@ -95,16 +103,18 @@ export default function Chat({ croupier = false, portrait = false, alerte = 0, o
         )}
       >
         {/* En portrait, le robot se tient sur un socle, comme les œuvres, avec son cartel dessous. */}
-        <div className={cn('shrink-0', portrait && 'flex justify-center border-b-2 border-[#ebe7de]/50')}>
-          <Robot
-            croupier={croupier}
-            enervee={croupier ? enerve : undefined}
-            alerte={alerte}
-            parle={enCours}
-            anime={!reduire}
-            className={portrait ? 'w-32 [@media(min-height:820px)]:w-48' : 'w-10'}
-          />
-        </div>
+        {!sansRobot && (
+          <div className={cn('shrink-0', portrait && 'flex justify-center border-b-2 border-[#ebe7de]/50')}>
+            <Robot
+              croupier={croupier}
+              enervee={croupier ? enerve : undefined}
+              alerte={alerte}
+              parle={enCours}
+              anime={!reduire}
+              className={portrait ? 'w-32 [@media(min-height:820px)]:w-48' : 'w-10'}
+            />
+          </div>
+        )}
         <div className="min-w-0 flex-1">
           {portrait && <p className="etiquette m-0 mb-1 opacity-70">N° 46 · Guide du musée</p>}
           <p className={cn('m-0', portrait ? 'titre-serif text-3xl leading-none' : 'text-sm')}>{mascotte.nom}</p>
@@ -114,13 +124,7 @@ export default function Chat({ croupier = false, portrait = false, alerte = 0, o
               portrait && 'mt-2',
             )}
           >
-            <span
-              aria-hidden
-              className={cn(
-                'size-1.5 rounded-full',
-                enLigne ? 'bg-[#5fd068]' : 'bg-[#ebe7de]/40',
-              )}
-            />
+            <span aria-hidden className={cn('size-1.5 rounded-full', enLigne ? 'bg-[#5fd068]' : 'bg-[#ebe7de]/40')} />
             {enCours
               ? 'écrit…'
               : !enLigne
@@ -157,7 +161,11 @@ export default function Chat({ croupier = false, portrait = false, alerte = 0, o
           return (
             <li
               key={m.date + '-' + i}
-              className={cn('flex max-w-[88%] list-none flex-col gap-0.5', moi && 'self-end items-end')}
+              className={cn(
+                'flex max-w-[88%] list-none flex-col gap-0.5',
+                moi && 'self-end items-end',
+                !reduire && i >= chat.length - 3 && (moi ? 'anim-message-moi' : 'anim-message'),
+              )}
             >
               <span className="text-xs tracking-wide opacity-70">
                 {moi ? 'Vous' : mascotte.nom} · {heure(m.date)}
@@ -174,7 +182,10 @@ export default function Chat({ croupier = false, portrait = false, alerte = 0, o
           );
         })}
         {enCours && (
-          <li className="flex max-w-[88%] list-none flex-col gap-0.5" aria-busy="true">
+          <li
+            className={cn('flex max-w-[88%] list-none flex-col gap-0.5', !reduire && 'anim-message')}
+            aria-busy="true"
+          >
             <span className="text-xs tracking-wide opacity-70">{mascotte.nom} · maintenant</span>
             <span className="border border-[#ebe7de]/15 bg-[#ebe7de]/[0.06] px-3 py-2">
               <Points reduire={reduire} />

@@ -2,10 +2,10 @@
 // complet (Chat.jsx, avec historique). Elle réagit aux événements du jeu en écrivant dans le chat (répliques de musee.json).
 import { useEffect, useState } from 'react';
 import { cn } from '@/lib/utils';
-import { actions, getEtat, mascotte, onEvenement, sections, useMusee } from '../store.js';
+import { getEtat, mascotte, onEvenement, sections, useMusee } from '../store.js';
 import Chat from './Chat.jsx';
 import { useFlux } from './flux.js';
-import { replique } from './mascotteApi.js';
+import { annonceSalle } from './mascotteApi.js';
 import Robot from './Robot.jsx';
 
 // Texte qui s'écrit lettre par lettre (instantané si « réduire les effets »).
@@ -34,13 +34,9 @@ export default function Mascotte({ className }) {
   // La mascotte écrit dans le chat quand le jeu réagit. En entrant dans le couloir, elle accueille le visiteur,
   // sauf si elle vient déjà de lui parler en guide (sinon la bulle reprendrait une réplique de croupier).
   useEffect(() => {
-    if (getEtat().chat.findLast((m) => m.de === 'unit46')?.role !== 'guide')
-      actions.messageMascotte(replique('nouvelleSection', { periode: sections[getEtat().sectionIndex].periode }));
-    const off = [
-      onEvenement('section-changee', ({ section }) =>
-        actions.messageMascotte(replique('nouvelleSection', { periode: section.periode })),
-      ),
-    ];
+    // Une seule annonce par salle (annonceSalle) : revenir dans une salle déjà vue ne répète rien.
+    annonceSalle(getEtat().sectionIndex);
+    const off = [onEvenement('section-changee', () => annonceSalle(getEtat().sectionIndex))];
     return () => off.forEach((f) => f());
   }, []);
 

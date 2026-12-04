@@ -6,6 +6,7 @@
 import { useSyncExternalStore } from 'react';
 import { croupierEnerve, raretesEnJeu } from '../regles.js';
 import { actions, getEtat, mascotte, oeuvres, sections } from '../store.js';
+import { reagir } from './reactions.js';
 
 const DELAI_MS = 35000; // un modèle pas encore en mémoire met une quinzaine de secondes
 // Le croupier parle de lui-même à l'arrivée et au lancer : sa phrase doit tomber pendant que la roue tourne (4,2 s).
@@ -113,10 +114,41 @@ export async function repondre(texte, role) {
   actions.messageMascotte(reponse ?? replique('erreur'), role);
 }
 
-// Le croupier parle de lui-même, à chaque table : à l'arrivée et quand le joueur lance (tour, rouleaux, donne).
+// Messages automatiques : un seul par table et par salle, pour ne pas noyer le chat. Revenir sur un jeu ou dans une
+// salle déjà vue ne répète rien (mémoire de l'onglet, sessionStorage). Le robot réagit quand même (salut, sursaut).
+const CLE_DEJA_DIT = 'unit46-deja-dit';
+const dejaDit = new Set(lireDejaDit());
+function lireDejaDit() {
+  try {
+    return JSON.parse(sessionStorage.getItem(CLE_DEJA_DIT)) ?? [];
+  } catch {
+    return [];
+  }
+}
+// true la première fois qu'on demande ce moment (et le note), false ensuite.
+function premiereFois(moment) {
+  if (dejaDit.has(moment)) return false;
+  dejaDit.add(moment);
+  try {
+    sessionStorage.setItem(CLE_DEJA_DIT, JSON.stringify([...dejaDit]));
+  } catch {
+    // stockage indisponible : la mémoire dure le temps de la page
+  }
+  return true;
+}
+
+// Le guide annonce une salle la première fois qu'on y entre.
+export function annonceSalle(index) {
+  if (!premiereFois(`salle:${index}`)) return;
+  actions.messageMascotte(replique('nouvelleSection', { periode: sections[index].periode }));
+}
+
+// Le croupier parle de lui-même, à chaque table : à l'arrivée et au premier lancer (tour, rouleaux, donne).
 // Jamais au résultat : la carte gagnée parle d'elle-même.
 export async function annonceCroupier(evenement, jeu = jeuActuel) {
   definirJeu(jeu);
+  reagir(evenement === 'tour' ? 'lance' : 'salut');
+  if (!premiereFois(`${evenement}:${jeu}`)) return;
   const llm = REPONSES_ACTIVES && (jeu === 'roue' || LLM_CONNAIT_LES_JEUX);
   const reponse = llm ? await demander('', contexte('croupier', evenement), DELAIS_ANNONCE[evenement]) : null;
   actions.messageMascotte(reponse ?? repliqueCroupier(SECOURS_ANNONCE[evenement], jeu), 'croupier');

@@ -79,7 +79,9 @@ function Rouleau({ symbole, tourne, reduire }) {
           <div className="machine-rouleau__reflet" aria-hidden />
         </>
       ) : (
-        <Symbole id={symbole} />
+        <span className={cn('flex', !reduire && 'anim-arret')}>
+          <Symbole id={symbole} />
+        </span>
       )}
     </div>
   );
@@ -152,6 +154,16 @@ export default function MachineASous({ croupier = false }) {
 
   return (
     <TableCasino titre="Jackpot" croupier={croupier}>
+      {/* Chenillard d'ampoules au-dessus des rouleaux, qui s'emballe pendant le tirage. */}
+      <div aria-hidden className={cn('flex shrink-0 justify-between px-2', enCours && 'ampoules--vite')}>
+        {Array.from({ length: 14 }, (_, i) => (
+          <span
+            key={i}
+            className={cn('size-1.5 rounded-full bg-[#ffd76a] shadow-[0_0_6px_#ffd76a]', !reduire && 'ampoule')}
+            style={{ '--i': i % 4 }}
+          />
+        ))}
+      </div>
       <div
         role="img"
         aria-label={
@@ -170,7 +182,15 @@ export default function MachineASous({ croupier = false }) {
       {/* Table des gains : la combinaison de chaque rareté. Une rareté épuisée est grisée. */}
       <dl className="m-0 grid shrink-0 grid-cols-4 gap-1 rounded-md bg-black/30 p-1.5 text-center">
         {RARETES.map((rarete) => (
-          <div key={rarete} className={cn('grid justify-items-center gap-1', !(rarete in probas) && 'opacity-40')}>
+          <div
+            key={rarete}
+            className={cn(
+              'grid justify-items-center gap-1 rounded',
+              !(rarete in probas) && 'opacity-40',
+              gain === rarete && 'bg-white/10',
+              gain === rarete && !reduire && 'anim-gain',
+            )}
+          >
             <dt className="etiquette text-[0.7rem]" style={{ color: COULEUR_RARETE[rarete] }}>
               {LIBELLES_RARETE[rarete]}
             </dt>
@@ -193,7 +213,9 @@ export default function MachineASous({ croupier = false }) {
         {libelleBouton}
       </Button>
       <p role="status" aria-live="polite" className="m-0 text-center font-mono text-xs opacity-85">
-        {statut}
+        <span key={statut} className={cn('inline-block', !reduire && 'anim-fondu')}>
+          {statut}
+        </span>
       </p>
 
       <CartePopup oeuvre={carte} onFermer={() => setCarte(null)} reduire={reduire} />

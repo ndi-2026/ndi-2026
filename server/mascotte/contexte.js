@@ -143,9 +143,12 @@ export function construireContexte(c, message = '') {
     ctx = { role: 'croupier', evenement: c.evenement };
     if (c.jeu in JEUX) ctx.jeu = JEUX[c.jeu];
     if (c.enerve === true) ctx.enerve = true;
-    if (typeof c.jury === 'boolean') ctx.modeJury = c.jury ? 'oui' : 'non';
-    if (c.jury === true) ctx.jetons = 'illimités';
-    else if (entier(c.jetons)) ctx.jetons = `${c.jetons} sur 10`;
+    // modeJury seulement s'il est actif : l'API (chatbot/app.py) teste juste sa présence, et un « non » lui faisait
+    // écrire « Mode jury : oui. Jetons : illimités. » à chaque fois ; le modèle inventait alors un nombre de jetons.
+    if (c.jury === true) {
+      ctx.modeJury = 'oui';
+      ctx.jetons = 'illimités';
+    } else if (entier(c.jetons)) ctx.jetons = `${c.jetons} sur 10`;
     if (entier(c.obtenues)) ctx.obtenues = c.obtenues;
     if (entier(c.total)) ctx.total = c.total;
     if (Array.isArray(c.raretes) && c.raretes.every((r) => r in RARETES)) {

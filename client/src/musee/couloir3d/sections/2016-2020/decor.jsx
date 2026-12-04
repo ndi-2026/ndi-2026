@@ -65,7 +65,7 @@ function TubeNeon({ texte, largeur = 2.2, couleur, graine, ...groupe }) {
   );
 }
 
-function useNeon(texte, couleur) {
+export function useNeon(texte, couleur) {
   const tex = useJetable(() => textureCanvas(1024, 256, dessinNeon(texte, couleur)), [texte, couleur]);
   const mat = useJetable(
     () => new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, toneMapped: false, fog: false }),

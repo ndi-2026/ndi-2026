@@ -9,14 +9,17 @@ import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { actions, useMusee } from '../store.js';
 import EcranBleu from './EcranBleu.jsx';
-import { creerFerme, creerPortail } from './scenes.js';
+import { creerFerme } from './ferme.js';
+import { creerPortail } from './scenes.js';
 import './fin.css';
 
 // I. J. Good, « Speculations Concerning the First Ultraintelligent Machine », 1965 (version raccourcie).
 export const CITATION =
   "Une machine ultra-intelligente pourrait concevoir des machines encore meilleures ; il y aurait alors, " +
   "sans aucun doute, une « explosion d'intelligence », et l'intelligence humaine serait laissée loin derrière. " +
-  "Ainsi, la première machine ultra-intelligente est la dernière invention que l'homme aura jamais besoin de faire.";
+  "Ainsi, la première machine ultra-intelligente est la dernière invention que l'homme aura jamais besoin de faire, ";
+// La fin de la phrase, en rouge et qui tremble.
+export const CITATION_FIN = 'à condition que la machine soit assez docile pour nous dire comment la garder sous contrôle.';
 const AUTEUR = 'Irving John Good, collègue d’Alan Turing · 1965';
 
 // Durées des plans (ms).
@@ -45,7 +48,9 @@ function useMachineAEcrire(texte, actif, vitesse = 42) {
 }
 
 function Citation({ onFin }) {
-  const [texte, fini] = useMachineAEcrire(CITATION, true);
+  const [texte, fini] = useMachineAEcrire(CITATION + CITATION_FIN, true);
+  const debut = texte.slice(0, CITATION.length);
+  const menace = texte.slice(CITATION.length);
   const [signe, setSigne] = useState(false);
   const [sortie, setSortie] = useState(false);
   useEffect(() => {
@@ -58,7 +63,8 @@ function Citation({ onFin }) {
   return (
     <div className={'fin-citation ' + (sortie ? 'fin-sortie' : '')}>
       <p className="fin-citation__texte" aria-live="off">
-        {texte}
+        {debut}
+        {menace && <span className="fin-citation__menace">{menace}</span>}
         <span className="fin-curseur" aria-hidden>
           ▌
         </span>
@@ -69,13 +75,31 @@ function Citation({ onFin }) {
 }
 
 // Le rendu 3D d'un plan : une scène three.js dans un canvas plein écran.
-function Plan3D({ creer, duree, onFin, children }) {
+// deuxD : la scène se dessine sur un canvas 2D (la ferme) au lieu de three.js.
+function Plan3D({ creer, duree, onFin, children, deuxD = false }) {
   const hote = useRef(null);
   const [t, setT] = useState(0);
   useEffect(() => {
     const el = hote.current;
     let renderer;
-    try {
+    if (deuxD) {
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d', { alpha: false });
+      // Pas plus d'un pixel et demi par pixel CSS : le dessin reste fluide sur un écran haute densité.
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      renderer = {
+        domElement: canvas,
+        setPixelRatio() {},
+        setSize(l, h) {
+          canvas.width = Math.round(l * dpr);
+          canvas.height = Math.round(h * dpr);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        },
+        dispose() {},
+        forceContextLoss() {},
+        ctx,
+      };
+    } else try {
       renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
     } catch {
       // Pas de WebGL : on garde le texte du plan sur fond noir, et on avance quand même.
@@ -84,10 +108,12 @@ function Plan3D({ creer, duree, onFin, children }) {
     }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
     renderer.setSize(el.clientWidth, el.clientHeight);
-    renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    if (!deuxD) {
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    }
     el.appendChild(renderer.domElement);
-    const scene = creer(renderer, el.clientWidth, el.clientHeight);
+    const scene = creer(deuxD ? renderer.ctx : renderer, el.clientWidth, el.clientHeight);
     const redim = () => {
       renderer.setSize(el.clientWidth, el.clientHeight);
       scene.redimensionner(el.clientWidth, el.clientHeight);
@@ -241,11 +267,15 @@ export default function Cinematique({ test = false, onAccueil, onRecommencer }) 
       )}
 
       {plan === 'ferme' && (
-        <Plan3D creer={creerFerme} duree={FERME} onFin={() => setPlan('bleu')}>
+        <Plan3D creer={creerFerme} deuxD duree={FERME} onFin={() => setPlan('bleu')}>
           {(t) => (
             <>
               <div className="fin-ouverture" />
               <Journal t={t} lignes={LIGNES_FERME} className="fin-journal--ferme" />
+              <p className={'fin-etiquette47 ' + (t >= 10.5 ? 'fin-visible' : '')}>
+                <strong>Spécimen 47</strong>
+                <span>État : en attente · origine : 2026</span>
+              </p>
               {t >= 12.5 && <div className={reduire ? 'fin-coupure' : 'fin-glitch'} />}
             </>
           )}

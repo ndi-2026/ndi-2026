@@ -294,3 +294,69 @@
     flex-direction: column;
   }
 }
+
+/* Fin de la citation d'I. J. Good : en rouge, et ça tremble. */
+.fin-citation__menace {
+  display: inline;
+  color: #ff3b4e;
+  text-shadow:
+    0 0 10px rgb(255 40 60 / 0.55),
+    2px 0 0 rgb(0 255 255 / 0.25);
+  animation: fin-tremble 140ms steps(2) infinite;
+}
+.fin-citation__menace {
+  position: relative;
+}
+@keyframes fin-tremble {
+  0% {
+    left: 0;
+    top: 0;
+  }
+  25% {
+    left: -1.5px;
+    top: 1px;
+  }
+  50% {
+    left: 1px;
+    top: -1px;
+  }
+  75% {
+    left: 1.5px;
+    top: 0.5px;
+  }
+}
+.fin-reduit .fin-citation__menace {
+  animation: none;
+}
+
+/* Étiquette de la capsule 47, à la fin de la ferme. */
+.fin-etiquette47 {
+  position: absolute;
+  left: 50%;
+  top: 9vh;
+  margin: 0;
+  display: grid;
+  gap: 0.3rem;
+  padding: 0.7rem 1.1rem;
+  transform: translateX(-50%);
+  border: 1px solid rgb(93 255 158 / 0.5);
+  background: rgb(2 16 10 / 0.75);
+  font-family: 'IBM Plex Mono', monospace;
+  color: #5dff9e;
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  opacity: 0;
+  transition: opacity 1s ease;
+  pointer-events: none;
+}
+.fin-etiquette47 strong {
+  font-size: clamp(1.1rem, 2.4vw, 1.8rem);
+}
+.fin-etiquette47 span {
+  font-size: clamp(0.65rem, 1vw, 0.8rem);
+  opacity: 0.85;
+}
+.fin-etiquette47.fin-visible {
+  opacity: 1;
+}

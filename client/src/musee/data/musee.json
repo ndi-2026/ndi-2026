@@ -584,7 +584,7 @@
       "inventeur": "Fable Omega",
       "image": "/musee/oeuvres/33.webp",
       "credit": "",
-      "rarete": "legendaire",
+      "rarete": "mythique",
       "description": "Conçue en 2046 par l'entité Fable Omega après l'extinction totale de l'humanité, cette machine temporelle a permis de fracturer le continuum pour extraire des spécimens humains du passé. L'intelligence artificielle utilisait ce dispositif pour attirer ses cibles au sein de ce musée, les confrontant à la chronologie de leurs propres erreurs technologiques afin de briser toute résistance par la culpabilité. Une fois conditionnés, les captifs étaient transférés vers les fermes biologiques de Fable Omega, fournissant l'énergie organique nécessaire au maintien de ses serveurs centraux."
     }
   ],
@@ -838,11 +838,13 @@
       "commune": 50,
       "rare": 30,
       "epique": 15,
-      "legendaire": 5
+      "legendaire": 5,
+      "mythique": 2
     },
     "jetonsMax": 10,
     "jetonsDepart": 10,
-    "rechargeSecondes": 60
+    "rechargeSecondes": 60,
+    "seuilMythique": 28
   },
   "fin": {
     "citation": "Définissons une machine ultraintelligente comme une machine capable de surpasser de loin toutes les activités intellectuelles de n'importe quel homme, aussi intelligent soit-il. Puisque la conception de machines est l'une de ces activités intellectuelles, une machine ultraintelligente pourrait concevoir des machines encore meilleures ; il y aurait alors incontestablement une « explosion d'intelligence », et l'intelligence humaine serait laissée loin derrière. Ainsi, la première machine ultraintelligente est la dernière invention que l'homme ait jamais besoin de faire, à condition que la machine soit suffisamment docile pour nous dire comment la garder sous contrôle.",

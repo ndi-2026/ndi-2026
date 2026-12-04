@@ -10,7 +10,7 @@
 //   onEvenement('carte-gagnee', fn);   // la mascotte et la vue 2D écoutent
 import { useSyncExternalStore } from 'react';
 import donnees from './data/musee.json' with { type: 'json' };
-import { recharger, tourDeRoue } from './regles.js';
+import { nbCollection, probabilitesEnJeu, recharger, tourDeRoue } from './regles.js';
 
 // v2 : ids des œuvres devenus des numéros (les sauvegardes v1 sont abandonnées).
 const CLE = 'musee-2046:v2';
@@ -60,6 +60,7 @@ function etatInitial() {
     jury: false,
     chat: [], // historique du chat avec Unit-46 : { de: 'unit46' | 'visiteur', texte, date, role? }
     enAttente: null, // œuvre tirée dont l'animation est en cours (jeton déjà dépensé)
+    finVue: false, // cinématique de fin (Fable Cronos) déjà jouée : elle ne se rejoue jamais
   };
 }
 
@@ -94,7 +95,7 @@ function tirerRecompense(compterTourDeRoue, debiterJeton = true) {
   actions.recharger();
   if (etat.enAttente != null) return null;
   if (debiterJeton && !etat.jury && etat.jetons <= 0) return null;
-  const res = tourDeRoue(donnees.oeuvres, etat.cartes, roue.probabilites);
+  const res = tourDeRoue(donnees.oeuvres, etat.cartes, roue.probabilites, Math.random(), Math.random(), roue.seuilMythique);
   if (res.oeuvre) {
     const attente = { enAttente: res.oeuvre.id };
     if (compterTourDeRoue) attente.tours = etat.tours + 1;
@@ -207,11 +208,14 @@ export const actions = {
     changer({ chat: [...etat.chat.slice(-99), { de: 'visiteur', texte: texte.trim(), date: Date.now() }] });
   },
 
-  // Options : toute la collection d'un coup (démo), ou plus aucune carte (jetons, salles et chat restent).
+  // Fin du jeu : la cinématique a été vue jusqu'à l'écran bleu (le musée reste visitable, sans nouvelle chute).
+  terminerFin: () => etat.finVue || changer({ finVue: true }),
+
+  // Options : toute la collection d'un coup (démo, Fable Cronos comprise), ou plus aucune carte (jetons, salles et chat restent).
   debloquerCartes: () => changer({ cartes: donnees.oeuvres.map((o) => o.id), enAttente: null }),
   effacerCartes: () => changer({ cartes: [], enAttente: null }),
 
-  // Bouton « recommencer » : efface la progression (garde les options d'accessibilité).
+  // Bouton « recommencer » : efface la progression, fin comprise (garde les options d'accessibilité).
   recommencer() {
     const { son, reduireEffets, jury } = etat;
     changer({ ...etatInitial(), son, reduireEffets, jury });
@@ -220,13 +224,26 @@ export const actions = {
 
 // --- Accès aux données (fichier musee.json) ---
 export const sections = [...donnees.sections].sort((a, b) => a.ordre - b.ordre);
-export const oeuvres = donnees.oeuvres;
+// Toutes les œuvres, Fable Cronos comprise (tirages, recherche par id).
+export const toutesOeuvres = donnees.oeuvres;
+// La collection : sans la carte de la salle finale, qui ne compte pas dans le total (« 21/33 cartes »).
+export const oeuvres = donnees.oeuvres.filter((o) => !o.salleFinale);
 export const mascotte = donnees.mascotte;
 export const fin = donnees.fin; // citation de l'écran de fin
 export const reglesRoue = roue;
 
-// salleFinale : œuvre gardée pour la toute dernière salle (pas encore construite), montrée sur l'écran de fin.
-export const oeuvreFinale = oeuvres.find((o) => o.salleFinale) ?? null;
+// salleFinale : la Machine Fable Cronos 2.0 (rareté mythique), seule dans la dernière salle, derrière la dernière porte.
+export const oeuvreFinale = donnees.oeuvres.find((o) => o.salleFinale) ?? null;
+export const seuilFin = roue.seuilMythique ?? Infinity;
+
+// Cartes de la collection obtenues (Fable Cronos n'est pas comptée).
+export const nbCartes = (cartes) => nbCollection(donnees.oeuvres, cartes);
+
+// Toutes les cartes obtenues, Fable Cronos comprise (bouton « débloquer toutes les cartes » grisé).
+export const toutDebloque = (cartes) => donnees.oeuvres.every((o) => cartes.includes(o.id));
+
+// Probabilités de la roue et des jeux pour ces cartes (la mythique apparaît au seuil).
+export const probabilitesRoue = (cartes) => probabilitesEnJeu(donnees.oeuvres, cartes, roue.probabilites, seuilFin);
 
 export function oeuvresDeSection(sectionId) {
   return oeuvres

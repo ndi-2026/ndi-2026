@@ -51,7 +51,7 @@ function AccesClavier({ oeuvres, cartes, estPremiere, estDerniere }) {
         </button>
       )}
       <button type="button" className={bouton} onClick={() => aller(1)}>
-        {estDerniere ? 'Sortie du musée →' : 'Porte : salle suivante →'}
+        {estDerniere ? 'Porte : salle IX →' : 'Porte : salle suivante →'}
       </button>
     </nav>
   );

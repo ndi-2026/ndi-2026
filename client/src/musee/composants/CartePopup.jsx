@@ -16,8 +16,10 @@ const ECLATS = Array.from({ length: 8 }, (_, i) => ({
   taille: 4 + (i % 3) * 2,
 }));
 
-export default function CartePopup({ oeuvre, onFermer, reduire = false }) {
+// etiquette / boutonFermer : textes de la popup (par défaut, carte tout juste gagnée).
+export default function CartePopup({ oeuvre, onFermer, reduire = false, etiquette, boutonFermer = 'Continuer' }) {
   const [retournee, setRetournee] = useState(false);
+  const brillante = oeuvre?.rarete === 'legendaire' || oeuvre?.rarete === 'mythique';
   const fermer = () => {
     setRetournee(false);
     onFermer();
@@ -36,7 +38,7 @@ export default function CartePopup({ oeuvre, onFermer, reduire = false }) {
           {oeuvre && (
             <>
               {/* Légendaire : éclair, puis rayons dorés derrière la carte. */}
-              {oeuvre.rarete === 'legendaire' && !reduire && (
+              {brillante && !reduire && (
                 <>
                   <div aria-hidden className="carte-rayons" />
                   <div aria-hidden className="carte-eclair" />
@@ -46,11 +48,11 @@ export default function CartePopup({ oeuvre, onFermer, reduire = false }) {
                 className="etiquette relative m-0 text-center text-[#ebe7de]"
                 style={{ color: oeuvre.rarete === 'commune' ? undefined : COULEUR_RARETE[oeuvre.rarete] }}
               >
-                Nouvelle carte · {LIBELLES_RARETE[oeuvre.rarete]}
+                {etiquette ?? `Nouvelle carte · ${LIBELLES_RARETE[oeuvre.rarete]}`}
               </p>
               <DialogPrimitive.Title className="sr-only">Nouvelle carte : {oeuvre.titre}</DialogPrimitive.Title>
               <div data-rarete={oeuvre.rarete} className="carte-arrivee relative">
-                {oeuvre.rarete === 'legendaire' &&
+                {brillante &&
                   !reduire &&
                   ECLATS.map((e, i) => (
                     <span
@@ -86,7 +88,7 @@ export default function CartePopup({ oeuvre, onFermer, reduire = false }) {
                   autoFocus
                   className="bg-[#ebe7de] px-8 py-3.5 font-mono text-xs tracking-[0.2em] text-[#0f0f0e] uppercase hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#ebe7de]"
                 >
-                  Continuer
+                  {boutonFermer}
                 </DialogPrimitive.Close>
               </div>
             </>

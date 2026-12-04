@@ -15,7 +15,7 @@ const parId = new Map(oeuvres.map((o) => [o.id, o]));
 const EVENEMENTS = ['arrivee', 'tour', 'chat'];
 // Table où se tient le croupier (salle de jeu). L'API doit lire ce champ pour en parler (voir mascotteApi.js côté front).
 const JEUX = { roue: 'la roue', machine: 'la machine à sous', blackjack: 'le blackjack' };
-const RARETES = { commune: 'commune', rare: 'rare', epique: 'épique', legendaire: 'légendaire' };
+const RARETES = { commune: 'commune', rare: 'rare', epique: 'épique', legendaire: 'légendaire', mythique: 'mythique' };
 const entier = (n) => Number.isInteger(n) && n >= 0 && n <= 1000;
 
 // --- Histoire d'Unit-46 -------------------------------------------------------------------------------
@@ -161,7 +161,9 @@ export function construireContexte(c, message = '') {
   // Histoire et cartes : seulement quand le joueur parle (l'accueil et le « Rien ne va plus » restent courts et rapides).
   if (!message) return ctx;
   const cartes = cartesValides(c.cartes) ?? [];
-  ctx.confidences = confidences(cartes.length, oeuvres.length, cartes);
+  const collection = oeuvres.filter((o) => !o.salleFinale);
+  const obtenues = cartes.filter((id) => !parId.get(id)?.salleFinale).length;
+  ctx.confidences = confidences(obtenues, collection.length, cartes);
   const evoquees = cartesEvoquees(message);
   if (evoquees.length) ctx.carteEvoquee = evoquees.map((id) => fiche(id, cartes)).join(' ');
   return ctx;

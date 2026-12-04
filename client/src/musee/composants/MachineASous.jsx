@@ -3,12 +3,12 @@
 // sur la combinaison de la rareté tirée, puis la carte s'ouvre en plein écran.
 // <MachineASous croupier /> : Unit-46 derrière la table ; il parle au lancer, pas au résultat.
 import { useState } from 'react';
-import { Crown } from 'lucide-react';
+import { Crown, Hourglass } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { annonceCroupier } from '../mascotte/mascotteApi.js';
-import { LIBELLES_RARETE, probabilitesEnJeu, RARETES } from '../regles.js';
-import { actions, oeuvres, reglesRoue, useMusee } from '../store.js';
+import { LIBELLES_RARETE, MYTHIQUE, RARETES, TOUTES_RARETES } from '../regles.js';
+import { actions, probabilitesRoue, useMusee } from '../store.js';
 import CartePopup from './CartePopup.jsx';
 import { COULEUR_RARETE } from './rarete.js';
 import TableCasino, { BOUTON_CASINO } from './TableCasino.jsx';
@@ -19,6 +19,7 @@ const SYMBOLES = {
   diamant: { dessin: '◆', couleur: 'var(--rare)', nom: 'diamant' },
   etoile: { dessin: '✦', couleur: 'var(--epique)', nom: 'étoile' },
   couronne: { Icone: Crown, couleur: 'var(--legendaire)', nom: 'couronne' },
+  sablier: { Icone: Hourglass, couleur: 'var(--mythique)', nom: 'sablier' },
 };
 
 // Combinaison affichée pour chaque rareté tirée.
@@ -27,6 +28,7 @@ const COMBINAISONS = {
   rare: ['diamant', 'diamant', 'cercle'],
   epique: ['etoile', 'etoile', 'etoile'],
   legendaire: ['couronne', 'couronne', 'couronne'],
+  mythique: ['sablier', 'sablier', 'sablier'], // Fable Cronos
 };
 
 // Faces qui défilent pendant la rotation (cylindre 3D, styles .machine-rouleau dans index.css).
@@ -99,7 +101,7 @@ export default function MachineASous({ croupier = false }) {
   const [gain, setGain] = useState(null); // rareté de la dernière carte gagnée
   const [carte, setCarte] = useState(null);
 
-  const probas = probabilitesEnJeu(oeuvres, cartes, reglesRoue.probabilites);
+  const probas = probabilitesRoue(cartes);
   const complete = Object.keys(probas).length === 0;
   const sansJeton = !jury && jetons <= 0;
   const peutJouer = !enCours && !tirageEnAttente && !complete && !sansJeton;
@@ -180,8 +182,13 @@ export default function MachineASous({ croupier = false }) {
       </div>
 
       {/* Table des gains : la combinaison de chaque rareté. Une rareté épuisée est grisée. */}
-      <dl className="m-0 grid shrink-0 grid-cols-4 gap-1 rounded-md bg-black/30 p-1.5 text-center">
-        {RARETES.map((rarete) => (
+      <dl
+        className={cn(
+          'm-0 grid shrink-0 gap-1 rounded-md bg-black/30 p-1.5 text-center',
+          MYTHIQUE in probas ? 'grid-cols-5' : 'grid-cols-4',
+        )}
+      >
+        {(MYTHIQUE in probas ? TOUTES_RARETES : RARETES).map((rarete) => (
           <div
             key={rarete}
             className={cn(

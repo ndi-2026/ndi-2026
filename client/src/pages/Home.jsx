@@ -13,7 +13,7 @@ import Chat from '@/musee/mascotte/Chat.jsx';
 import { annonceCroupier } from '@/musee/mascotte/mascotteApi.js';
 import { reagir } from '@/musee/mascotte/reactions.js';
 import Robot from '@/musee/mascotte/Robot.jsx';
-import { actions, oeuvres, sections, useMusee } from '@/musee/store.js';
+import { actions, nbCartes, oeuvres, sections, toutDebloque, useMusee } from '@/musee/store.js';
 
 const CLE_DEMARRAGE = 'musee-2046:demarre';
 
@@ -199,7 +199,7 @@ export default function Home() {
     {
       id: 'jeux',
       label: 'Jeux',
-      detail: `${cartes.length}/${oeuvres.length} cartes`,
+      detail: `${nbCartes(cartes)}/${oeuvres.length} cartes`,
       faire: () => {
         annonceCroupier('arrivee'); // l'accueil du croupier (LLM, ou réplique écrite)
         setPanneau('jeu');
@@ -248,7 +248,7 @@ export default function Home() {
   }, [phase, panneau, choix]);
 
   // Niveau de dérèglement de l'écran : la part des cartes obtenues.
-  const niveau = cartes.length / oeuvres.length;
+  const niveau = nbCartes(cartes) / oeuvres.length;
 
   // Unit-46 salue quand le menu apparaît.
   useEffect(() => {
@@ -378,7 +378,7 @@ export default function Home() {
                           </div>
                           <div className="flex items-center gap-5 font-pixel text-[max(15px,3.8cqmin)] uppercase">
                             <span className="opacity-60">
-                              {cartes.length}/{oeuvres.length} cartes
+                              {nbCartes(cartes)}/{oeuvres.length} cartes
                             </span>
                             <button
                               type="button"
@@ -414,12 +414,12 @@ export default function Home() {
                             Mode jury : jetons illimités
                           </Interrupteur>
                           <h3 className="m-0 mt-[2cqmin] font-pixel text-[3.6cqmin] font-normal uppercase opacity-60">
-                            Collection · {cartes.length}/{oeuvres.length} cartes
+                            Collection · {nbCartes(cartes)}/{oeuvres.length} cartes
                           </h3>
                           <Action
                             etiquette="Débloquer"
                             onFaire={actions.debloquerCartes}
-                            desactive={cartes.length === oeuvres.length}
+                            desactive={toutDebloque(cartes)}
                           >
                             Débloquer toutes les cartes
                           </Action>

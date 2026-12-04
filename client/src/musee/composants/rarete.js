@@ -5,6 +5,7 @@ export const COULEUR_RARETE = {
   rare: 'var(--rare)',
   epique: 'var(--epique)',
   legendaire: 'var(--legendaire)',
+  mythique: 'var(--mythique)',
 };
 
 // Encre de la rareté sur le papier clair (cartes, cartels, ticket du bilan) : toujours foncée, quel que soit le
@@ -14,10 +15,11 @@ export const ENCRE_RARETE = {
   rare: '#2c55c9',
   epique: '#6f33b5',
   legendaire: '#8a6206', // or bruni : l'or pur est trop clair pour être lu
+  mythique: '#a3122a', // rouge sang : Fable Cronos
 };
 
 // Nombre de pastilles pleines (●●○○) : lisible sans la couleur.
-export const NIVEAU_RARETE = { commune: 1, rare: 2, epique: 3, legendaire: 4 };
+export const NIVEAU_RARETE = { commune: 1, rare: 2, epique: 3, legendaire: 4, mythique: 5 };
 
 // Numéro de carte, tiré de l'id de l'œuvre : N° 03
 export function numeroCarte(oeuvre) {

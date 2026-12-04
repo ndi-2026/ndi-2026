@@ -36,6 +36,7 @@ import Mascotte from '@/musee/mascotte/Mascotte.jsx';
 import { imageDosFinal } from '@/musee/composants/dosCarteFinale.js';
 import { useAmbiance, useMusique } from '@/musee/son/musique.js';
 import { ambianceDeSalle, musiqueDeSalle } from '@/musee/son/pistes.js';
+import { useBruitsDeSalle } from '@/musee/son/salles.js';
 import ReglagesSon from '@/musee/son/ReglagesSon.jsx';
 import {
   actions,
@@ -182,13 +183,14 @@ export default function Musee() {
       />
     </Suspense>
   );
-  // Musique : celle de la salle dans le couloir (la cinématique garde celle de la dernière), l'accueil sinon ;
-  // les oiseaux de la salle V par-dessus.
-  const dansLeCouloir = introVue && !finVisite && !cinematique;
-  useMusique(
-    cinematique ? musiqueDeSalle(sections.length - 1) : dansLeCouloir ? musiqueDeSalle(sectionIndex) : 'accueil',
-  );
+  // Musique : celle de la salle dans le couloir, l'accueil à l'intro et au bilan ; les oiseaux de la salle V
+  // par-dessus et des bruits d'époque de temps en temps. Salle IX (la salle 3D comme la vue de la carte) : silence
+  // complet. La cinématique a ses propres sons (musee/son/fin.js).
+  const enSalleIX = dansSalleFinale || salleFinale;
+  const dansLeCouloir = introVue && !finVisite && !cinematique && !enSalleIX;
+  useMusique(cinematique || enSalleIX ? null : dansLeCouloir ? musiqueDeSalle(sectionIndex) : 'accueil');
   useAmbiance(dansLeCouloir ? ambianceDeSalle(sectionIndex) : null);
+  useBruitsDeSalle(sectionIndex, dansLeCouloir);
   const [oeuvreOuverte, setOeuvreOuverte] = useState(null);
   // true : la caméra 3D s'est approchée du tableau, le cartel s'affiche seul à côté.
   const [cartelSeul, setCartelSeul] = useState(false);

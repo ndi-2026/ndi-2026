@@ -15,6 +15,9 @@ export const PISTES = {
   salle8: '/sons/musique/salle8.mp3',
 };
 
+// Volume propre d'une piste (1 par défaut) : l'accueil reste en fond, sous les menus et les jeux.
+export const VOLUMES = { accueil: 0.45 };
+
 export const AMBIANCES = {
   oiseaux: '/sons/ambiance/oiseaux.mp3',
 };

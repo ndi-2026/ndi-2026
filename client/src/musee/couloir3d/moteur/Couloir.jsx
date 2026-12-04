@@ -7,6 +7,7 @@ import { useScene } from './store';
 import { SECTIONS, dimensions } from './sections';
 import { placerCartes } from './placement';
 import { texteTexture, useJetable, useTextureOeuvre } from './outils';
+import { jouer } from '../../son/effets.js';
 
 const HAUTEUR_YEUX = 1.7;
 
@@ -18,6 +19,7 @@ function useSurvol(actif = true) {
       e.stopPropagation();
       if (!actif || !libre()) return;
       setSurvol(true);
+      jouer('survol-3d'); // un tintement très léger quand le pointeur se pose sur un tableau ou une porte
       document.body.style.cursor = 'pointer';
     },
     onPointerOut: () => { setSurvol(false); document.body.style.cursor = 'default'; },

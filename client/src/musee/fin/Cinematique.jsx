@@ -6,6 +6,8 @@
 //
 // Le portail et la ferme sont des vidéos pré-calculées (public/musee/fin/), voir PlanDirect.jsx. « Réduire les effets » : pas de grésillement ni de flash.
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { jouer } from '../son/effets.js';
+import { musiqueFerme, nappeMenace, plantage, voyageTemporel } from '../son/fin.js';
 import { actions, useMusee } from '../store.js';
 import EcranBleu from './EcranBleu.jsx';
 import './fin.css';
@@ -24,7 +26,7 @@ const NOIR = 2200;
 const PORTAIL = 10500;
 const FERME = 14500;
 
-// Texte qui s'écrit lettre par lettre, avec une pause sur la ponctuation.
+// Texte qui s'écrit lettre par lettre, avec une pause sur la ponctuation (et le bruit de la machine à écrire).
 function useMachineAEcrire(texte, actif, vitesse = 42) {
   const [n, setN] = useState(0);
   useEffect(() => {
@@ -34,7 +36,8 @@ function useMachineAEcrire(texte, actif, vitesse = 42) {
     const suivant = () => {
       i += 1;
       setN(i);
-      if (i >= texte.length) return;
+      jouer(texte[i - 1] === ' ' ? 'frappe-espace' : 'frappe');
+      if (i >= texte.length) return jouer('sonnette');
       const c = texte[i - 1];
       id = setTimeout(suivant, /[.;,»]/.test(c) ? vitesse * 9 : vitesse);
     };
@@ -50,6 +53,9 @@ function Citation({ onFin }) {
   const menace = texte.slice(CITATION.length);
   const [signe, setSigne] = useState(false);
   const [sortie, setSortie] = useState(false);
+  // La fin de la phrase (en rouge) s'écrit sur une nappe grave qui monte, coupée à la sortie du plan.
+  const enMenace = menace.length > 0;
+  useEffect(() => (enMenace ? nappeMenace() : undefined), [enMenace]);
   useEffect(() => {
     if (!fini) return;
     const t1 = setTimeout(() => setSigne(true), 700);
@@ -146,8 +152,12 @@ function Prechargement() {
   );
 }
 
-// Lignes d'un terminal de bord qui s'affichent au fil du plan : [seconde, texte].
+// Lignes d'un terminal de bord qui s'affichent au fil du plan : [seconde, texte]. Un bip par ligne.
 function Journal({ t, lignes, className = '' }) {
+  const visibles = lignes.filter(([s]) => t >= s).length;
+  useEffect(() => {
+    if (visibles) jouer('ligne');
+  }, [visibles]);
   return (
     <div className={'fin-journal ' + className} aria-hidden>
       {lignes
@@ -182,6 +192,42 @@ const LIGNES_FERME = [
   [11.8, 'raccordement ........ en cours'],
 ];
 
+// Sons des plans, calés sur le temps de la vidéo (t, en secondes) : démarrés à l'arrivée, coupés au départ.
+function SonsPortail({ t }) {
+  const voyage = useRef(null);
+  const flashe = useRef(false);
+  useEffect(() => {
+    voyage.current = voyageTemporel();
+    return () => voyage.current.arreter();
+  }, []);
+  useEffect(() => {
+    if (t < 9.25 || flashe.current) return;
+    flashe.current = true;
+    voyage.current.flash();
+  }, [t]);
+  return null;
+}
+
+function SonsFerme({ t }) {
+  const ferme = useRef(null);
+  const glitche = useRef(false);
+  useEffect(() => {
+    ferme.current = musiqueFerme();
+    return () => ferme.current.arreter();
+  }, []);
+  useEffect(() => {
+    if (t < 12.5 || glitche.current) return;
+    glitche.current = true;
+    ferme.current.glitch();
+  }, [t]);
+  return null;
+}
+
+function SonBleu() {
+  useEffect(() => plantage(), []);
+  return null;
+}
+
 const PLANS = ['noir', 'citation', 'portail', 'ferme', 'bleu'];
 
 // Test : /musee?fin=1&plan=ferme démarre directement à un plan.
@@ -203,6 +249,7 @@ export default function Cinematique({ test = false, onAccueil, onRecommencer }) 
   useEffect(() => {
     if (plan === 'bleu') return;
     const bloquer = (e) => {
+      if (e.key === 'm' || e.key === 'M') return; // couper le son reste possible
       e.stopPropagation();
       if (e.key !== 'Tab') e.preventDefault();
     };
@@ -247,6 +294,7 @@ export default function Cinematique({ test = false, onAccueil, onRecommencer }) 
         <Plan scene="portail" duree={PORTAIL} onFin={() => setPlan('ferme')}>
           {(t) => (
             <>
+              <SonsPortail t={t} />
               <Journal t={t} lignes={LIGNES_PORTAIL} />
               {!reduire && t >= 9.25 && <div className="fin-flash" />}
             </>
@@ -258,6 +306,7 @@ export default function Cinematique({ test = false, onAccueil, onRecommencer }) 
         <Plan scene="ferme" duree={FERME} onFin={() => setPlan('bleu')}>
           {(t) => (
             <>
+              <SonsFerme t={t} />
               <div className="fin-ouverture" />
               <Journal t={t} lignes={LIGNES_FERME} className="fin-journal--ferme" />
               <p className={'fin-etiquette47 ' + (t >= 10.5 ? 'fin-visible' : '')}>
@@ -272,7 +321,12 @@ export default function Cinematique({ test = false, onAccueil, onRecommencer }) 
 
       {plan !== 'bleu' && plan !== 'noir' && <div className="fin-trame" aria-hidden />}
 
-      {plan === 'bleu' && <EcranBleu test={test} onAccueil={onAccueil} onRecommencer={onRecommencer} />}
+      {plan === 'bleu' && (
+        <>
+          <SonBleu />
+          <EcranBleu test={test} onAccueil={onAccueil} onRecommencer={onRecommencer} />
+        </>
+      )}
     </div>
   );
 }

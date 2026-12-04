@@ -4,6 +4,7 @@
 // remontent au site par les « rappels » (onChoisirOeuvre, onSuivante, onPrecedente).
 import { create } from 'zustand';
 import { SECTIONS } from './sections';
+import { jouer } from '../../son/effets.js';
 
 export const useScene = create((set, get) => ({
   mode: 'couloir',      // 'couloir' | 'oeuvre' | 'transition'
@@ -23,12 +24,18 @@ export const useScene = create((set, get) => ({
     if (get().mode !== 'couloir') return;
     document.body.style.cursor = 'default';
     set({ mode: 'oeuvre', vue });
+    jouer('approche'); // la caméra glisse jusqu'au tableau
     // La caméra s'approche d'abord du tableau, puis le site ouvre la vue de l'œuvre.
     const { onChoisirOeuvre, reduireEffets } = get().rappels;
     setTimeout(() => onChoisirOeuvre?.(oeuvre), reduireEffets ? 0 : 450);
   },
 
-  fermerOeuvre: () => set((s) => (s.mode === 'oeuvre' ? { mode: 'couloir', vue: s.accueil } : {})),
+  fermerOeuvre: () =>
+    set((s) => {
+      if (s.mode !== 'oeuvre') return {};
+      jouer('recul');
+      return { mode: 'couloir', vue: s.accueil };
+    }),
 
   // Porte (sens 1) ou marqueur au sol (sens -1). Après la dernière salle : sortie du musée.
   allerSection: (sens) => {
@@ -44,6 +51,7 @@ export const useScene = create((set, get) => ({
       return;
     }
     const [x, y, z] = accueil.pos;
+    jouer('pas'); // on marche vers la porte (ou on recule vers le marqueur)
     set({
       mode: 'transition',
       transition: { de: SECTIONS[index], vers: SECTIONS[vers], sens },

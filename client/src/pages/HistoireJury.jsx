@@ -38,17 +38,13 @@ const RECIT = {
 export default function HistoireJury() {
   return (
     <div className="grid gap-[1.5cqmin]">
-      <p className="m-0 text-[max(13px,2.2cqmin)] leading-snug opacity-80">
-        Les cartes dessinent une IA d’abord utile, puis toujours plus autonome : sans vigilance ni limites, elle
-        pourrait nous échapper. Cette fiction est un avertissement, pas une fatalité.
-      </p>
       <ol aria-label="Chronologie des huit salles" className="m-0 grid gap-[1cqmin] border-l border-current/30 p-0 pl-[1.5cqmin]">
         {sections.map((section) => {
           const { texte, cartes } = RECIT[section.id];
           const reperes = oeuvres.filter((oeuvre) => cartes.includes(oeuvre.id));
 
           return (
-            <li key={section.id} className="grid list-none gap-x-3 border-b border-current/10 pb-[1cqmin] sm:grid-cols-[10rem_1fr]">
+            <li key={section.id} className="grid min-w-0 list-none gap-x-3 border-b border-current/10 pb-[1cqmin] sm:grid-cols-[minmax(0,10rem)_minmax(0,1fr)]">
               <div className="flex flex-wrap items-baseline gap-x-2 font-pixel text-[max(15px,2.7cqmin)] uppercase">
                 <span>Salle {section.numero}</span>
                 <span className="text-[max(12px,2cqmin)] opacity-60">{section.periode}</span>
@@ -66,9 +62,6 @@ export default function HistoireJury() {
           );
         })}
       </ol>
-      <p className="m-0 text-[max(12px,2.1cqmin)] leading-snug opacity-70">
-        Pour activer les triches, retournez au menu, ouvrez Options puis activez « Mode jury » (jetons illimités).
-      </p>
     </div>
   );
 }

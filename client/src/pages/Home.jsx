@@ -1,6 +1,6 @@
 // Écran titre : le site s'ouvre comme un jeu, sur un vieux moniteur cathodique. Pas de landing à faire défiler.
 // Démarrage façon PC de 2006 (une fois par session) → « Appuyez sur Entrée » → menu au clavier ou à la souris.
-// Menu : Entrer dans le musée (une seule sauvegarde), Jeux (accès direct), Options (effets, son, mode jury), À propos, Crédits.
+// Menu : Entrer dans le musée (une seule sauvegarde), Jeux (accès direct), Espace jury (lore, chronologie, triches), Options (effets, son, mode jury), À propos, Crédits.
 // Tout tient dans l'écran ; « réduire les effets » coupe l'allumage, le scintillement, le balayage et les animations.
 // Plus le joueur a de cartes, plus l'écran se dérègle (Glitch.jsx : sursauts, aberration, pluie Matrix).
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
@@ -9,7 +9,8 @@ import { cn } from '@/lib/utils';
 import { equipe } from '@/data/equipe.js';
 import Glitch, { TexteGlitch } from '@/musee/composants/Glitch.jsx';
 import Jeux from '@/musee/composants/Jeux.jsx';
-import HistoireJury from './HistoireJury.jsx';
+import EspaceJury from './EspaceJury.jsx';
+import { Action, Interrupteur, Panneau } from '@/components/ControlesCrt.jsx';
 import Chat from '@/musee/mascotte/Chat.jsx';
 import { annonceCroupier } from '@/musee/mascotte/mascotteApi.js';
 import { reagir } from '@/musee/mascotte/reactions.js';
@@ -173,78 +174,11 @@ function Ajuste({ children }) {
   );
 }
 
-// Panneaux du menu (à propos, crédits, options), affichés dans l'écran à la place du menu.
-function Panneau({ titre, onRetour, children, className }) {
-  const reduire = useMusee((s) => s.reduireEffets);
-  return (
-    <section
-      aria-label={titre}
-      className={cn(
-        'flex min-h-0 w-full max-w-[110cqmin] flex-col gap-[2cqmin] text-left',
-        !reduire && 'anim-zap',
-        className,
-      )}
-    >
-      <h2 className="m-0 font-pixel text-[5.5cqmin] leading-none font-normal tracking-wide uppercase">{titre}</h2>
-      <div className="min-h-0 flex-1 overflow-y-auto pr-2 font-mono text-[max(13px,2.6cqmin)] leading-relaxed [text-shadow:none] opacity-90">
-        {children}
-      </div>
-      <button
-        type="button"
-        data-son="retour"
-        onClick={onRetour}
-        className="self-start font-pixel text-[3.6cqmin] uppercase hover:underline focus-visible:outline-1 focus-visible:outline-current"
-      >
-        [Échap] Retour
-      </button>
-    </section>
-  );
-}
-
-function Interrupteur({ actif, onBasculer, children }) {
-  return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={actif}
-      onClick={onBasculer}
-      className="flex w-full items-center justify-between gap-4 py-1 text-left hover:underline focus-visible:outline-1 focus-visible:outline-current"
-    >
-      <span>{children}</span>
-      <span className="font-pixel text-[3.6cqmin]">{actif ? '[ OUI ]' : '[ NON ]'}</span>
-    </button>
-  );
-}
-
-// Action du panneau Options. confirmer : un 2e clic est demandé (pour effacer), annulé si on quitte le bouton.
-function Action({ etiquette, onFaire, confirmer = false, desactive = false, children }) {
-  const [armee, setArmee] = useState(false);
-  return (
-    <button
-      type="button"
-      disabled={desactive}
-      onClick={() => {
-        if (confirmer && !armee) return setArmee(true);
-        setArmee(false);
-        onFaire();
-      }}
-      onBlur={() => setArmee(false)}
-      onMouseLeave={() => setArmee(false)}
-      className="flex w-full items-center justify-between gap-4 py-1 text-left hover:underline focus-visible:outline-1 focus-visible:outline-current disabled:opacity-40 disabled:hover:no-underline"
-    >
-      <span>{children}</span>
-      <span aria-live="polite" className="font-pixel text-[3.6cqmin] whitespace-nowrap uppercase">
-        {armee ? '[ SÛR ? RECLIQUER ]' : `[ ${etiquette} ]`}
-      </span>
-    </button>
-  );
-}
-
 export default function Home({ initialPanel = null }) {
   const navigate = useNavigate();
   const { cartes, reduireEffets: reduire, sonActif, jury } = useMusee();
   const [phase, setPhase] = useState(() => (initialPanel || dejaDemarre() ? 'menu' : 'demarrage'));
-  const [panneau, setPanneau] = useState(initialPanel); // null | 'jeu' | 'histoire' | 'apropos' | 'credits' | 'options'
+  const [panneau, setPanneau] = useState(initialPanel); // null | 'jeu' | 'jury' | 'apropos' | 'credits' | 'options'
   const [choix, setChoix] = useState(0);
   const [extinction, setExtinction] = useState(false);
   const menuRef = useRef(null);
@@ -252,7 +186,7 @@ export default function Home({ initialPanel = null }) {
   useMusique(panneau === 'jeu' && PISTES.casino ? 'casino' : 'accueil');
 
   useEffect(() => {
-    document.title = initialPanel === 'histoire' ? 'Histoire · Jury · Musée 2046' : 'Musée des réussites de l’Humanité';
+    document.title = initialPanel === 'jury' ? 'Espace jury · Musée 2046' : 'Musée des réussites de l’Humanité';
   }, [initialPanel]);
 
   // Une seule sauvegarde : « Entrer dans le musée » reprend la visite là où elle en est.
@@ -280,11 +214,8 @@ export default function Home({ initialPanel = null }) {
         setPanneau('jeu');
       },
     },
-    {
-      id: 'histoire-jury',
-      label: 'Chronologie (Jury)',
-      faire: () => navigate('/histoire-jury'),
-    },
+    // Tout ce qui sert au jury (lore, chronologie, triches, raccourcis de test) derrière une seule entrée.
+    { id: 'jury', label: 'Espace jury', faire: () => navigate('/jury') },
     { id: 'options', label: 'Options', faire: () => setPanneau('options') },
     { id: 'apropos', label: 'À propos', faire: () => setPanneau('apropos') },
     { id: 'credits', label: 'Crédits', faire: () => setPanneau('credits') },
@@ -308,7 +239,7 @@ export default function Home({ initialPanel = null }) {
         if (e.defaultPrevented || document.querySelector('[role="dialog"]')) return;
         if (e.key === 'Escape' || e.key === 'Backspace') {
           jouer('retour');
-          if (initialPanel === 'histoire') navigate('/');
+          if (initialPanel === 'jury') navigate('/');
           else setPanneau(null);
         }
         return;
@@ -529,9 +460,9 @@ export default function Home({ initialPanel = null }) {
                       </Panneau>
                     )}
 
-                    {panneau === 'histoire' && (
-                      <Panneau titre="Chronologie · Jury" onRetour={() => navigate('/')} className="h-full">
-                        <HistoireJury />
+                    {panneau === 'jury' && (
+                      <Panneau titre="Espace jury" onRetour={() => navigate('/')} className="h-full">
+                        <EspaceJury />
                       </Panneau>
                     )}
 

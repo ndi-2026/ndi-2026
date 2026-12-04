@@ -1,7 +1,7 @@
 // Les pages de l'application. Nouvelle page : créer pages/Xxx.jsx,
 // puis ajouter une <Route> ici et un lien dans Header.jsx (ou Footer.jsx).
 import { lazy, Suspense, useEffect } from 'react';
-import { Routes, Route, Outlet, useLocation } from 'react-router-dom';
+import { Routes, Route, Navigate, Outlet, useLocation } from 'react-router-dom';
 import { Toaster } from './components/ui/sonner.jsx';
 import { TooltipProvider } from './components/ui/tooltip.jsx';
 import { AuthProvider } from './hooks/useAuth.jsx';
@@ -72,7 +72,9 @@ export default function App() {
           />
           {/* L'écran titre, plein écran lui aussi */}
           <Route path="/" element={<Home key="home" />} />
-          <Route path="/histoire-jury" element={<Home key="histoire" initialPanel="histoire" />} />
+          <Route path="/jury" element={<Home key="jury" initialPanel="jury" />} />
+          {/* Ancienne adresse de la chronologie, gardée pour les liens déjà partagés */}
+          <Route path="/histoire-jury" element={<Navigate to="/jury" replace />} />
           <Route element={<Site />}>
             <Route path="/a-propos" element={<APropos />} />
             <Route path="/equipe" element={<Equipe />} />

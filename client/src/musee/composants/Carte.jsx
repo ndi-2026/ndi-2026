@@ -1,8 +1,10 @@
 // Une carte d'invention façon carte à collectionner, qu'on retourne.
 // Recto : numéro, rareté, image, année, titre, auteur. Verso : la description (même longue, elle défile) et l'article.
-// Pas de salle sur la carte. Le design dépend seulement de la rareté (cadre, pastilles, reflets : index.css, .carte-face).
-// Clic, Entrée ou Espace sur la carte : la retourne. « Réduire les effets » : pas de rotation, simple bascule.
-import { useEffect, useRef, useState } from 'react';
+// Pas de salle sur la carte. Le design dépend seulement de la rareté (cadre, pastilles, reflet : index.css, .carte-face).
+// Clic, Entrée ou Espace sur la carte : la retourne. Pas de 3D : la carte se replie sur la largeur, on change de face,
+// elle se déplie (une seule face existe à la fois : rien ne peut apparaître à l'envers ou transparent, et c'est léger).
+// « Réduire les effets » : bascule immédiate.
+import { useEffect, useState } from 'react';
 import { cn } from '@/lib/utils';
 import { LIBELLES_RARETE } from '../regles.js';
 import Cadre from './Cadre.jsx';
@@ -30,7 +32,7 @@ function Face({ rarete, couleur, encre, pied, className, children }) {
     <div
       data-rarete={rarete}
       className={cn(
-        'carte-face absolute inset-0 flex flex-col overflow-hidden rounded-[18px] p-[10px] pb-0 [-webkit-backface-visibility:hidden] [backface-visibility:hidden]',
+        'carte-face absolute inset-0 flex flex-col overflow-hidden rounded-[18px] p-[10px] pb-0',
         className,
       )}
       style={{ backgroundColor: couleur }}
@@ -54,10 +56,11 @@ function Face({ rarete, couleur, encre, pied, className, children }) {
         {pied}
       </div>
       <div aria-hidden data-rarete={rarete} className="carte-reflet" />
-      <div aria-hidden className="carte-lueur" />
     </div>
   );
 }
+
+const DEMI_TOUR_MS = 170;
 
 export default function Carte({ oeuvre, retournee = false, onRetourner, reduire = false, className }) {
   const rarete = oeuvre.rarete;
@@ -67,75 +70,59 @@ export default function Carte({ oeuvre, retournee = false, onRetourner, reduire 
   const couleur = rarete === 'legendaire' ? COULEUR_RARETE.legendaire : encre;
   const libelle = LIBELLES_RARETE[oeuvre.rarete];
 
-  // Face affichée : l'autre face est masquée à mi-rotation, quand la carte est de profil (transition symétrique,
-  // 300 ms sur 600). On ne compte pas seulement sur backface-visibility, que certains navigateurs ignorent
-  // (on voyait alors le recto à l'envers).
-  const [faceVerso, setFaceVerso] = useState(retournee);
+  // Face affichée et repli en cours. Au clic : repli (scaleX → 0), changement de face, dépli.
+  const [verso, setVerso] = useState(retournee);
+  const [plie, setPlie] = useState(false);
   useEffect(() => {
-    if (reduire) return setFaceVerso(retournee);
-    const id = setTimeout(() => setFaceVerso(retournee), 300);
+    if (retournee === verso || reduire) {
+      setVerso(retournee);
+      setPlie(false);
+      return;
+    }
+    setPlie(true);
+    const id = setTimeout(() => {
+      setVerso(retournee);
+      setPlie(false);
+    }, DEMI_TOUR_MS);
     return () => clearTimeout(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [retournee, reduire]);
-
-  // Survol : la carte penche vers la souris et une lueur suit le pointeur (variables CSS lues par index.css).
-  const inclinaison = useRef(null);
-  function pencher(e) {
-    const el = inclinaison.current;
-    if (reduire || !el || e.pointerType === 'touch') return;
-    const r = el.getBoundingClientRect();
-    const x = (e.clientX - r.left) / r.width;
-    const y = (e.clientY - r.top) / r.height;
-    el.style.setProperty('--ry', `${(x - 0.5) * 18}deg`);
-    el.style.setProperty('--rx', `${(0.5 - y) * 14}deg`);
-    el.style.setProperty('--mx', `${x * 100}%`);
-    el.style.setProperty('--my', `${y * 100}%`);
-    el.dataset.survol = '';
-  }
-  function redresser() {
-    const el = inclinaison.current;
-    if (!el) return;
-    ['--ry', '--rx'].forEach((v) => el.style.setProperty(v, '0deg'));
-    delete el.dataset.survol;
-  }
 
   return (
     <div
       className={cn(
-        'aspect-[5/7] w-[min(88vw,23rem,calc((100svh-9rem)*5/7))] [perspective:1400px]',
+        'carte-survol aspect-[5/7] w-[min(88vw,23rem,calc((100svh-9rem)*5/7))]',
         !reduire && 'carte-anime',
         className,
       )}
     >
       <div
-        ref={inclinaison}
-        onPointerMove={pencher}
-        onPointerLeave={redresser}
-        className="carte-inclinaison size-full [transform-style:preserve-3d]"
-      >
-        <div
-          role="button"
-          tabIndex={0}
-          aria-pressed={retournee}
-          aria-label={
-            retournee
-              ? `Verso de la carte ${oeuvre.titre} : retourner`
-              : `Carte ${oeuvre.titre} : retourner pour lire la description`
+        role="button"
+        tabIndex={0}
+        aria-pressed={retournee}
+        aria-label={
+          retournee
+            ? `Verso de la carte ${oeuvre.titre} : retourner`
+            : `Carte ${oeuvre.titre} : retourner pour lire la description`
+        }
+        onClick={onRetourner}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            onRetourner?.();
           }
-          onClick={onRetourner}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault();
-              onRetourner?.();
-            }
-          }}
-          data-rarete={rarete}
-          className="carte-halo relative size-full cursor-pointer rounded-[18px] shadow-[0_30px_80px_rgba(0,0,0,0.6)] outline-none [transform-style:preserve-3d] focus-visible:ring-2 focus-visible:ring-[#ebe7de] focus-visible:ring-offset-4 focus-visible:ring-offset-[#050505]"
-          style={{
-            transform: !reduire && retournee ? 'rotateY(180deg)' : 'none',
-            transition: reduire ? 'none' : 'transform 600ms cubic-bezier(0.65, 0, 0.35, 1)',
-          }}
-        >
-          {/* --- Recto --- */}
+        }}
+        data-rarete={rarete}
+        className="carte-halo relative size-full cursor-pointer rounded-[18px] outline-none focus-visible:ring-2 focus-visible:ring-[#ebe7de] focus-visible:ring-offset-4 focus-visible:ring-offset-[#050505]"
+        style={{
+          transform: plie ? 'scaleX(0.02)' : 'none',
+          transition: reduire
+            ? 'none'
+            : `transform ${DEMI_TOUR_MS}ms ${plie ? 'cubic-bezier(0.5, 0, 0.9, 0.6)' : 'cubic-bezier(0.1, 0.4, 0.5, 1)'}`,
+        }}
+      >
+        {/* --- Recto --- */}
+        {!verso && (
           <Face
             rarete={rarete}
             couleur={couleur}
@@ -146,7 +133,6 @@ export default function Carte({ oeuvre, retournee = false, onRetourner, reduire 
                 <span aria-hidden>Retourner ↻</span>
               </>
             }
-            className={cn(faceVerso && 'invisible')}
           >
             <header className="flex items-center justify-between px-4 pt-4 pb-2.5 font-mono text-xs tracking-[0.14em] uppercase">
               <span>{numeroCarte(oeuvre)}</span>
@@ -168,8 +154,10 @@ export default function Carte({ oeuvre, retournee = false, onRetourner, reduire 
               )}
             </div>
           </Face>
+        )}
 
-          {/* --- Verso --- */}
+        {/* --- Verso --- */}
+        {verso && (
           <Face
             rarete={rarete}
             couleur={couleur}
@@ -182,7 +170,6 @@ export default function Carte({ oeuvre, retournee = false, onRetourner, reduire 
                 <span aria-hidden>↻</span>
               </>
             }
-            className={cn(!reduire && '[transform:rotateY(180deg)]', !faceVerso && 'invisible')}
           >
             <header
               className="flex items-center justify-between border-b px-4 pt-4 pb-2.5 font-mono text-xs tracking-[0.14em] uppercase"
@@ -210,7 +197,7 @@ export default function Carte({ oeuvre, retournee = false, onRetourner, reduire 
               )}
             </div>
           </Face>
-        </div>
+        )}
       </div>
     </div>
   );

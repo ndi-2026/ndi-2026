@@ -11,6 +11,7 @@ import Glitch, { TexteGlitch } from '@/musee/composants/Glitch.jsx';
 import Jeux from '@/musee/composants/Jeux.jsx';
 import EspaceJury from './EspaceJury.jsx';
 import { Action, Interrupteur, Panneau } from '@/components/ControlesCrt.jsx';
+import { Etapes, INTRO_MECANIQUE, ListeAccessibilite, TexteProjet, TexteRoue } from '@/components/AProposContenu.jsx';
 import Chat from '@/musee/mascotte/Chat.jsx';
 import { annonceCroupier } from '@/musee/mascotte/mascotteApi.js';
 import { reagir } from '@/musee/mascotte/reactions.js';
@@ -172,6 +173,16 @@ function Ajuste({ children }) {
         {children}
       </div>
     </div>
+  );
+}
+
+// Une partie du panneau « À propos » : petit titre pixel, puis le texte.
+function SectionAPropos({ titre, children }) {
+  return (
+    <section className="grid gap-[1.5cqmin]">
+      <h3 className="m-0 font-pixel text-[max(12px,3.2cqmin)] font-normal text-[var(--signal)] uppercase">{titre}</h3>
+      {children}
+    </section>
   );
 }
 
@@ -475,22 +486,25 @@ export default function Home({ initialPanel = null }) {
 
                     {panneau === 'apropos' && (
                       <Panneau titre="À propos" onRetour={() => setPanneau(null)}>
-                        <p className="m-0">
-                          Un couloir, huit salles, quarante ans d’inventions, de 2006 à 2046. Au début, on parle de
-                          vélos partagés et de climat. Au fond, presque seulement de machines. Le conservateur, Unit-46,
-                          connaît très bien la fin : il vient de 2046.
-                        </p>
-                        <p className="mb-0">
-                          La roue est volontairement addictive : jetons, raretés, cartes qui tombent une à une. Ce sont
-                          les ressorts qui retiennent notre attention en ligne, et l’histoire du musée se cache
-                          derrière.
-                        </p>
-                        <p className="mb-0">
-                          Tout se joue au clavier. Les œuvres sont du texte, lisibles par un lecteur d’écran.{' '}
-                          <Link to="/a-propos" className="text-current underline">
-                            Tout lire
-                          </Link>
-                        </p>
+                        {/* Tout le texte de la page /a-propos, qui défile ; les règles du jeu d'abord. */}
+                        <div className="grid gap-[3cqmin]">
+                          <SectionAPropos titre="Comment ça marche">
+                            <p className="m-0">{INTRO_MECANIQUE}</p>
+                            <Etapes />
+                          </SectionAPropos>
+                          <SectionAPropos titre="Le projet">
+                            <TexteProjet />
+                            <p className="m-0">
+                              Le conservateur, Unit-46, connaît très bien la fin : il vient de 2046.
+                            </p>
+                          </SectionAPropos>
+                          <SectionAPropos titre="Pourquoi une roue">
+                            <TexteRoue />
+                          </SectionAPropos>
+                          <SectionAPropos titre="Accessibilité">
+                            <ListeAccessibilite />
+                          </SectionAPropos>
+                        </div>
                       </Panneau>
                     )}
 

@@ -1,6 +1,8 @@
-// À propos : le projet, la critique assumée de la roue, l'accessibilité et les crédits.
+// À propos : le projet, comment ça marche (tableaux, jetons, roue, cartes), la critique assumée de la roue,
+// l'accessibilité et les crédits.
 import { Link } from 'react-router-dom';
 import { oeuvres } from '@/musee/store.js';
+import { Etapes, INTRO_MECANIQUE, ListeAccessibilite, TexteProjet, TexteRoue } from '@/components/AProposContenu.jsx';
 
 function Bloc({ titre, children }) {
   return (
@@ -23,38 +25,20 @@ export default function APropos() {
       </header>
 
       <Bloc titre="Le projet">
-        <p className="m-0">
-          Le sujet de la Nuit de l'Info 2026 demandait « votre musée des réussites de l'Humanité », de 2006 à 2046. Nous
-          avons construit un couloir. Au début, les inventions parlent de climat, de partage, de science faite ensemble.
-          Au fond, presque seulement d'intelligence artificielle.
-        </p>
-        <p className="m-0">
-          Le décor suit : graphismes de console rétro dans la première salle, image de plus en plus nette ensuite, et un
-          monde de plus en plus inquiétant à mesure que la technique devient parfaite.
-        </p>
+        <TexteProjet />
+      </Bloc>
+
+      <Bloc titre="Comment ça marche">
+        <p className="m-0">{INTRO_MECANIQUE}</p>
+        <Etapes />
       </Bloc>
 
       <Bloc titre="Pourquoi une roue">
-        <p className="m-0">
-          La roue est volontairement addictive : jetons qui se rechargent, raretés, cartes qui tombent une à une,
-          animation de révélation. Ce sont les ressorts qui retiennent notre attention en ligne. Le musée vous les
-          montre en les utilisant sur vous, et l'histoire se cache précisément derrière.
-        </p>
+        <TexteRoue />
       </Bloc>
 
       <Bloc titre="Accessibilité">
-        <ul className="m-0 grid gap-2 pl-5">
-          <li>
-            Tout se joue au clavier : Tab ou flèches pour choisir, Entrée pour ouvrir, Échap pour revenir, T pour la
-            tablette.
-          </li>
-          <li>Les œuvres et leurs descriptions sont du texte : lecteur d'écran et zoom du navigateur fonctionnent.</li>
-          <li>Option « Réduire les effets » : coupe les trames rétro, les mouvements de caméra et les animations.</li>
-          <li>
-            Son : musique propre à chaque salle et petits effets, jamais avant le premier clic. Touche M pour le couper
-            partout ; volumes de la musique et des effets dans les options.
-          </li>
-        </ul>
+        <ListeAccessibilite />
       </Bloc>
 
       <Bloc titre="Crédits">

@@ -35,3 +35,9 @@ test('construireContexte : histoire et carte quand le joueur parle, rien de plus
   const fin = construireContexte({ role: 'guide', cartes: [33] }, 'Unit-46, tu étais qui avant ?');
   assert.ok(fin.confidences.includes('Cronos'));
 });
+
+test('construireContexte : la table du croupier, en français', () => {
+  assert.equal(construireContexte({ role: 'croupier', evenement: 'tour', jeu: 'blackjack' }, '').jeu, 'le blackjack');
+  assert.equal(construireContexte({ role: 'croupier', evenement: 'arrivee', jeu: 'poker' }, '').jeu, undefined);
+  assert.equal(construireContexte({ role: 'guide', jeu: 'roue' }, 'salut').jeu, undefined);
+});

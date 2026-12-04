@@ -567,12 +567,28 @@
       "croupier": {
         "attente": ["Faites vos jeux.", "Une mise ?", "Approchez."],
         "lance": ["Rien ne va plus.", "Les jeux sont faits.", "La roue tourne."],
-        "vide": ["Plus de jetons. Patience."]
+        "vide": ["Plus de jetons. Patience."],
+        "machine": {
+          "attente": ["La machine est chaude. Un jeton ?", "Trois rouleaux, une carte. Approchez.", "Elle n'a jamais perdu un client."],
+          "lance": ["Les rouleaux tournent.", "Laissez-les faire.", "Ça tourne, ça tourne."]
+        },
+        "blackjack": {
+          "attente": ["Asseyez-vous, je distribue.", "Vingt et un, pas plus. Une main ?", "Je reste à dix-sept. Toujours."],
+          "lance": ["Cartes sur table.", "Je distribue.", "Voyons votre main."]
+        }
       },
       "croupierEnerve": {
         "attente": ["Encore vous.", "Misez, qu'on en finisse.", "Vous en voulez encore ?"],
         "lance": ["Rien ne va plus. Enfin.", "Ça tourne. Comme toujours.", "Voilà. Contents ?"],
-        "vide": ["Plus de jetons. Tant mieux."]
+        "vide": ["Plus de jetons. Tant mieux."],
+        "machine": {
+          "attente": ["Encore la machine ?", "Glissez votre jeton. Vite."],
+          "lance": ["Ça tourne. Comme vous.", "Les rouleaux. Encore."]
+        },
+        "blackjack": {
+          "attente": ["Encore une main ?", "Asseyez-vous. Sans traîner."],
+          "lance": ["Je distribue. Ne traînez pas.", "Cartes. Voilà."]
+        }
       }
     }
   },

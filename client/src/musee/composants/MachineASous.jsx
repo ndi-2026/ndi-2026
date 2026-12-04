@@ -1,208 +1,202 @@
+// <MachineASous /> : même tirage et même coût que la roue (1 jeton, mêmes probabilités, pas de doublon),
+// seule l'animation change. Le tirage est fait AVANT l'animation ; les rouleaux s'arrêtent ensuite un par un
+// sur la combinaison de la rareté tirée, puis la carte s'ouvre en plein écran.
+// <MachineASous croupier /> : Unit-46 derrière la table ; il parle au lancer, pas au résultat.
 import { useState } from 'react';
+import { Crown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { Crown } from 'lucide-react';
+import { annonceCroupier } from '../mascotte/mascotteApi.js';
 import { LIBELLES_RARETE, probabilitesEnJeu, RARETES } from '../regles.js';
 import { actions, oeuvres, reglesRoue, useMusee } from '../store.js';
 import CartePopup from './CartePopup.jsx';
-import Jetons from './Jetons.jsx';
 import { COULEUR_RARETE } from './rarete.js';
+import TableCasino, { BOUTON_CASINO } from './TableCasino.jsx';
 
+// Un symbole par rareté. La couronne est une icône, les autres des caractères.
 const SYMBOLES = {
-  cercle: { dessin: '●', couleur: 'var(--commune)' },
-  diamant: { dessin: '◆', couleur: 'var(--rare)' },
-  etoile: { dessin: '✦', couleur: 'var(--epique)' },
-  legendaire: { icone: Crown, couleur: 'var(--legendaire)' },
+  cercle: { dessin: '●', couleur: 'var(--commune)', nom: 'cercle' },
+  diamant: { dessin: '◆', couleur: 'var(--rare)', nom: 'diamant' },
+  etoile: { dessin: '✦', couleur: 'var(--epique)', nom: 'étoile' },
+  couronne: { Icone: Crown, couleur: 'var(--legendaire)', nom: 'couronne' },
 };
-const LIBELLES_SYMBOLES = {
-  cercle: 'commun',
-  diamant: 'rare',
-  etoile: 'épique',
-  legendaire: 'légendaire',
-};
-const FACES_ROULEAU = ['cercle', 'diamant', 'etoile', 'legendaire', 'cercle', 'etoile', 'diamant', 'legendaire'];
 
+// Combinaison affichée pour chaque rareté tirée.
 const COMBINAISONS = {
   commune: ['cercle', 'diamant', 'etoile'],
   rare: ['diamant', 'diamant', 'cercle'],
   epique: ['etoile', 'etoile', 'etoile'],
-  legendaire: ['legendaire', 'legendaire', 'legendaire'],
+  legendaire: ['couronne', 'couronne', 'couronne'],
 };
 
+// Faces qui défilent pendant la rotation (cylindre 3D, styles .machine-rouleau dans index.css).
+const FACES_ROULEAU = ['cercle', 'diamant', 'etoile', 'couronne', 'cercle', 'etoile', 'diamant', 'couronne'];
+
+// Arrêt des rouleaux, l'un après l'autre (ms après le lancer).
+const ARRETS = [850, 1650, 2450];
+const ARRETS_REDUITS = [400, 800, 1200];
+
 function Symbole({ id, petit = false }) {
-  const { dessin, icone: Icone, couleur } = SYMBOLES[id];
-  const taille = petit ? 'size-3' : 'size-14 sm:size-20 md:size-24';
-  const dimensions = petit
-    ? {}
-    : {
-        width: 'clamp(2rem, 8svh, 5rem)',
-        height: 'clamp(2rem, 8svh, 5rem)',
-        fontSize: 'clamp(2rem, 8svh, 5rem)',
-      };
+  const { dessin, Icone, couleur } = SYMBOLES[id];
+  // Grand : la taille suit la hauteur de l'écran (comme les rouleaux).
+  const taille = petit ? '0.75rem' : 'clamp(2rem, 8svh, 5rem)';
+  const style = { color: couleur, width: taille, height: taille, fontSize: taille };
   return Icone ? (
-    <Icone
-      aria-hidden="true"
-      className={cn(taille, 'shrink-0')}
-      style={{ color: couleur, ...dimensions }}
-      strokeWidth={2.5}
-    />
+    <Icone aria-hidden className="shrink-0" style={style} strokeWidth={2.5} />
   ) : (
     <span
-      aria-hidden="true"
-      className={cn(taille, 'inline-flex shrink-0 items-center justify-center font-mono font-bold', !petit && 'text-5xl sm:text-6xl md:text-7xl')}
-      style={{ color: couleur, ...dimensions }}
+      aria-hidden
+      className="inline-flex shrink-0 items-center justify-center font-mono leading-none font-bold"
+      style={style}
     >
       {dessin}
     </span>
   );
 }
 
-export default function MachineASous() {
+function Rouleau({ symbole, tourne, reduire }) {
+  return (
+    <div
+      className="machine-rouleau relative flex items-center justify-center overflow-hidden rounded-md border border-black/30 bg-[#ebe7de] shadow-[inset_0_2px_8px_rgba(0,0,0,0.22)]"
+      style={{ '--rayon-rouleau': 'clamp(4rem, 19svh, 11rem)' }}
+    >
+      {tourne ? (
+        <>
+          <div
+            className="machine-rouleau__cylindre machine-rouleau__cylindre--rotation"
+            style={{ '--duree-rotation': reduire ? '900ms' : '520ms' }}
+          >
+            {FACES_ROULEAU.map((face, i) => (
+              <div
+                key={i}
+                className="machine-rouleau__face"
+                style={{ '--angle-face': `${i * (360 / FACES_ROULEAU.length)}deg` }}
+              >
+                <Symbole id={face} />
+              </div>
+            ))}
+          </div>
+          <div className="machine-rouleau__reflet" aria-hidden />
+        </>
+      ) : (
+        <Symbole id={symbole} />
+      )}
+    </div>
+  );
+}
+
+export default function MachineASous({ croupier = false }) {
   const jetons = useMusee((s) => s.jetons);
   const jury = useMusee((s) => s.jury);
   const cartes = useMusee((s) => s.cartes);
   const reduire = useMusee((s) => s.reduireEffets);
   const tirageEnAttente = useMusee((s) => s.enAttente != null);
   const [symboles, setSymboles] = useState(['cercle', 'etoile', 'diamant']);
-  const [rouleaux, setRouleaux] = useState([false, false, false]);
+  const [tournent, setTournent] = useState([false, false, false]);
   const [enCours, setEnCours] = useState(false);
-  const [message, setMessage] = useState('1 jeton par lancer · mêmes chances que la roue.');
+  const [gain, setGain] = useState(null); // rareté de la dernière carte gagnée
   const [carte, setCarte] = useState(null);
+
   const probas = probabilitesEnJeu(oeuvres, cartes, reglesRoue.probabilites);
   const complete = Object.keys(probas).length === 0;
-  const peutJouer = !enCours && !tirageEnAttente && !complete && (jury || jetons > 0);
+  const sansJeton = !jury && jetons <= 0;
+  const peutJouer = !enCours && !tirageEnAttente && !complete && !sansJeton;
 
   function lancer() {
     if (!peutJouer) return;
     const resultat = actions.tirerMachine();
-    if (!resultat?.oeuvre) {
-      setMessage(resultat ? 'La collection est complète.' : 'Il ne reste plus de jeton.');
-      return;
-    }
+    if (!resultat?.oeuvre) return;
 
-    const combinaison = COMBINAISONS[resultat.rarete];
-    const delais = reduire ? [400, 800, 1200] : [850, 1650, 2450];
     setEnCours(true);
-    setMessage('Les rouleaux tournent…');
-    setRouleaux([true, true, true]);
+    setGain(null);
+    setTournent([true, true, true]);
+    annonceCroupier('tour', 'machine');
 
-    combinaison.forEach((symbole, index) => {
-      window.setTimeout(() => {
-        setSymboles((anciens) => anciens.map((ancien, i) => (i === index ? symbole : ancien)));
-        setRouleaux((anciens) => anciens.map((roule, i) => (i === index ? false : roule)));
-        if (index === combinaison.length - 1) {
+    // Pas lié au montage du composant : la carte est gagnée même si on quitte la table en plein tirage.
+    const arrets = reduire ? ARRETS_REDUITS : ARRETS;
+    COMBINAISONS[resultat.rarete].forEach((symbole, rouleau) => {
+      setTimeout(() => {
+        setSymboles((s) => s.map((ancien, i) => (i === rouleau ? symbole : ancien)));
+        setTournent((t) => t.map((tourne, i) => (i === rouleau ? false : tourne)));
+        if (rouleau === arrets.length - 1) {
           actions.validerTirage(resultat);
           setEnCours(false);
-          setMessage(`Gagné : ${LIBELLES_RARETE[resultat.rarete]} !`);
+          setGain(resultat.rarete);
           setCarte(resultat.oeuvre);
         }
-      }, delais[index]);
+      }, arrets[rouleau]);
     });
   }
 
+  const libelleBouton = complete
+    ? 'Collection complète'
+    : enCours
+      ? 'Ça tourne…'
+      : tirageEnAttente
+        ? 'Une carte arrive…'
+        : jury
+          ? 'Lancer les rouleaux'
+          : 'Jouer · 1 jeton';
+
+  const statut = enCours
+    ? 'Les rouleaux tournent…'
+    : tirageEnAttente
+      ? 'Un autre tirage est déjà en cours.'
+      : complete
+        ? 'Toutes les cartes sont à vous.'
+        : sansJeton
+          ? 'Plus de jetons : un nouveau arrive chaque minute.'
+          : gain
+            ? `Gagné : carte ${LIBELLES_RARETE[gain].toLowerCase()}.`
+            : '1 jeton par lancer, mêmes chances qu’à la roue.';
+
   return (
-    <div className="mx-auto flex min-h-full w-full flex-1 flex-col gap-3">
-      <div className="flex w-full shrink-0 items-center justify-between">
-        <div>
-          <h2 className="titre-serif m-0 text-xl sm:text-2xl">Machine à sous</h2>
-        </div>
-        <Jetons className="rounded-sm bg-black/20 px-2 py-1" />
+    <TableCasino titre="Jackpot" croupier={croupier}>
+      <div
+        role="img"
+        aria-label={
+          tournent.some(Boolean)
+            ? 'Rouleaux en mouvement'
+            : `Rouleaux : ${symboles.map((id) => SYMBOLES[id].nom).join(', ')}`
+        }
+        className="grid flex-1 grid-cols-3 gap-1.5 rounded-xl border-4 border-[#6b5220] bg-[#2b1d13] p-1 shadow-[inset_0_3px_8px_rgba(0,0,0,0.75)] sm:gap-2 sm:p-2"
+        style={{ minHeight: 'clamp(8rem, 38svh, 24rem)' }}
+      >
+        {symboles.map((id, i) => (
+          <Rouleau key={i} symbole={id} tourne={tournent[i]} reduire={reduire} />
+        ))}
       </div>
 
-      <div className="flex min-h-0 w-full flex-1 flex-col rounded-[18px] border border-[#c9a14a]/45 bg-[#14392b] p-3 shadow-[inset_0_0_50px_rgba(0,0,0,0.5)] sm:p-5">
-        <div className="mb-2 flex shrink-0 justify-center">
-          <span className="border border-[#c9a14a]/70 bg-[#0f0f0e] px-4 py-1 font-mono text-[10px] tracking-[0.3em] text-[#e2c36e] shadow-[0_0_18px_rgba(201,161,74,0.22)] sm:text-xs">
-            JACKPOT
-          </span>
-        </div>
+      {/* Table des gains : la combinaison de chaque rareté. Une rareté épuisée est grisée. */}
+      <dl className="m-0 grid shrink-0 grid-cols-4 gap-1 rounded-md bg-black/30 p-1.5 text-center">
+        {RARETES.map((rarete) => (
+          <div key={rarete} className={cn('grid justify-items-center gap-1', !(rarete in probas) && 'opacity-40')}>
+            <dt className="etiquette text-[0.7rem]" style={{ color: COULEUR_RARETE[rarete] }}>
+              {LIBELLES_RARETE[rarete]}
+            </dt>
+            <dd className="m-0 flex items-center gap-0.5">
+              <span className="sr-only">{COMBINAISONS[rarete].map((id) => SYMBOLES[id].nom).join(', ')}</span>
+              {COMBINAISONS[rarete].map((id, i) => (
+                <Symbole key={i} id={id} petit />
+              ))}
+            </dd>
+          </div>
+        ))}
+      </dl>
 
-        <div
-          role="img"
-          aria-label={
-            rouleaux.some(Boolean)
-              ? 'Rouleaux en mouvement'
-              : `Rouleaux : ${symboles.map((id) => LIBELLES_SYMBOLES[id]).join(', ')}`
-          }
-          className="grid min-h-24 flex-1 grid-cols-3 gap-1.5 rounded-xl border-4 border-[#6b5220] bg-[#2b1d13] p-1 shadow-[inset_0_3px_8px_rgba(0,0,0,0.75)] sm:gap-2 sm:p-2"
-          style={{ minHeight: 'clamp(8rem, 38svh, 24rem)' }}
-        >
-          {symboles.map((id, index) => (
-            <div
-              key={index}
-              className="machine-rouleau relative flex min-h-20 items-center justify-center overflow-hidden rounded-md border border-black/30 bg-[#ebe7de] shadow-[inset_0_2px_8px_rgba(0,0,0,0.22)]"
-              style={{ '--rayon-rouleau': 'clamp(4rem, 19svh, 11rem)' }}
-            >
-              {rouleaux[index] ? (
-                <>
-                  <div
-                    className="machine-rouleau__cylindre machine-rouleau__cylindre--rotation"
-                    style={{ '--duree-rotation': reduire ? '900ms' : '520ms' }}
-                  >
-                    {FACES_ROULEAU.map((symbole, face) => (
-                      <div
-                        key={`${symbole}-${face}`}
-                        className="machine-rouleau__face"
-                        style={{ '--angle-face': `${face * (360 / FACES_ROULEAU.length)}deg` }}
-                      >
-                        <Symbole id={symbole} />
-                      </div>
-                    ))}
-                  </div>
-                  <div className="machine-rouleau__reflet" aria-hidden="true" />
-                </>
-              ) : (
-                <Symbole id={id} />
-              )}
-            </div>
-          ))}
-        </div>
-
-        <div className="mt-2 grid shrink-0 grid-cols-2 gap-1.5 sm:grid-cols-4">
-          {RARETES.map((rarete) => (
-            <div
-              key={rarete}
-              className={cn('flex flex-col items-center rounded bg-black/25 px-1 py-1', !(rarete in probas) && 'opacity-40')}
-            >
-              <span className="font-mono text-[10px] sm:text-xs" style={{ color: COULEUR_RARETE[rarete] }}>
-                {LIBELLES_RARETE[rarete]}
-              </span>
-              <span aria-label={`${LIBELLES_RARETE[rarete]} : combinaison gagnante`} className="flex items-center gap-0.5">
-                {COMBINAISONS[rarete].map((symbole, i) => (
-                  <Symbole key={`${symbole}-${i}`} id={symbole} petit />
-                ))}
-              </span>
-            </div>
-          ))}
-        </div>
-
-        <Button
-          size="lg"
-          onClick={lancer}
-          disabled={!peutJouer}
-          className="mt-3 h-11 w-full max-w-sm shrink-0 self-center rounded-full border border-[#6b5220] bg-[#ebe7de] font-mono tracking-wide text-[#0f0f0e] hover:bg-white"
-        >
-          {complete
-            ? 'Collection complète'
-            : enCours
-              ? 'Ça tourne…'
-              : tirageEnAttente
-                ? 'Une carte arrive…'
-                : jury
-                  ? 'Lancer les rouleaux'
-                  : 'Jouer · 1 jeton'}
-        </Button>
-        <p className="m-0 mt-2 shrink-0 text-center font-mono text-[10px] opacity-80 sm:text-xs" role="status" aria-live="polite">
-          {enCours
-            ? message
-            : tirageEnAttente
-              ? 'Un autre tirage est déjà en cours.'
-              : !jury && jetons <= 0
-                ? 'Un jeton revient chaque minute.'
-                : message}
-        </p>
-      </div>
+      <Button
+        size="lg"
+        onClick={lancer}
+        disabled={!peutJouer}
+        className={cn(BOUTON_CASINO, 'w-full max-w-sm self-center')}
+      >
+        {libelleBouton}
+      </Button>
+      <p role="status" aria-live="polite" className="m-0 text-center font-mono text-xs opacity-85">
+        {statut}
+      </p>
 
       <CartePopup oeuvre={carte} onFermer={() => setCarte(null)} reduire={reduire} />
-    </div>
+    </TableCasino>
   );
 }

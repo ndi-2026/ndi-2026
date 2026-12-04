@@ -13,6 +13,8 @@ export const oeuvres = musee.oeuvres;
 const parId = new Map(oeuvres.map((o) => [o.id, o]));
 
 const EVENEMENTS = ['arrivee', 'tour', 'chat'];
+// Table où se tient le croupier (salle de jeu). L'API doit lire ce champ pour en parler (voir mascotteApi.js côté front).
+const JEUX = { roue: 'la roue', machine: 'la machine à sous', blackjack: 'le blackjack' };
 const RARETES = { commune: 'commune', rare: 'rare', epique: 'épique', legendaire: 'légendaire' };
 const entier = (n) => Number.isInteger(n) && n >= 0 && n <= 1000;
 
@@ -139,6 +141,7 @@ export function construireContexte(c, message = '') {
     if (c.enerve === true) ctx.enerve = true;
   } else if (c?.role === 'croupier' && EVENEMENTS.includes(c.evenement)) {
     ctx = { role: 'croupier', evenement: c.evenement };
+    if (c.jeu in JEUX) ctx.jeu = JEUX[c.jeu];
     if (c.enerve === true) ctx.enerve = true;
     if (typeof c.jury === 'boolean') ctx.modeJury = c.jury ? 'oui' : 'non';
     if (c.jury === true) ctx.jetons = 'illimités';

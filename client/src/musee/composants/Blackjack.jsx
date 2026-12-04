@@ -1,13 +1,26 @@
+// <Blackjack /> : une main contre le croupier (règles dans blackjack.js, le croupier reste à 17).
+// Mise : 1 jeton à la donne. Victoire : une carte du musée, tirée aux probabilités de la roue (sans second jeton).
+// Égalité : la mise est rendue. Défaite : la mise est perdue. Pas de partage ni de double mise.
+// <Blackjack croupier /> : Unit-46 derrière la table ; il parle à la donne, pas au résultat.
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { compterMain, COULEURS_CARTE, creerPaquet, determinerIssue, estBlackjack, jouerCroupier } from '../blackjack.js';
+import { annonceCroupier } from '../mascotte/mascotteApi.js';
+import {
+  compterMain,
+  COULEURS_CARTE,
+  creerPaquet,
+  determinerIssue,
+  estBlackjack,
+  jouerCroupier,
+} from '../blackjack.js';
 import { LIBELLES_RARETE } from '../regles.js';
-import { actions, oeuvres, reglesRoue, useMusee } from '../store.js';
+import { actions, oeuvres, useMusee } from '../store.js';
 import CartePopup from './CartePopup.jsx';
-import Jetons from './Jetons.jsx';
+import TableCasino, { BOUTON_CASINO, BOUTON_LAITON, LAITON, LAITON_CLAIR, TAPIS } from './TableCasino.jsx';
 
 const NOMS_RANGS = { A: 'as', V: 'valet', D: 'dame', R: 'roi' };
+const CARTE = 'flex h-20 w-14 shrink-0 rounded-lg shadow-md sm:h-24 sm:w-16';
 
 function CarteJeu({ carte, cachee = false }) {
   if (cachee) {
@@ -15,36 +28,60 @@ function CarteJeu({ carte, cachee = false }) {
       <div
         role="img"
         aria-label="Carte face cachée"
-        className="flex h-20 w-14 shrink-0 items-center justify-center rounded-lg border-2 border-[#c9a14a] bg-[#14392b] text-2xl text-[#e2c36e] shadow-md sm:h-24 sm:w-16"
+        className={cn(CARTE, 'items-center justify-center border-2 text-2xl')}
+        style={{ backgroundColor: TAPIS, borderColor: LAITON, color: LAITON_CLAIR }}
       >
-        ♠
+        <span aria-hidden>♠</span>
       </div>
     );
   }
-
   const couleur = COULEURS_CARTE[carte.couleur];
-  const nomRang = NOMS_RANGS[carte.rang] ?? carte.rang;
   return (
     <div
       role="img"
-      aria-label={`${nomRang} de ${couleur.nom}`}
-      className="flex h-20 w-14 shrink-0 flex-col justify-between rounded-lg border border-black/15 bg-[#f5f2ea] p-1.5 font-mono shadow-md sm:h-24 sm:w-16 sm:p-2"
+      aria-label={`${NOMS_RANGS[carte.rang] ?? carte.rang} de ${couleur.nom}`}
+      className={cn(CARTE, 'flex-col justify-between border border-black/15 bg-[#f5f2ea] p-1.5 font-mono sm:p-2')}
       style={{ color: couleur.rouge ? '#b43232' : '#242320' }}
     >
-      <span className="text-sm font-bold leading-none sm:text-base">{carte.rang}</span>
-      <span className="self-center text-3xl leading-none sm:text-4xl">{carte.symbole}</span>
-      <span className="rotate-180 self-end text-sm font-bold leading-none sm:text-base">{carte.rang}</span>
+      <span aria-hidden className="text-sm leading-none font-bold sm:text-base">
+        {carte.rang}
+      </span>
+      <span aria-hidden className="self-center text-3xl leading-none sm:text-4xl">
+        {carte.symbole}
+      </span>
+      <span aria-hidden className="rotate-180 self-end text-sm leading-none font-bold sm:text-base">
+        {carte.rang}
+      </span>
     </div>
   );
 }
 
-function scoreTexte(main) {
-  if (main.length === 0) return '—';
-  const { total, souple } = compterMain(main);
-  return `${total}${souple ? ' souple' : ''}`;
+// Une main posée sur la table, avec son total. cacherDeuxieme : la carte cachée du croupier pendant le tour du joueur
+// (seul le total de la carte visible est alors affiché).
+function Main({ titre, cartes, cacherDeuxieme = false }) {
+  const visibles = cacherDeuxieme ? cartes.slice(0, 1) : cartes;
+  let total = '—';
+  if (visibles.length) {
+    const { total: t, souple } = compterMain(visibles);
+    total = `${t}${souple ? ' souple' : ''}`;
+  }
+  return (
+    <section aria-label={titre} className="flex min-w-0 flex-1 flex-col gap-1">
+      <div className="flex items-center justify-between font-mono text-xs tracking-wider uppercase sm:text-sm">
+        <h3 className="m-0 text-[length:inherit] font-normal">{titre}</h3>
+        <span style={{ color: LAITON_CLAIR }}>{total}</span>
+      </div>
+      <div className="flex min-h-20 flex-1 items-center gap-2 overflow-x-auto sm:min-h-24">
+        {cartes.map((c, i) => (
+          <CarteJeu key={c.id} carte={c} cachee={cacherDeuxieme && i === 1} />
+        ))}
+        {cartes.length === 0 && <span className="font-mono text-xs opacity-50">En attente de la donne</span>}
+      </div>
+    </section>
+  );
 }
 
-export default function Blackjack() {
+export default function Blackjack({ croupier = false }) {
   const jetons = useMusee((s) => s.jetons);
   const jury = useMusee((s) => s.jury);
   const cartes = useMusee((s) => s.cartes);
@@ -53,39 +90,42 @@ export default function Blackjack() {
   const [paquet, setPaquet] = useState([]);
   const [mainJoueur, setMainJoueur] = useState([]);
   const [mainCroupier, setMainCroupier] = useState([]);
-  const [phase, setPhase] = useState('repos');
-  const [message, setMessage] = useState('Mise : 1 jeton · victoire : une carte · égalité : mise remboursée.');
+  const [phase, setPhase] = useState('repos'); // 'repos' | 'joueur' (le joueur tire ou reste) | 'terminee'
+  const [message, setMessage] = useState('Mise : 1 jeton. Victoire : une carte. Égalité : mise rendue.');
   const [carteGagnee, setCarteGagnee] = useState(null);
+
   const collectionComplete = cartes.length >= oeuvres.length;
   const enManche = phase === 'joueur';
-  const peutDistribuer = !enManche && !tirageEnAttente && !collectionComplete && (jury || jetons > 0);
+  const sansJeton = !jury && jetons <= 0;
+  const peutDistribuer = !enManche && !tirageEnAttente && !collectionComplete && !sansJeton;
 
-  function terminer(issue, joueur, croupier, pioche) {
+  function terminer(issue, joueur, mainDuCroupier, pioche) {
     setMainJoueur(joueur);
-    setMainCroupier(croupier);
+    setMainCroupier(mainDuCroupier);
     setPaquet(pioche);
     setPhase('terminee');
-
-    if (issue === 'victoire') {
-      const recompense = actions.recompenserBlackjack();
-      if (recompense?.oeuvre) {
-        actions.validerTirage(recompense);
-        setCarteGagnee(recompense.oeuvre);
-        setMessage(
-          `${estBlackjack(joueur) ? 'Blackjack !' : 'Gagné !'} Carte ${LIBELLES_RARETE[recompense.rarete].toLowerCase()} remportée.`,
-        );
-      } else {
-        setMessage(recompense ? 'Gagné ! La collection est complète.' : 'Gagné, mais la récompense est indisponible.');
-      }
-      return;
-    }
 
     if (issue === 'egalite') {
       actions.rembourserBlackjack();
       setMessage('Égalité : ta mise est rendue.');
-    } else {
-      setMessage('Perdu : le croupier remporte la manche, la mise est perdue.');
+      return;
     }
+    if (issue === 'defaite') {
+      setMessage('Perdu : le croupier remporte la manche, la mise est perdue.');
+      return;
+    }
+    // Victoire : une carte tirée comme à la roue, sans second jeton.
+    const recompense = actions.recompenserBlackjack();
+    if (!recompense?.oeuvre) {
+      setMessage(
+        recompense ? 'Gagné ! La collection est déjà complète.' : 'Gagné, mais la récompense est indisponible.',
+      );
+      return;
+    }
+    actions.validerTirage(recompense);
+    setCarteGagnee(recompense.oeuvre);
+    const rarete = LIBELLES_RARETE[recompense.rarete].toLowerCase();
+    setMessage(`${estBlackjack(joueur) ? 'Blackjack !' : 'Gagné !'} Carte ${rarete} remportée.`);
   }
 
   function distribuer() {
@@ -94,23 +134,25 @@ export default function Blackjack() {
       setMessage(tirageEnAttente ? 'Une autre partie est déjà en cours.' : 'Il ne reste plus de jeton.');
       return;
     }
+    annonceCroupier('tour', 'blackjack');
 
-    const paquetNeuf = creerPaquet();
-    const pioche = [...paquetNeuf];
+    // Donne : joueur, croupier, joueur, croupier.
+    const pioche = creerPaquet();
     const joueur = [pioche.pop()];
-    const croupier = [pioche.pop()];
+    const mainDuCroupier = [pioche.pop()];
     joueur.push(pioche.pop());
-    croupier.push(pioche.pop());
+    mainDuCroupier.push(pioche.pop());
 
     setCarteGagnee(null);
     setMainJoueur(joueur);
-    setMainCroupier(croupier);
+    setMainCroupier(mainDuCroupier);
     setPaquet(pioche);
     setPhase('joueur');
     setMessage('À toi de jouer : tire une carte ou reste.');
 
-    if (estBlackjack(joueur) || estBlackjack(croupier)) {
-      terminer(determinerIssue(joueur, croupier), joueur, croupier, pioche);
+    // Un blackjack d'entrée (d'un côté ou de l'autre) règle la manche tout de suite.
+    if (estBlackjack(joueur) || estBlackjack(mainDuCroupier)) {
+      terminer(determinerIssue(joueur, mainDuCroupier), joueur, mainDuCroupier, pioche);
     }
   }
 
@@ -121,112 +163,77 @@ export default function Blackjack() {
     setPaquet(pioche);
     setMainJoueur(joueur);
 
-    if (compterMain(joueur).total > 21) {
-      terminer('defaite', joueur, mainCroupier, pioche);
-    } else if (compterMain(joueur).total === 21) {
-      rester(joueur, pioche);
-    }
+    const total = compterMain(joueur).total;
+    if (total > 21) terminer('defaite', joueur, mainCroupier, pioche);
+    else if (total === 21) rester(joueur, pioche); // 21 : on ne peut pas faire mieux, le croupier joue
   }
 
   function rester(joueur = mainJoueur, pioche = paquet) {
     if (!enManche) return;
-    const resultatCroupier = jouerCroupier(pioche, mainCroupier);
-    terminer(determinerIssue(joueur, resultatCroupier.main), joueur, resultatCroupier.main, resultatCroupier.paquet);
+    const tour = jouerCroupier(pioche, mainCroupier);
+    terminer(determinerIssue(joueur, tour.main), joueur, tour.main, tour.paquet);
   }
 
-  function renderMain(nom, main, montrerTout, scoreVisible = true) {
-    return (
-      <section className="flex min-h-0 min-w-0 flex-1 flex-col">
-        <div className="mb-1 flex items-center justify-between font-mono text-xs uppercase tracking-wider sm:text-sm">
-          <h3 className="m-0">{nom}</h3>
-          <span className="text-[#e2c36e]">{scoreTexte(scoreVisible ? main : main.slice(0, 1))}</span>
-        </div>
-        <div className="flex min-h-24 flex-1 flex-nowrap items-center gap-2 overflow-x-auto">
-          {main.map((c, i) => (
-            <CarteJeu key={c.id} carte={c} cachee={!montrerTout && nom === 'Croupier' && i === 1} />
-          ))}
-          {main.length === 0 && <span className="font-mono text-xs opacity-50">En attente de la donne</span>}
-        </div>
-      </section>
-    );
-  }
+  const libelleDonne = collectionComplete
+    ? 'Collection complète'
+    : tirageEnAttente
+      ? 'Une carte arrive…'
+      : jury
+        ? phase === 'terminee'
+          ? 'Nouvelle main'
+          : 'Distribuer'
+        : phase === 'terminee'
+          ? 'Nouvelle main · 1 jeton'
+          : 'Distribuer · 1 jeton';
 
-  const afficherTout = phase !== 'joueur';
-  const scoreCroupierVisible = afficherTout || mainCroupier.length === 0;
+  const statut = tirageEnAttente
+    ? 'Une carte est déjà en cours de révélation.'
+    : !enManche && sansJeton && !collectionComplete
+      ? 'Plus de jetons : un nouveau arrive chaque minute.'
+      : message;
 
   return (
-    <div className="mx-auto flex min-h-full w-full flex-1 flex-col gap-3">
-      <div className="flex w-full shrink-0 items-center justify-between">
-        <h2 className="titre-serif m-0 text-xl sm:text-2xl">Blackjack</h2>
-        <Jetons className="rounded-sm bg-black/20 px-2 py-1" />
+    <TableCasino
+      titre="Blackjack"
+      detail="Le croupier reste à 17. Pas de partage ni de double mise."
+      croupier={croupier}
+    >
+      <div
+        role="region"
+        aria-label="Table de blackjack"
+        className="flex flex-1 flex-col gap-2 rounded-xl border bg-[#0d2b21] p-2"
+        style={{ borderColor: `${LAITON}4d` }}
+      >
+        <Main titre="Croupier" cartes={mainCroupier} cacherDeuxieme={enManche} />
+        <div className="border-t border-dashed border-white/15" />
+        <Main titre="Ta main" cartes={mainJoueur} />
       </div>
 
-      <div className="flex min-h-0 w-full flex-1 flex-col rounded-[18px] border border-[#c9a14a]/45 bg-[#14392b] p-3 shadow-[inset_0_0_50px_rgba(0,0,0,0.5)] sm:p-5">
-        <div className="mb-3 flex shrink-0 items-center justify-between">
-          <span className="border border-[#c9a14a]/70 bg-[#0f0f0e] px-4 py-1 font-mono text-[10px] tracking-[0.3em] text-[#e2c36e] sm:text-xs">
-            BLACKJACK
-          </span>
-          <span className="font-mono text-[9px] opacity-70 sm:text-[10px]">LE CROUPIER RESTE À 17</span>
+      {enManche ? (
+        <div className="flex flex-wrap justify-center gap-2">
+          <Button type="button" onClick={tirer} className={cn(BOUTON_CASINO, 'min-w-32')}>
+            Tirer
+          </Button>
+          <Button type="button" onClick={() => rester()} className={cn(BOUTON_LAITON, 'min-w-32')}>
+            Rester
+          </Button>
         </div>
-
-        <div
-          role="region"
-          aria-label="Table de blackjack"
-          className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-[#c9a14a]/30 bg-[#0d2b21] p-2"
-          style={{ minHeight: '16.5rem' }}
+      ) : (
+        <Button
+          type="button"
+          size="lg"
+          onClick={distribuer}
+          disabled={!peutDistribuer}
+          className={cn(BOUTON_CASINO, 'w-full max-w-sm self-center')}
         >
-          {renderMain('Croupier', mainCroupier, afficherTout, scoreCroupierVisible)}
-          <div className="border-t border-dashed border-white/15" />
-          {renderMain('Ta main', mainJoueur, true)}
-        </div>
-
-        <div className="mt-3 flex shrink-0 flex-wrap justify-center gap-2">
-          {enManche ? (
-            <>
-              <Button
-                type="button"
-                onClick={tirer}
-                className="h-10 min-w-32 rounded-full border border-[#6b5220] bg-[#ebe7de] font-mono text-[#0f0f0e] hover:bg-white"
-              >
-                Tirer
-              </Button>
-              <Button
-                type="button"
-                onClick={() => rester()}
-                className="h-10 min-w-32 rounded-full border border-[#c9a14a] bg-[#c9a14a] font-mono text-[#0f0f0e] hover:bg-[#e2c36e]"
-              >
-                Rester
-              </Button>
-            </>
-          ) : (
-            <Button
-              type="button"
-              onClick={distribuer}
-              disabled={!peutDistribuer}
-              className="h-11 w-full max-w-sm rounded-full border border-[#6b5220] bg-[#ebe7de] font-mono tracking-wide text-[#0f0f0e] hover:bg-white"
-            >
-              {collectionComplete
-                ? 'Collection complète'
-                : phase === 'terminee'
-                  ? 'Nouvelle partie · 1 jeton'
-                  : tirageEnAttente
-                    ? 'Une carte arrive…'
-                    : jury
-                      ? 'Distribuer'
-                      : 'Distribuer · 1 jeton'}
-            </Button>
-          )}
-        </div>
-
-        <p className="m-0 mt-2 min-h-5 shrink-0 text-center font-mono text-[10px] opacity-80 sm:text-xs" role="status" aria-live="polite">
-          {tirageEnAttente ? 'Une carte est déjà en cours de révélation.' : message}
-        </p>
-        <p className={cn('m-0 mt-1 shrink-0 text-center font-mono text-[9px] opacity-55', reduire && 'hidden')}>
-          Une victoire donne une carte aux probabilités habituelles. Pas de partage ni de double mise.
-        </p>
-      </div>
+          {libelleDonne}
+        </Button>
+      )}
+      <p role="status" aria-live="polite" className="m-0 min-h-5 text-center font-mono text-xs opacity-85">
+        {statut}
+      </p>
 
       <CartePopup oeuvre={carteGagnee} onFermer={() => setCarteGagnee(null)} reduire={reduire} />
-    </div>
+    </TableCasino>
   );
 }

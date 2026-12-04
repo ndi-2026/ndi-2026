@@ -16,7 +16,12 @@ import NotFound from './pages/NotFound.jsx';
 import APropos from './pages/APropos.jsx';
 
 // Titre de l'onglet des pages « site » (l'écran titre et le musée ont le leur).
-const TITRES = { '/a-propos': 'À propos', '/equipe': 'L’équipe', '/exemple': 'Exemple API', '/composants': 'Composants' };
+const TITRES = {
+  '/a-propos': 'À propos',
+  '/equipe': 'L’équipe',
+  '/exemple': 'Exemple API',
+  '/composants': 'Composants',
+};
 
 // Page lourde (toute la démo du design system) : chargée seulement quand on l'ouvre.
 const Composants = lazy(() => import('./pages/Composants.jsx'));
@@ -65,7 +70,8 @@ export default function App() {
             }
           />
           {/* L'écran titre, plein écran lui aussi */}
-          <Route path="/" element={<Home />} />
+          <Route path="/" element={<Home key="home" />} />
+          <Route path="/histoire-jury" element={<Home key="histoire" initialPanel="histoire" />} />
           <Route element={<Site />}>
             <Route path="/a-propos" element={<APropos />} />
             <Route path="/equipe" element={<Equipe />} />

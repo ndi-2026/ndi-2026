@@ -3,13 +3,14 @@
 // Même interface que l'ancien placeholder Couloir2D (gardé en secours si WebGL est indisponible) :
 //
 //   <Couloir3D section={...} oeuvres={[...]} cartes={[...]} reduireEffets={bool} oeuvreOuverte={oeuvre|null}
-//              onChoisirOeuvre={(oeuvre) => …} onSuivante={() => …} onPrecedente={() => …}
+//              onPret={() => …} onChoisirOeuvre={(oeuvre, { sansCamera }) => …} onSuivante={() => …} onPrecedente={() => …}
 //              estPremiere={bool} estDerniere={bool} />
 //
 // La scène gère la caméra (elle s'approche du tableau cliqué) et sa propre transition entre salles ;
 // le site garde le jeu (salle courante, cartes, vue de l'œuvre).
-import { useEffect, useMemo } from 'react';
-import { Canvas } from '@react-three/fiber';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Canvas, useFrame } from '@react-three/fiber';
+import { PerformanceMonitor } from '@react-three/drei';
 import { CameraRig, Resolution } from '../couloir3d/moteur/Camera';
 import Couloir from '../couloir3d/moteur/Couloir';
 import { SECTIONS } from '../couloir3d/moteur/sections';
@@ -34,7 +35,12 @@ function AccesClavier({ oeuvres, cartes, estPremiere, estDerniere }) {
       className="sr-only focus-within:not-sr-only focus-within:absolute focus-within:top-3 focus-within:left-3 focus-within:z-10 focus-within:grid focus-within:max-w-sm focus-within:gap-1"
     >
       {oeuvres.map((o) => (
-        <button key={o.id} type="button" className={bouton} onClick={() => useScene.getState().rappels.onChoisirOeuvre?.(o)}>
+        <button
+          key={o.id}
+          type="button"
+          className={bouton}
+          onClick={() => useScene.getState().rappels.onChoisirOeuvre?.(o, { sansCamera: true })}
+        >
           {o.titre}, {o.annee}
           {cartes.includes(o.id) ? '' : ' (description verrouillée)'}
         </button>
@@ -51,12 +57,26 @@ function AccesClavier({ oeuvres, cartes, estPremiere, estDerniere }) {
   );
 }
 
+// Prévient le site quand la salle a vraiment été dessinée (quelques images), pour effacer l'écran de chargement.
+function SignalPret({ onPret }) {
+  const images = useRef(0);
+  useFrame(() => {
+    images.current += 1;
+    if (images.current === 3) onPret?.();
+  });
+  return null;
+}
+
+// Antialiasing coûteux sur les petits GPU, et inutile sur un écran haute densité.
+const ANTIALIAS = typeof window === 'undefined' || window.devicePixelRatio < 1.5;
+
 export default function Couloir3D({
   section,
   oeuvres,
   cartes,
   reduireEffets,
   oeuvreOuverte = null,
+  onPret,
   onChoisirOeuvre,
   onSuivante,
   onPrecedente,
@@ -112,11 +132,36 @@ export default function Couloir3D({
 
   // La transition jouée est celle de la salle dans laquelle on entre.
   const Transition = transition?.vers.Transition;
-  const resolution = reduireEffets ? Math.max(scene.style.resolution, 0.5) : scene.style.resolution;
+  const resolutionSalle = reduireEffets ? Math.max(scene.style.resolution, 0.5) : scene.style.resolution;
+  // Résolution adaptative : si les images par seconde chutent, on dessine moins de pixels (jusqu’à 65 %).
+  const [qualite, setQualite] = useState(1);
+  const resolution = resolutionSalle * qualite;
+  // Œuvre ouverte : la caméra est arrivée, la scène ne bouge plus derrière le cartel. On ne redessine
+  // qu'à la demande (rien ne tourne pour rien), et on reprend à la fermeture.
+  const [pause, setPause] = useState(false);
+  useEffect(() => {
+    if (!oeuvreOuverte) return setPause(false);
+    const t = setTimeout(() => setPause(true), 1200);
+    return () => clearTimeout(t);
+  }, [oeuvreOuverte]);
 
   return (
-    <div className={'couloir3d relative min-h-0 flex-1 bg-black' + (resolution < 1 ? ' pixelise' : '')}>
-      <Canvas camera={{ fov: 60, near: 0.1, far: 200 }} aria-label={`Couloir 3D, salle ${section.periode}`}>
+    <div className={'couloir3d relative min-h-0 flex-1 bg-black' + (resolutionSalle < 1 ? ' pixelise' : '')}>
+      <Canvas
+        camera={{ fov: 60, near: 0.1, far: 200 }}
+        gl={{ antialias: ANTIALIAS, powerPreference: 'high-performance' }}
+        frameloop={pause ? 'demand' : 'always'}
+        onCreated={(etat) => {
+          if (import.meta.env.DEV) window.__r3f = etat; // mesures de perf en dev
+        }}
+        aria-label={`Couloir 3D, salle ${section.periode}`}
+      >
+        <PerformanceMonitor
+          flipflops={3}
+          onChange={({ factor }) => setQualite(Math.round((0.65 + 0.35 * factor) * 20) / 20)}
+          onFallback={() => setQualite(0.65)}
+        />
+        <SignalPret onPret={onPret} />
         <Resolution facteur={resolution} />
         <CameraRig />
         <Couloir key={scene.id} section={scene} oeuvres={oeuvresSalle} />

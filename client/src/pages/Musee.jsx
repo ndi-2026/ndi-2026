@@ -24,6 +24,7 @@ import {
 import { cn } from '@/lib/utils';
 import Bilan from '@/musee/composants/Bilan.jsx';
 import Couloir2D from '@/musee/composants/Couloir2D.jsx';
+import EcranChargement from '@/musee/composants/EcranChargement.jsx';
 import Intro from '@/musee/composants/Intro.jsx';
 import Jetons from '@/musee/composants/Jetons.jsx';
 import Tablette from '@/musee/composants/Tablette.jsx';
@@ -129,6 +130,25 @@ export default function Musee() {
   const { sectionIndex, cartes, reduireEffets, son, jury, introVue, finVisite } = useMusee();
   const section = sections[sectionIndex];
   const [oeuvreOuverte, setOeuvreOuverte] = useState(null);
+  // true : la caméra 3D s'est approchée du tableau, le cartel s'affiche seul à côté.
+  const [cartelSeul, setCartelSeul] = useState(false);
+  const choisirOeuvre = useCallback((o, options) => {
+    setCartelSeul(COULOIR_3D && !options?.sansCamera);
+    setOeuvreOuverte(o);
+  }, []);
+  // Couloir 3D : écran de chargement jusqu'à ce que la première salle soit dessinée.
+  const [scenePrete, setScenePrete] = useState(!COULOIR_3D);
+  const onPret = useCallback(() => setScenePrete(true), []);
+
+  // Retour du bilan : le couloir 3D est reconstruit, l'écran de chargement revient le temps de le dessiner.
+  useEffect(() => {
+    if (finVisite) setScenePrete(!COULOIR_3D);
+  }, [finVisite]);
+
+  // Chaque entrée dans le musée repart de la salle I.
+  useEffect(() => {
+    actions.revenirAuDebut();
+  }, []);
   const [tablette, setTablette] = useState(false);
   const [transition, setTransition] = useState(null);
   const [confirmer, setConfirmer] = useState(false);
@@ -310,14 +330,15 @@ export default function Musee() {
         />
         <div className="relative flex min-h-0 min-w-0 flex-1 flex-col">
           {COULOIR_3D ? (
-            <Suspense fallback={<div className="flex-1 bg-black" aria-busy="true" />}>
+            <Suspense fallback={<div className="flex-1 bg-[#0c0c0b]" aria-busy="true" />}>
               <Couloir3D
                 section={section}
                 oeuvres={oeuvresDeSection(section.id)}
                 cartes={cartes}
                 reduireEffets={reduireEffets}
                 oeuvreOuverte={oeuvreOuverte}
-                onChoisirOeuvre={setOeuvreOuverte}
+                onPret={onPret}
+                onChoisirOeuvre={choisirOeuvre}
                 onSuivante={() =>
                   sectionIndex === sections.length - 1 ? actions.sortir() : changerSection(sectionIndex + 1, false)
                 }
@@ -332,7 +353,7 @@ export default function Musee() {
               oeuvres={oeuvresDeSection(section.id)}
               cartes={cartes}
               reduireEffets={reduireEffets}
-              onChoisirOeuvre={setOeuvreOuverte}
+              onChoisirOeuvre={choisirOeuvre}
               onSuivante={() =>
                 sectionIndex === sections.length - 1 ? actions.sortir() : changerSection(sectionIndex + 1)
               }
@@ -346,8 +367,10 @@ export default function Musee() {
         <Mascotte className="absolute bottom-5 left-5 z-30 lg:hidden" />
       </div>
 
+      {COULOIR_3D && <EcranChargement etape={scenePrete ? 2 : 1} salle={`Salle ${section.numero} · ${section.periode}`} />}
       <VueOeuvre
         oeuvre={oeuvreOuverte}
+        dansLaScene={cartelSeul}
         onFermer={fermerOeuvre}
         onOuvrirTablette={() => {
           fermerOeuvre();

@@ -23,7 +23,7 @@ function lire() {
 
 function ecrire(s) {
   try {
-    const { jury, ...aSauver } = s; // le mode jury n'est pas sauvegardé
+    const { jury, sectionIndex, ...aSauver } = s; // ni le mode jury, ni la salle (on repart toujours de la salle I)
     localStorage.setItem(CLE, JSON.stringify(aSauver));
   } catch {
     /* pas de sauvegarde possible : le jeu continue en mémoire */
@@ -60,7 +60,7 @@ function etatInitial() {
   };
 }
 
-let etat = { ...etatInitial(), ...lire(), jury: juryDansUrl() };
+let etat = { ...etatInitial(), ...lire(), sectionIndex: 0, jury: juryDansUrl() };
 // Page fermée pendant que la roue tournait : le jeton est parti, la carte est donnée quand même.
 if (etat.enAttente != null) {
   if (!etat.cartes.includes(etat.enAttente)) etat.cartes = [...etat.cartes, etat.enAttente];
@@ -153,6 +153,8 @@ export const actions = {
   basculerJury: () => changer({ jury: !etat.jury }),
   // Entrée dans le couloir (après l'intro) et sortie (bilan de visite).
   entrer: () => changer({ introVue: true, debutVisite: etat.debutVisite ?? Date.now(), finVisite: null }),
+  // Chaque entrée dans le musée repart de la salle I (la position n'est pas gardée ; cartes et jetons, si).
+  revenirAuDebut: () => etat.sectionIndex !== 0 && changer({ sectionIndex: 0 }),
   sortir: () => changer({ finVisite: Date.now() }),
   reprendre: () => changer({ finVisite: null }),
 

@@ -43,7 +43,8 @@ export function CameraRig() {
 export function Resolution({ facteur }) {
   const setDpr = useThree((s) => s.setDpr);
   useLayoutEffect(() => {
-    setDpr(Math.min(window.devicePixelRatio, 2) * facteur);
+    // Plafond à 1,5 : au-delà, la différence ne se voit pas et le coût double (écrans Retina, 4K).
+    setDpr(Math.min(window.devicePixelRatio, 1.5) * facteur);
   }, [facteur, setDpr]);
   return null;
 }

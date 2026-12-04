@@ -18,10 +18,14 @@ export default function Robot({ enervee, alerte = 0, parle = false, anime = true
       rendreNova(g, 0, options);
       return;
     }
+    // Pixel art : 20 images par seconde suffisent, et rien quand le robot est caché (display: none).
     let id;
+    let derniere = -Infinity;
     const boucle = (t) => {
-      rendreNova(g, t, options);
       id = requestAnimationFrame(boucle);
+      if (t - derniere < 50 || !ref.current?.getClientRects().length) return;
+      derniere = t;
+      rendreNova(g, t, options);
     };
     id = requestAnimationFrame(boucle);
     return () => cancelAnimationFrame(id);

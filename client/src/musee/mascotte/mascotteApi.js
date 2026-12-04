@@ -48,6 +48,9 @@ export function repliqueCroupier(cle, jeu = jeuActuel) {
 // Contexte envoyé avec chaque demande : l'état du joueur pour le croupier, la période de la salle pour le guide.
 // evenement (croupier) : 'arrivee' | 'tour' | 'chat'. enerve : plus de la moitié des cartes (modèle énervé).
 export function contexte(role, evenement = 'chat') {
+  // Les jetons regagnés ne sont comptés que quand on appelle recharger() (le compteur affiché le fait chaque seconde).
+  // Sans ça, en revenant après une pause, le croupier voyait le vieux nombre (0 au lieu de 10, par exemple).
+  actions.recharger();
   const e = getEtat();
   // cartes : ids obtenus. Le serveur s'en sert pour la fiche d'une carte que le joueur cite (description si obtenue).
   // enerve (guide) : dans la seconde moitié du couloir, comme le dessin du robot (Robot.jsx, alerte > 0,5).

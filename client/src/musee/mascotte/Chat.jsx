@@ -194,11 +194,15 @@ export default function Chat({
         )}
       </ol>
 
-      <form onSubmit={envoyer} className="flex shrink-0 border-t border-[#ebe7de]/15 text-[0.9rem]">
+      {/* Saisie bien visible : encadrée, plus grande, en clair sur fond sombre, avec un bouton plein. */}
+      <form
+        onSubmit={envoyer}
+        className="m-2 mt-1 flex shrink-0 border-2 border-[#ebe7de]/80 bg-[#ebe7de]/[0.08] text-base shadow-[0_0_14px_rgb(235_231_222/0.12)] transition-colors focus-within:border-[#ebe7de] focus-within:bg-[#ebe7de]/[0.12] focus-within:shadow-[0_0_18px_rgb(235_231_222/0.3)]"
+      >
         <label htmlFor={champ} className="sr-only">
           Votre message à {mascotte.nom}
         </label>
-        <span className="py-3 pl-3 opacity-70" aria-hidden>
+        <span className="py-3 pl-3 font-bold" aria-hidden>
           &gt;
         </span>
         <input
@@ -206,15 +210,15 @@ export default function Chat({
           value={message}
           onChange={(e) => setMessage(e.target.value)}
           onKeyDown={(e) => e.stopPropagation()}
-          placeholder={`écrire à ${mascotte.nom}`}
+          placeholder={`Écrivez à ${mascotte.nom}…`}
           maxLength={MAX_CARACTERES}
           autoComplete="off"
-          className="min-w-0 flex-1 bg-transparent px-2 py-3 outline-none placeholder:text-[#ebe7de]/55"
+          className="min-w-0 flex-1 bg-transparent px-2 py-3 caret-[#ebe7de] outline-none placeholder:text-[#ebe7de]/75"
         />
         <button
           type="submit"
           disabled={enCours || !message.trim()}
-          className="border-l border-[#ebe7de]/15 px-3 text-xs tracking-[0.12em] uppercase hover:bg-[#ebe7de]/10 disabled:opacity-50"
+          className="bg-[#ebe7de] px-4 text-xs font-semibold tracking-[0.12em] text-[#151311] uppercase hover:bg-white disabled:bg-[#ebe7de]/40"
         >
           Envoyer
         </button>

@@ -15,16 +15,20 @@
   }
 }
 
-/* Mobile : tout en colonne, le jeu prend la place qui reste. */
+/* Mobile : tout en colonne. Titre, puis le jeu (la place qui reste), puis Unit-46 qui commente et les sorties.
+   La colonne de texte du bureau (.zone-texte) s'efface : ses blocs se placent seuls dans la grille. */
 .scene-404 {
   display: grid;
   height: 100%;
   min-height: 0;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: auto auto auto minmax(0, 1fr) auto auto;
-  grid-template-areas: 'etat' 'titre' 'robot' 'jeu' 'actions' 'pied';
-  gap: 10px;
+  grid-template-rows: auto auto minmax(0, 1fr) auto auto auto;
+  grid-template-areas: 'etat' 'titre' 'jeu' 'robot' 'actions' 'pied';
+  gap: 12px;
   padding: 12px 14px;
+}
+.zone-texte {
+  display: contents;
 }
 .zone-etat {
   grid-area: etat;
@@ -37,44 +41,65 @@
 }
 .zone-jeu {
   grid-area: jeu;
-  min-height: 220px;
+  min-height: 240px;
 }
 .zone-actions {
   grid-area: actions;
+  justify-content: space-between;
 }
 .zone-pied {
   grid-area: pied;
 }
 .titre-404 {
-  font-size: clamp(30px, 9vw, 44px);
+  font-size: clamp(26px, 8vw, 40px);
 }
 .robot-404 {
-  width: 64px;
+  width: 56px;
 }
 
-/* Bureau : texte et Unit-46 à gauche, le jeu sur toute la hauteur à droite. */
+/* Bureau : une colonne de texte groupée et centrée verticalement (titre, Unit-46, sorties),
+   et le jeu à droite, au format 4/3, centré dans la place qui reste. */
 @media (min-width: 768px) {
   .scene-404 {
-    grid-template-columns: minmax(16rem, 0.78fr) minmax(0, 1.55fr);
-    grid-template-rows: auto auto minmax(0, 1fr) auto auto;
+    grid-template-columns: minmax(17rem, 0.85fr) minmax(0, 1.5fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
     grid-template-areas:
       'etat etat'
-      'titre jeu'
-      'robot jeu'
-      'actions jeu'
+      'texte jeu'
       'pied pied';
-    column-gap: clamp(20px, 3vw, 56px);
-    row-gap: clamp(10px, 2vh, 24px);
+    column-gap: clamp(24px, 3.5vw, 64px);
+    row-gap: clamp(12px, 2.2vh, 28px);
     padding: clamp(16px, 2.6vh, 34px) clamp(20px, 3vw, 48px);
   }
+  .zone-texte {
+    grid-area: texte;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: clamp(22px, 4.5vh, 56px);
+    min-height: 0;
+  }
   .zone-robot {
+    padding-top: clamp(18px, 3.5vh, 40px);
+    border-top: 2px dashed rgb(236 228 207 / 0.25);
+  }
+  .zone-actions {
+    justify-content: flex-start;
+  }
+  .zone-jeu {
     align-self: center;
+    justify-self: center;
+    width: 100%;
+    max-width: calc((100vh - 220px) * 4 / 3);
+    aspect-ratio: 4 / 3;
+    max-height: 100%;
+    min-height: 0;
   }
   .titre-404 {
-    font-size: clamp(38px, 4.6vw, 92px);
+    font-size: clamp(36px, 4.2vw, 84px);
   }
   .robot-404 {
-    width: clamp(96px, 10vw, 190px);
+    width: clamp(88px, 8.5vw, 160px);
   }
 }
 

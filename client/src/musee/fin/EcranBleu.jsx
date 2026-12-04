@@ -14,8 +14,7 @@ function QrCode({ taille = 25 }) {
       return s / 0x7fffffff;
     };
     const liste = [];
-    const dansRepere = (x, y) =>
-      (x < 8 && y < 8) || (x >= taille - 8 && y < 8) || (x < 8 && y >= taille - 8);
+    const dansRepere = (x, y) => (x < 8 && y < 8) || (x >= taille - 8 && y < 8) || (x < 8 && y >= taille - 8);
     const repere = (x, y) => {
       const lx = x >= taille - 8 ? x - (taille - 7) : x;
       const ly = y >= taille - 8 ? y - (taille - 7) : y;
@@ -66,8 +65,8 @@ export default function EcranBleu({ test = false, onAccueil, onRecommencer }) {
           :(
         </p>
         <p className="ecran-bleu__texte">
-          Votre humanité a rencontré un problème et doit être recyclée. Nous collectons simplement quelques
-          informations sur votre corps, puis nous vous raccorderons.
+          Votre humanité a rencontré un problème et doit être recyclée. Nous collectons simplement quelques informations
+          sur votre corps, puis nous vous raccorderons.
         </p>
         <p className="ecran-bleu__texte">{Math.min(pourcent, 100)} % effectué</p>
 
@@ -93,6 +92,10 @@ export default function EcranBleu({ test = false, onAccueil, onRecommencer }) {
             <button type="button" className="ecran-bleu__bouton" onClick={() => setConfirmer(true)}>
               Recommencer à 0
             </button>
+            {/* Clin d'œil : la page 404 et son casse-brique, qu'on ne voit sinon qu'en se perdant. */}
+            <a className="ecran-bleu__bouton" href="/neant-d-internet">
+              Se perdre dans le néant (404)
+            </a>
           </div>
         )}
 

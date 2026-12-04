@@ -27,8 +27,70 @@ const LIGNES_DEMARRAGE = [
   'Visiteurs humains .......... 1',
   'Module conservateur ........ UNIT-46',
   '',
+  'Affichage conseillé ........ PLEIN ÉCRAN (F11)',
+  '',
   'Démarrage du musée',
 ];
+
+// Vrai si la page occupe tout l'écran : plein écran du navigateur (F11) ou API Fullscreen.
+function estPleinEcran() {
+  if (typeof window === 'undefined') return false;
+  return Boolean(document.fullscreenElement) || window.innerHeight >= window.screen.height - 2;
+}
+
+// Bandeau « plein écran » de l'écran titre : F11 au clavier, ou bouton (API Fullscreen) ; caché une fois en plein écran.
+function AvisPleinEcran({ reduire, discret = false }) {
+  const [plein, setPlein] = useState(estPleinEcran);
+  useEffect(() => {
+    const maj = () => setPlein(estPleinEcran());
+    window.addEventListener('resize', maj);
+    document.addEventListener('fullscreenchange', maj);
+    return () => {
+      window.removeEventListener('resize', maj);
+      document.removeEventListener('fullscreenchange', maj);
+    };
+  }, []);
+  if (plein) return null;
+  const passer = (e) => {
+    e.stopPropagation();
+    document.documentElement.requestFullscreen?.().catch(() => {});
+  };
+  if (discret)
+    return (
+      <button
+        type="button"
+        onClick={passer}
+        className="font-pixel text-[max(13px,3cqmin)] text-[var(--signal)] uppercase underline-offset-4 hover:underline"
+      >
+        ⛶ Plein écran conseillé · F11
+      </button>
+    );
+  return (
+    <div
+      className={cn(
+        'mt-[2cqmin] flex flex-col items-center gap-[1.2cqmin] border-2 border-[var(--signal)] px-[3cqmin] py-[1.6cqmin] font-pixel uppercase [box-shadow:0_0_18px_rgb(228_37_63/0.35)]',
+        !reduire && 'anim-monte',
+      )}
+      style={{ '--delai': '300ms' }}
+    >
+      <p className="m-0 text-[max(15px,3.6cqmin)] leading-tight text-[var(--signal)] [text-shadow:0_0_8px_rgb(228_37_63/0.6)]">
+        ⚠ L’expérience est bien meilleure en plein écran
+      </p>
+      <p className="m-0 text-[max(14px,3.2cqmin)] leading-tight">
+        <span className="max-sm:hidden">
+          Appuyez sur <kbd className="border-2 border-current px-[0.4em] font-pixel">F11</kbd> ou{' '}
+        </span>
+        <button
+          type="button"
+          onClick={passer}
+          className="border-2 border-current bg-[#ece4cf] px-[0.5em] text-[#0d0c0b] [text-shadow:none] hover:bg-transparent hover:text-[#ece4cf]"
+        >
+          Passer en plein écran
+        </button>
+      </p>
+    </div>
+  );
+}
 
 function dejaDemarre() {
   try {
@@ -332,6 +394,7 @@ export default function Home({ initialPanel = null }) {
                         </span>
                       </button>
                     )}
+                    {phase === 'titre' && <AvisPleinEcran reduire={reduire} />}
 
                     {phase === 'menu' && panneau === null && (
                       <nav aria-label="Menu principal" className="mt-[1cqmin]">
@@ -351,11 +414,7 @@ export default function Home({ initialPanel = null }) {
                               >
                                 <span
                                   aria-hidden
-                                  className={cn(
-                                    'w-[2.5cqmin]',
-                                    choix !== i && 'invisible',
-                                    !reduire && 'anim-pointe',
-                                  )}
+                                  className={cn('w-[2.5cqmin]', choix !== i && 'invisible', !reduire && 'anim-pointe')}
                                 >
                                   ▶
                                 </span>
@@ -368,9 +427,7 @@ export default function Home({ initialPanel = null }) {
                                 >
                                   {e.label}
                                 </span>
-                                {e.detail && (
-                                  <span className="text-[max(12px,3.2cqmin)] opacity-75">{e.detail}</span>
-                                )}
+                                {e.detail && <span className="text-[max(12px,3.2cqmin)] opacity-75">{e.detail}</span>}
                               </button>
                             </li>
                           ))}
@@ -455,11 +512,7 @@ export default function Home({ initialPanel = null }) {
                     )}
 
                     {panneau === 'histoire' && (
-                      <Panneau
-                        titre="Chronologie · Jury"
-                        onRetour={() => navigate('/')}
-                        className="h-full"
-                      >
+                      <Panneau titre="Chronologie · Jury" onRetour={() => navigate('/')} className="h-full">
                         <HistoireJury />
                       </Panneau>
                     )}
@@ -518,6 +571,7 @@ export default function Home({ initialPanel = null }) {
                     <span className="max-sm:hidden">
                       {phase === 'menu' && !panneau ? '↑ ↓ choisir · Entrée valider' : ' '}
                     </span>
+                    {phase === 'menu' && !panneau && <AvisPleinEcran reduire={reduire} discret />}
                     <span>© 2026 Équipe USMB · Nuit de l’Info</span>
                   </div>
                 </div>

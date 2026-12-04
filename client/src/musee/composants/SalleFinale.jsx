@@ -1,18 +1,18 @@
 // Derrière la dernière porte du couloir : une salle vide, une seule carte, la Machine Fable Cronos 2.0 (rareté
 // mythique). En 3D, la salle IX (scène 2046-2046) pose la carte sur un pupitre, et cette vue s'ouvre quand on
-// clique dessus (dansLaScene : on « recule » vers le pupitre). Sans WebGL, c'est la salle elle-même.
+// clique dessus (« Reculer » ramène au pupitre). Sans WebGL, c'est la salle elle-même.
 //
-//   <SalleFinale ouverte={bool} dansLaScene={bool} onRetour={() => …} onSortir={() => …} onFin={() => …} />
+//   <SalleFinale ouverte={bool} onRetour={() => …} onFin={() => …} />
 //
-// - Carte non obtenue : son dos, et le compteur avant qu'elle n'apparaisse sur la roue (« 21/28 »).
-// - Carte obtenue : un clic l'ouvre en grand ; en refermant cette vue la première fois, onFin() lance la
-//   cinématique de fin. Une fois la fin vue (store : finVue), plus rien ne se passe : on la regarde, c'est tout.
+// - Carte non obtenue : son dos, et le compteur avant qu'elle n'apparaisse sur la roue (« 21/28 »). « Reculer ».
+// - Carte obtenue : la carte en grand ; un clic dessus (ou « Voir la description ») la retourne. « Reculer » la
+//   première fois : fondu au noir puis onFin() (cinématique de fin). Une fois la fin vue (store : finVue),
+//   « Reculer » ramène simplement dans la salle.
 import { useState } from 'react';
 import { Dialog as DialogPrimitive } from 'radix-ui';
 import { cn } from '@/lib/utils';
 import { nbCartes, oeuvreFinale, seuilFin, useMusee } from '../store.js';
 import Carte from './Carte.jsx';
-import CartePopup from './CartePopup.jsx';
 
 const bouton =
   'border border-[#ebe7de]/40 px-5 py-3 font-mono text-xs tracking-[0.18em] text-[#ebe7de] uppercase hover:bg-[#ebe7de]/10 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#ebe7de]';
@@ -42,24 +42,35 @@ function DosCarte({ reduire }) {
   );
 }
 
-export default function SalleFinale({ ouverte, dansLaScene = false, onRetour, onSortir, onFin }) {
+export default function SalleFinale({ ouverte, onRetour, onFin }) {
   const cartes = useMusee((s) => s.cartes);
   const finVue = useMusee((s) => s.finVue);
   const reduire = useMusee((s) => s.reduireEffets);
-  const [vue, setVue] = useState(false);
+  const [retournee, setRetournee] = useState(false);
+  const [fondu, setFondu] = useState(false);
   const o = oeuvreFinale;
   if (!o) return null;
   const obtenue = cartes.includes(o.id);
   const nb = nbCartes(cartes);
   const surLaRoue = nb >= seuilFin;
 
-  function fermerVue() {
-    setVue(false);
-    if (!finVue) onFin();
+  function reculer() {
+    if (fondu) return;
+    setRetournee(false);
+    if (!obtenue || finVue) return onRetour();
+    // Première fois avec la carte : fondu au noir, puis la cinématique de fin prend le relais.
+    setFondu(true);
+    setTimeout(
+      () => {
+        setFondu(false);
+        onFin();
+      },
+      reduire ? 300 : 1200,
+    );
   }
 
   return (
-    <DialogPrimitive.Root open={ouverte} onOpenChange={(o) => !o && onRetour()}>
+    <DialogPrimitive.Root open={ouverte} onOpenChange={(ouvert) => !ouvert && reculer()}>
       <DialogPrimitive.Portal>
         <DialogPrimitive.Content
           aria-describedby={undefined}
@@ -68,7 +79,6 @@ export default function SalleFinale({ ouverte, dansLaScene = false, onRetour, on
             background:
               'radial-gradient(ellipse at 50% 38%, rgb(196 30 58 / 0.22), transparent 55%), radial-gradient(ellipse at 50% 110%, rgb(0 0 0 / 0.9), #050304 70%)',
           }}
-          onEscapeKeyDown={(e) => vue && e.preventDefault()}
         >
           <div className="grid gap-2">
             <p className="etiquette m-0 text-[#ff8a95]">Salle IX · après 2046</p>
@@ -77,56 +87,46 @@ export default function SalleFinale({ ouverte, dansLaScene = false, onRetour, on
             </DialogPrimitive.Title>
           </div>
 
-          {/* Socle : la carte posée sous un rai de lumière. */}
-          <div className="relative flex flex-col items-center">
-            <div
-              aria-hidden
-              className="pointer-events-none absolute -top-24 left-1/2 h-[140%] w-[22rem] -translate-x-1/2"
-              style={{ background: 'linear-gradient(180deg, rgb(255 77 94 / 0.16), transparent 75%)', clipPath: 'polygon(42% 0, 58% 0, 100% 100%, 0 100%)' }}
-            />
-            {obtenue ? (
-              <Carte
-                oeuvre={o}
-                reduire={reduire}
-                onRetourner={() => setVue(true)}
-                className="w-[min(70vw,17rem,calc((100svh-16rem)*5/7))]"
-              />
-            ) : (
-              <DosCarte reduire={reduire} />
-            )}
-            <span aria-hidden className="mt-4 h-2 w-56 rounded-[50%] bg-black/70 blur-[3px]" />
-          </div>
-
           {obtenue ? (
-            <p className="m-0 max-w-sm text-sm text-[#ebe7de]/75">
-              {finVue ? 'La machine est éteinte. Pour l’instant.' : 'Cliquez sur la carte pour la regarder de près.'}
-            </p>
+            <Carte
+              oeuvre={o}
+              reduire={reduire}
+              retournee={retournee}
+              onRetourner={() => setRetournee((r) => !r)}
+              className="w-[min(80vw,21rem,calc((100svh-14rem)*5/7))]"
+            />
           ) : (
-            <div className="grid max-w-sm gap-2 text-sm text-[#ebe7de]/80">
-              <p className="m-0 font-mono text-2xl tracking-[0.1em] text-[#ff8a95] tabular-nums">
-                {Math.min(nb, seuilFin)}/{seuilFin}
-              </p>
-              <p className="m-0">
-                {surLaRoue
-                  ? 'Elle est sur la roue. Carte mythique : environ 2 % de chances par tirage.'
-                  : `Elle n’apparaîtra sur la roue qu’à ${seuilFin} cartes.`}
-              </p>
-            </div>
+            <>
+              <DosCarte reduire={reduire} />
+              <div className="grid max-w-sm gap-2 text-sm text-[#ebe7de]/80">
+                <p className="m-0 font-mono text-2xl tracking-[0.1em] text-[#ff8a95] tabular-nums">
+                  {Math.min(nb, seuilFin)}/{seuilFin}
+                </p>
+                <p className="m-0">
+                  {surLaRoue
+                    ? 'Elle est sur la roue. Carte mythique : environ 2 % de chances par tirage.'
+                    : `Elle n’apparaîtra sur la roue qu’à ${seuilFin} cartes.`}
+                </p>
+              </div>
+            </>
           )}
 
           <div className="flex flex-wrap justify-center gap-3">
-            <DialogPrimitive.Close className={bouton}>{dansLaScene ? '← Reculer' : '← Salle VIII'}</DialogPrimitive.Close>
-            <button type="button" className={bouton} onClick={onSortir}>
-              Sortir du musée
+            <button type="button" className={bouton} onClick={reculer} autoFocus>
+              ← Reculer
             </button>
+            {obtenue && (
+              <button type="button" className={bouton} onClick={() => setRetournee((r) => !r)}>
+                {retournee ? 'Voir le recto' : 'Voir la description'}
+              </button>
+            )}
           </div>
 
-          <CartePopup
-            oeuvre={vue ? o : null}
-            onFermer={fermerVue}
-            reduire={reduire}
-            etiquette="Carte mythique · Salle IX"
-            boutonFermer="Reculer"
+          {/* Fondu au noir avant la cinématique de fin. */}
+          <div
+            aria-hidden
+            className="pointer-events-none fixed inset-0 z-10 bg-black transition-opacity ease-in"
+            style={{ opacity: fondu ? 1 : 0, transitionDuration: reduire ? '250ms' : '1100ms' }}
           />
         </DialogPrimitive.Content>
       </DialogPrimitive.Portal>

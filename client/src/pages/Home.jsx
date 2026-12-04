@@ -18,6 +18,7 @@ import { jouer } from '@/musee/son/effets.js';
 import { useMusique } from '@/musee/son/musique.js';
 import { PISTES } from '@/musee/son/pistes.js';
 import { CurseurVolume } from '@/musee/son/ReglagesSon.jsx';
+import PopupPorte from '@/musee/composants/PopupPorte.jsx';
 import { actions, nbCartes, oeuvres, sections, toutDebloque, useMusee } from '@/musee/store.js';
 
 const CLE_DEMARRAGE = 'musee-2046:demarre';
@@ -624,6 +625,7 @@ export default function Home({ initialPanel = null }) {
           </span>
         </div>
       </div>
+      <PopupPorte />
     </div>
   );
 }

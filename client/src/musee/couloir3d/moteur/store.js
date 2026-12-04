@@ -45,6 +45,11 @@ export const useScene = create((set, get) => ({
     const vers = index + sens;
     const rappel = sens > 0 ? rappels.onSuivante : rappels.onPrecedente;
     if (vers < 0) return;
+    // Porte verrouillée (salle VIII, pas assez de cartes) : on ne bouge pas, le site affiche le compteur.
+    if (sens > 0 && rappels.verrouPorte) {
+      rappels.onPorteVerrouillee?.();
+      return;
+    }
     document.body.style.cursor = 'default';
     if (vers >= SECTIONS.length || rappels.reduireEffets || !accueil) {
       rappel?.();

@@ -1,0 +1,99 @@
+/* Page 404 : mise en page de l'écran (Page404.jsx). Le moniteur prend toute la fenêtre, pas de format 4/3. */
+.moniteur-404 {
+  border-radius: 18px;
+  background: #cfc7b4;
+  padding: 7px 7px 0;
+  box-shadow:
+    inset 0 2px 0 rgb(255 255 255 / 0.5),
+    inset 0 -3px 0 rgb(0 0 0 / 0.2),
+    0 30px 80px rgb(0 0 0 / 0.6);
+}
+@media (min-width: 640px) {
+  .moniteur-404 {
+    border-radius: 26px;
+    padding: 16px 16px 0;
+  }
+}
+
+/* Mobile : tout en colonne, le jeu prend la place qui reste. */
+.scene-404 {
+  display: grid;
+  height: 100%;
+  min-height: 0;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto auto minmax(0, 1fr) auto auto;
+  grid-template-areas: 'etat' 'titre' 'robot' 'jeu' 'actions' 'pied';
+  gap: 10px;
+  padding: 12px 14px;
+}
+.zone-etat {
+  grid-area: etat;
+}
+.zone-titre {
+  grid-area: titre;
+}
+.zone-robot {
+  grid-area: robot;
+}
+.zone-jeu {
+  grid-area: jeu;
+  min-height: 220px;
+}
+.zone-actions {
+  grid-area: actions;
+}
+.zone-pied {
+  grid-area: pied;
+}
+.titre-404 {
+  font-size: clamp(30px, 9vw, 44px);
+}
+.robot-404 {
+  width: 64px;
+}
+
+/* Bureau : texte et Unit-46 à gauche, le jeu sur toute la hauteur à droite. */
+@media (min-width: 768px) {
+  .scene-404 {
+    grid-template-columns: minmax(16rem, 0.78fr) minmax(0, 1.55fr);
+    grid-template-rows: auto auto minmax(0, 1fr) auto auto;
+    grid-template-areas:
+      'etat etat'
+      'titre jeu'
+      'robot jeu'
+      'actions jeu'
+      'pied pied';
+    column-gap: clamp(20px, 3vw, 56px);
+    row-gap: clamp(10px, 2vh, 24px);
+    padding: clamp(16px, 2.6vh, 34px) clamp(20px, 3vw, 48px);
+  }
+  .zone-robot {
+    align-self: center;
+  }
+  .titre-404 {
+    font-size: clamp(38px, 4.6vw, 92px);
+  }
+  .robot-404 {
+    width: clamp(96px, 10vw, 190px);
+  }
+}
+
+/* Bulle d'Unit-46 : cadre pixel, petite pointe vers le robot. */
+.bulle-404 {
+  position: relative;
+  border: 2px solid rgb(236 228 207 / 0.75);
+  background: rgb(236 228 207 / 0.06);
+  padding: 6px 10px;
+  font-size: clamp(16px, 1.55vw, 24px);
+  line-height: 1.15;
+  min-height: 2.6em;
+}
+.bulle-404::before {
+  content: '';
+  position: absolute;
+  left: -9px;
+  bottom: 10px;
+  width: 9px;
+  height: 9px;
+  background: linear-gradient(135deg, transparent 50%, rgb(236 228 207 / 0.75) 50%);
+}

@@ -4,7 +4,10 @@
 //
 //   <Couloir3D section={...} oeuvres={[...]} cartes={[...]} reduireEffets={bool} oeuvreOuverte={oeuvre|null}
 //              onPret={() => …} onChoisirOeuvre={(oeuvre, { sansCamera }) => …} onSuivante={() => …} onPrecedente={() => …}
-//              estPremiere={bool} estDerniere={bool} />
+//              estPremiere={bool} estDerniere={bool} salleFinale={bool} />
+//
+// salleFinale : on est derrière la dernière porte, dans la salle IX (scène 2046-2046) ; `oeuvres` ne contient
+// alors que la carte de la salle finale, posée sur le pupitre.
 //
 // La scène gère la caméra (elle s'approche du tableau cliqué) et sa propre transition entre salles ;
 // le site garde le jeu (salle courante, cartes, vue de l'œuvre).
@@ -24,8 +27,11 @@ function clavierLibre(e) {
   return !document.querySelector('[role="dialog"][data-state="open"]');
 }
 
+// Scène 3D de la salle IX, derrière la dernière porte.
+export const SALLE_FINALE = '2046-2046';
+
 // Accès clavier et lecteurs d'écran : la liste des tableaux et des portes, visible au focus.
-function AccesClavier({ oeuvres, cartes, estPremiere, estDerniere }) {
+function AccesClavier({ oeuvres, cartes, estPremiere, estDerniere, salleFinale }) {
   const aller = (sens) => useScene.getState().allerSection(sens);
   const bouton =
     'border border-white/30 bg-[#0c0c0b]/90 px-3 py-1.5 text-left font-mono text-xs hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-white';
@@ -50,9 +56,11 @@ function AccesClavier({ oeuvres, cartes, estPremiere, estDerniere }) {
           ← Salle précédente
         </button>
       )}
-      <button type="button" className={bouton} onClick={() => aller(1)}>
-        {estDerniere ? 'Porte : salle IX →' : 'Porte : salle suivante →'}
-      </button>
+      {!salleFinale && (
+        <button type="button" className={bouton} onClick={() => aller(1)}>
+          {estDerniere ? 'Porte : salle IX →' : 'Porte : salle suivante →'}
+        </button>
+      )}
     </nav>
   );
 }
@@ -150,26 +158,31 @@ export default function Couloir3D({
   onPrecedente,
   estPremiere,
   estDerniere,
+  salleFinale = false,
 }) {
-  const scene = SECTIONS.find((s) => s.id === section.id) ?? SECTIONS[0];
+  // Salle affichée : celle du site, ou la salle IX derrière la dernière porte.
+  const idSalle = salleFinale ? SALLE_FINALE : section.id;
+  const scene = SECTIONS.find((s) => s.id === idSalle) ?? SECTIONS[0];
   const mode = useScene((s) => s.mode);
   const transition = useScene((s) => s.transition);
   const changerSection = useScene((s) => s.changerSection);
   const terminer = useScene((s) => s.terminerTransition);
   // Les œuvres changent seulement avec la salle : placement et textures restent stables.
+  // (Salle IX : la carte change d'image quand elle est obtenue ou que le compteur avance.)
+  const cleOeuvres = oeuvres.map((o) => `${o.id}:${o.image}`).join('|');
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const oeuvresSalle = useMemo(() => oeuvres, [section.id, oeuvres.length]);
+  const oeuvresSalle = useMemo(() => oeuvres, [idSalle, cleOeuvres]);
 
   // Les actions de la scène remontent au site.
   useEffect(() => {
-    useScene.getState().setRappels({ sectionId: section.id, onChoisirOeuvre, onSuivante, onPrecedente, reduireEffets });
-  }, [section.id, onChoisirOeuvre, onSuivante, onPrecedente, reduireEffets]);
+    useScene.getState().setRappels({ sectionId: idSalle, onChoisirOeuvre, onSuivante, onPrecedente, reduireEffets });
+  }, [idSalle, onChoisirOeuvre, onSuivante, onPrecedente, reduireEffets]);
 
   // Salle changée hors de la scène (tablette, recommencer) : on oublie la transition en cours.
   useEffect(() => {
     const s = useScene.getState();
-    if (s.transition && s.transition.vers.id !== section.id) s.reinitialiser();
-  }, [section.id]);
+    if (s.transition && s.transition.vers.id !== idSalle) s.reinitialiser();
+  }, [idSalle]);
 
   // La vue de l'œuvre (site) s'est fermée : la caméra revient au point de départ.
   useEffect(() => {
@@ -225,7 +238,7 @@ export default function Couloir3D({
           etat.gl.transmissionResolutionScale = 0.5;
           if (import.meta.env.DEV) window.__r3f = etat; // mesures de perf en dev
         }}
-        aria-label={`Couloir 3D, salle ${section.periode}`}
+        aria-label={salleFinale ? 'Salle IX, après 2046' : `Couloir 3D, salle ${section.periode}`}
       >
         <PerformanceMonitor
           flipflops={3}
@@ -238,7 +251,13 @@ export default function Couloir3D({
         <Couloir key={scene.id} section={scene} oeuvres={oeuvresSalle} />
       </Canvas>
 
-      <AccesClavier oeuvres={oeuvresSalle} cartes={cartes} estPremiere={estPremiere} estDerniere={estDerniere} />
+      <AccesClavier
+        oeuvres={oeuvresSalle}
+        cartes={cartes}
+        estPremiere={estPremiere}
+        estDerniere={estDerniere}
+        salleFinale={salleFinale}
+      />
 
       <p
         className={
@@ -246,7 +265,9 @@ export default function Couloir3D({
           (mode === 'couloir' ? 'opacity-100' : 'opacity-0')
         }
       >
-        Cliquez sur un tableau · Porte au fond ou ↑ : salle suivante · Flèche au sol ou ↓ : salle précédente
+        {salleFinale
+          ? 'Cliquez sur la carte · Flèche au sol ou ↓ : salle VIII'
+          : 'Cliquez sur un tableau · Porte au fond ou ↑ : salle suivante · Flèche au sol ou ↓ : salle précédente'}
       </p>
 
       {Transition && (

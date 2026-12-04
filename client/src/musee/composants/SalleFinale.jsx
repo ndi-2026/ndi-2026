@@ -1,7 +1,8 @@
 // Derrière la dernière porte du couloir : une salle vide, une seule carte, la Machine Fable Cronos 2.0 (rareté
-// mythique). Vue 2D provisoire, en attendant la salle 3D (porte bloquée, chute dans le trou : plus tard).
+// mythique). En 3D, la salle IX (scène 2046-2046) pose la carte sur un pupitre, et cette vue s'ouvre quand on
+// clique dessus (dansLaScene : on « recule » vers le pupitre). Sans WebGL, c'est la salle elle-même.
 //
-//   <SalleFinale ouverte={bool} onRetour={() => …} onSortir={() => …} onFin={() => …} />
+//   <SalleFinale ouverte={bool} dansLaScene={bool} onRetour={() => …} onSortir={() => …} onFin={() => …} />
 //
 // - Carte non obtenue : son dos, et le compteur avant qu'elle n'apparaisse sur la roue (« 21/28 »).
 // - Carte obtenue : un clic l'ouvre en grand ; en refermant cette vue la première fois, onFin() lance la
@@ -41,7 +42,7 @@ function DosCarte({ reduire }) {
   );
 }
 
-export default function SalleFinale({ ouverte, onRetour, onSortir, onFin }) {
+export default function SalleFinale({ ouverte, dansLaScene = false, onRetour, onSortir, onFin }) {
   const cartes = useMusee((s) => s.cartes);
   const finVue = useMusee((s) => s.finVue);
   const reduire = useMusee((s) => s.reduireEffets);
@@ -114,7 +115,7 @@ export default function SalleFinale({ ouverte, onRetour, onSortir, onFin }) {
           )}
 
           <div className="flex flex-wrap justify-center gap-3">
-            <DialogPrimitive.Close className={bouton}>← Salle VIII</DialogPrimitive.Close>
+            <DialogPrimitive.Close className={bouton}>{dansLaScene ? '← Reculer' : '← Salle VIII'}</DialogPrimitive.Close>
             <button type="button" className={bouton} onClick={onSortir}>
               Sortir du musée
             </button>

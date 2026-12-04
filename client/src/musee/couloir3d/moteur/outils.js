@@ -111,6 +111,13 @@ export function urlImage(oeuvre) {
   return oeuvre.image ?? imageProvisoire(oeuvre).toDataURL();
 }
 
+/** Les toiles font 1,6 × 1,2 m (4:3) : une image d'un autre format est recadrée au centre, sans être déformée. */
+function recadrer43(t, l, h) {
+  const r = l / h / (4 / 3);
+  if (r > 1) { t.repeat.set(1 / r, 1); t.offset.set((1 - 1 / r) / 2, 0); }
+  else { t.repeat.set(1, r); t.offset.set(0, (1 - r) / 2); }
+}
+
 /** Texture de l'œuvre pour le cadre 3D. Chaque cadre a sa propre texture : une section peut la modifier. */
 export function useTextureOeuvre(oeuvre) {
   return useJetable(() => {
@@ -120,7 +127,15 @@ export function useTextureOeuvre(oeuvre) {
       // L'image de remplacement reste affichée tant que la vraie n'est pas chargée, ou si elle est introuvable.
       new THREE.ImageLoader().load(
         oeuvre.image,
-        (img) => { t.image = img; t.needsUpdate = true; },
+        (img) => {
+          // La texture a déjà été envoyée au GPU avec l'image provisoire (640 × 480) : à une autre taille,
+          // three.js ne peut pas la remplacer sur place (stockage immuable) et l'image provisoire restait
+          // affichée. On libère la version GPU pour qu'elle soit recréée à la bonne taille.
+          t.dispose();
+          t.image = img;
+          recadrer43(t, img.width, img.height);
+          t.needsUpdate = true;
+        },
         undefined,
         () => console.warn(`[cartes] image introuvable pour « ${oeuvre.titre} » : ${oeuvre.image}`),
       );

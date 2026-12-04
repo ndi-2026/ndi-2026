@@ -376,7 +376,6 @@ function ZoneFAIA({ dims, style: s }) {
           <meshBasicMaterial map={texEcran} toneMapped={false} />
         </mesh>
       </group>
-      <pointLight position={[xMur - 0.8, 1.05, z0]} intensity={1.2} distance={2.2} decay={1.6} color={s.couleurIA} />
       {/* câbles coupés net, cuivre à nu, au pied du pupitre */}
       {[[-0.5, 0.3], [-0.7, -0.2], [-0.45, -0.5]].map(([dx, dz], i) => (
         <group key={i} position={[xMur - 0.6 + dx, 0.025, z0 + dz]} rotation-y={i * 1.3}>

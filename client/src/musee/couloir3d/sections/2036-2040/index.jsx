@@ -353,17 +353,16 @@ function Eclairage({ dims, style: s }) {
   const cibles = useJetable(() => sources.map(() => new THREE.Object3D()), [sources.length]);
   return (
     <>
-      {/* Peu de lumière d'ambiance : ciel froid, rebond sombre. Le reste de la salle reste dans la pénombre. */}
-      <hemisphereLight args={['#aab3c2', '#2a2030', 1.1 * k]} />
-      <ambientLight intensity={0.3 * k} color="#8f8aa0" />
+      {/* Peu de lumière d'ambiance : ciel froid, rebond sombre. Le reste de la salle reste dans la pénombre.
+          (Perf : l'ambiance est un peu plus forte depuis qu'elle remplace les 6 lumières de rebond, une par
+          flaque de jour, qui coûtaient à elles seules plus de la moitié du rendu de la salle.) */}
+      <hemisphereLight args={['#aab3c2', '#2a2030', 1.75 * k]} />
+      <ambientLight intensity={0.48 * k} color="#8f8aa0" />
       {sources.map((src, i) => (
         <group key={src.cle}>
           <spotLight position={src.de} target={cibles[i]} angle={0.55} penumbra={0.7}
             intensity={14 * src.force * k} distance={9} decay={1.4} color={s.couleurJour} />
           <primitive object={cibles[i]} position={src.vers} />
-          {/* Rebond : le jour renvoyé par le sol éclaire doucement les murs et les cadres autour de la flaque. */}
-          <pointLight position={[src.vers[0], 0.8, src.vers[2]]} intensity={4 * src.force * k}
-            distance={5} decay={1.5} color="#c3c8d6" />
           <Faisceau de={src.de} vers={src.vers} rayon={src.rayon} force={src.force} style={s} />
           <Flaque position={src.vers} taille={src.rayon[1] * 2.4} force={src.force} style={s} />
         </group>

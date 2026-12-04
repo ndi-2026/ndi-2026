@@ -8,7 +8,7 @@ import { useEffect, useState } from 'react';
 import { cn } from '@/lib/utils';
 import { LIBELLES_RARETE } from '../regles.js';
 import Cadre from './Cadre.jsx';
-import { COULEUR_RARETE, ENCRE_RARETE, NIVEAU_RARETE, numeroCarte } from './rarete.js';
+import { COULEUR_RARETE, ENCRE_RARETE, NIVEAU_RARETE, numeroCarte, sourceArticle } from './rarete.js';
 
 function Pips({ rarete }) {
   const n = NIVEAU_RARETE[rarete];
@@ -190,9 +190,13 @@ export default function Carte({ oeuvre, retournee = false, onRetourner, reduire 
                   rel="noreferrer"
                   onClick={(e) => e.stopPropagation()}
                   onKeyDown={(e) => e.stopPropagation()}
-                  className="mt-3 self-start font-mono text-xs tracking-[0.14em] text-[#161514] uppercase underline underline-offset-4"
+                  className="mt-3 mb-1 flex items-center justify-between gap-2 border-2 px-3 py-2 font-mono text-xs tracking-[0.14em] text-[#161514] uppercase no-underline hover:bg-[#161514]/5"
+                  style={{ borderColor: encre }}
                 >
-                  Lire l’article ↗
+                  <span>
+                    Lire l’article <span className="normal-case opacity-70">· {sourceArticle(oeuvre.article)}</span>
+                  </span>
+                  <span aria-hidden>↗</span>
                 </a>
               )}
             </div>

@@ -9,7 +9,7 @@ import { cn } from '@/lib/utils';
 import { actions, sections, useMusee } from '../store.js';
 import Cadre from './Cadre.jsx';
 import Pastilles from './Pastilles.jsx';
-import { numeroCarte } from './rarete.js';
+import { numeroCarte, sourceArticle } from './rarete.js';
 
 function crypter(texte) {
   const signes = '▓▒░█▚▞▙▟';
@@ -91,6 +91,27 @@ export default function VueOeuvre({ oeuvre, dansLaScene = false, onFermer, onOuv
               </div>
             )}
 
+            {/* L'article réel (Wikipédia, presse) : toujours visible, c'est le pont vers le vrai monde. */}
+            {o.article && (
+              <a
+                href={o.article}
+                target="_blank"
+                rel="noreferrer"
+                className="group flex items-center justify-between gap-3 bg-[#161514] px-4 py-3 text-[#f2efe8] no-underline hover:bg-[#2d2a26] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#161514]"
+              >
+                <span className="grid">
+                  <span className="font-mono text-[11px] tracking-[0.14em] uppercase">En savoir plus</span>
+                  <span className="text-sm opacity-75">Lire l’article · {sourceArticle(o.article)}</span>
+                </span>
+                <span
+                  aria-hidden
+                  className="text-lg transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                >
+                  ↗
+                </span>
+              </a>
+            )}
+
             <div className="flex items-center justify-between gap-4 text-[#615c52]">
               {obtenue ? (
                 <Pastilles rarete={o.rarete} avecTexte />
@@ -104,11 +125,6 @@ export default function VueOeuvre({ oeuvre, dansLaScene = false, onFermer, onOuv
               <DialogPrimitive.Close className={lien}>
                 ← Reculer <kbd className="opacity-50">Échap</kbd>
               </DialogPrimitive.Close>
-              {obtenue && o.article && (
-                <a href={o.article} target="_blank" rel="noreferrer" className={lien}>
-                  Lire l’article ↗
-                </a>
-              )}
               {!obtenue && (
                 <button type="button" onClick={onOuvrirTablette} className={lien}>
                   La roue <kbd className="opacity-50">T</kbd>

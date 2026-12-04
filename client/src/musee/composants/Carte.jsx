@@ -14,7 +14,7 @@ function Pips({ rarete }) {
   const n = NIVEAU_RARETE[rarete];
   return (
     <span aria-hidden className="flex gap-[3px]">
-      {[1, 2, 3, 4].map((i) => (
+      {(n > 4 ? [1, 2, 3, 4, 5] : [1, 2, 3, 4]).map((i) => (
         <span
           key={i}
           className="size-[7px] rotate-45 border"

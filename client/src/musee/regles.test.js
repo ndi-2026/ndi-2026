@@ -8,6 +8,8 @@ import {
   recharger,
   secondesAvantJeton,
   croupierEnerve,
+  mythiqueEnJeu,
+  nbCollection,
 } from './regles.js';
 
 const P = { commune: 50, rare: 30, epique: 15, legendaire: 5 };
@@ -61,4 +63,19 @@ test('recharge : 1 jeton par minute, plafond', () => {
   assert.deepEqual(recharger({ jetons: 10, depuis: 5 }, R, 600_000), { jetons: 10, depuis: 5 });
   assert.equal(secondesAvantJeton({ jetons: 3, depuis: 0 }, R, 15_000), 45);
   assert.equal(secondesAvantJeton({ jetons: 10, depuis: 0 }, R, 15_000), null);
+});
+
+test('la carte mythique n’entre dans la roue qu’au seuil, et ne compte pas dans la collection', () => {
+  const PM = { ...P, mythique: 2 };
+  const OM = [...O, { id: 33, rarete: 'mythique' }];
+  assert.equal(nbCollection(OM, [1, 33]), 1);
+  assert.equal(mythiqueEnJeu(OM, [1, 2], 3), false);
+  assert.deepEqual(probabilitesEnJeu(OM, [1, 2], PM, 3), { rare: 30, legendaire: 5 });
+  assert.deepEqual(probabilitesEnJeu(OM, [1, 2, 3], PM, 3), { legendaire: 5, mythique: 2 });
+  // Sans seuil donné (anciens appels) : jamais de mythique.
+  assert.deepEqual(probabilitesEnJeu(OM, [1, 2, 3], PM), { legendaire: 5 });
+  // Tirage au bout de la roue (alea proche de 1) : la mythique.
+  const r = tourDeRoue(OM, [1, 2, 3], PM, 0.999, 0, 3);
+  assert.equal(r.oeuvre.id, 33);
+  assert.deepEqual(probabilitesEnJeu(OM, [1, 2, 3, 33], PM, 3), { legendaire: 5 });
 });

@@ -4,8 +4,8 @@
 // La réponse arrive d'un bloc ; le chat l'affiche au fil des mots (flux.js), comme les répliques écrites.
 // Si le LLM est absent, lent ou en erreur : une réplique écrite à l'avance (musee.json > mascotte.repliques).
 import { useSyncExternalStore } from 'react';
-import { croupierEnerve, PALIER_COMPLET, palierCartes, raretesEnJeu } from '../regles.js';
-import { actions, getEtat, mascotte, oeuvres, sections } from '../store.js';
+import { croupierEnerve, PALIER_COMPLET, palierCartes } from '../regles.js';
+import { actions, getEtat, mascotte, nbCartes, oeuvres, probabilitesRoue, sections } from '../store.js';
 import { reagir } from './reactions.js';
 
 const DELAI_MS = 35000; // un modèle pas encore en mémoire met une quinzaine de secondes
@@ -81,9 +81,9 @@ export function contexte(role, evenement = 'chat') {
     enerve: croupierEnerve(e.cartes, oeuvres),
     jetons: e.jetons,
     jury: e.jury,
-    obtenues: e.cartes.length,
+    obtenues: nbCartes(e.cartes),
     total: oeuvres.length,
-    raretes: raretesEnJeu(oeuvres, e.cartes),
+    raretes: Object.keys(probabilitesRoue(e.cartes)),
     cartes: e.cartes,
   };
 }

@@ -6,7 +6,7 @@ import { LIBELLES_RARETE, RARETES } from '../regles.js';
 import { repliqueGuide } from '../mascotte/mascotteApi.js';
 import { useMachineAEcrire } from '../mascotte/Mascotte.jsx';
 import Robot from '../mascotte/Robot.jsx';
-import { actions, fin, oeuvreFinale, oeuvres, sections, useMusee } from '../store.js';
+import { actions, fin, nbCartes, oeuvreFinale, oeuvres, sections, useMusee } from '../store.js';
 import Cadre from './Cadre.jsx';
 import Pastilles from './Pastilles.jsx';
 
@@ -85,7 +85,7 @@ export default function Bilan({ onRecommencer }) {
   const reduire = e.reduireEffets;
   const [adieu] = useState(() => repliqueGuide('fin'));
   const [texte, fini] = useMachineAEcrire(adieu, !reduire);
-  const verrouillees = oeuvres.length - e.cartes.length;
+  const verrouillees = oeuvres.length - nbCartes(e.cartes);
 
   return (
     <div className="theme-nuit flex min-h-svh flex-col">
@@ -173,7 +173,7 @@ export default function Bilan({ onRecommencer }) {
           <div className="mt-4 flex items-baseline justify-between border-t border-[#161514] pt-3 text-sm font-medium">
             <span>Cartes obtenues</span>
             <span className="tabular-nums">
-              {e.cartes.length}/{oeuvres.length}
+              {nbCartes(e.cartes)}/{oeuvres.length}
             </span>
           </div>
           <div className="mt-4 flex items-baseline justify-between text-[#615c52]">

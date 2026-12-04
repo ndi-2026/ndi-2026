@@ -15,7 +15,7 @@ import {
   jouerCroupier,
 } from '../blackjack.js';
 import { LIBELLES_RARETE } from '../regles.js';
-import { actions, oeuvres, useMusee } from '../store.js';
+import { actions, probabilitesRoue, useMusee } from '../store.js';
 import CartePopup from './CartePopup.jsx';
 import TableCasino, { BOUTON_CASINO, BOUTON_LAITON, LAITON, LAITON_CLAIR, TAPIS } from './TableCasino.jsx';
 
@@ -110,7 +110,7 @@ export default function Blackjack({ croupier = false }) {
   const [carteGagnee, setCarteGagnee] = useState(null);
   const [manche, setManche] = useState(0); // numéro de la main : les cartes d'une nouvelle donne rejouent leur arrivée
 
-  const collectionComplete = cartes.length >= oeuvres.length;
+  const collectionComplete = Object.keys(probabilitesRoue(cartes)).length === 0;
   const enManche = phase === 'joueur';
   const sansJeton = !jury && jetons <= 0;
   const peutDistribuer = !enManche && !tirageEnAttente && !collectionComplete && !sansJeton;

@@ -1,7 +1,7 @@
 // Le jeu : accueil (intro + billet) → couloir (la salle de jeu est sur l'écran titre, avant) → œuvres / tablette → sortie (bilan).
 // Plein écran, sans header ni footer du site. Mode jury : /musee?jury=1 (jetons illimités).
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -27,14 +27,26 @@ import Couloir2D from '@/musee/composants/Couloir2D.jsx';
 import EcranChargement from '@/musee/composants/EcranChargement.jsx';
 import Intro from '@/musee/composants/Intro.jsx';
 import Jetons from '@/musee/composants/Jetons.jsx';
+import SalleFinale from '@/musee/composants/SalleFinale.jsx';
 import Tablette from '@/musee/composants/Tablette.jsx';
 import VueOeuvre from '@/musee/composants/VueOeuvre.jsx';
 import Chat from '@/musee/mascotte/Chat.jsx';
 import Mascotte from '@/musee/mascotte/Mascotte.jsx';
-import { actions, oeuvres, oeuvresDeSection, sections, useMusee } from '@/musee/store.js';
+import { actions, nbCartes, oeuvres, oeuvresDeSection, sections, toutDebloque, useMusee } from '@/musee/store.js';
 
 // Le couloir 3D (three.js, ~1 Mo) n'est chargé qu'à l'entrée dans le couloir.
 const Couloir3D = lazy(() => import('@/musee/composants/Couloir3D.jsx'));
+// La cinématique de fin (three.js aussi), chargée seulement quand elle démarre.
+const Cinematique = lazy(() => import('@/musee/fin/Cinematique.jsx'));
+
+// Raccourci de test : /musee?fin=1 lance la cinématique de fin tout de suite, sans 28 cartes ni carte mythique.
+function finDemandeeDansUrl() {
+  try {
+    return new URLSearchParams(window.location.search).get('fin') === '1';
+  } catch {
+    return false;
+  }
+}
 
 // 3D si le navigateur a WebGL ; sinon (ou avec ?couloir=2d) l'ancienne vue 2D à plat.
 function avecWebGL() {
@@ -129,6 +141,29 @@ const boutonBarre =
 export default function Musee() {
   const { sectionIndex, cartes, reduireEffets, son, jury, introVue, finVisite } = useMusee();
   const section = sections[sectionIndex];
+  const navigate = useNavigate();
+  // Derrière la dernière porte : la salle de Fable Cronos (2D pour l'instant).
+  const [salleFinale, setSalleFinale] = useState(false);
+  // Cinématique de fin en cours : { test } (test = lancée par le raccourci, la fin n'est pas enregistrée).
+  const [cinematique, setCinematique] = useState(() => (finDemandeeDansUrl() ? { test: true } : null));
+  const quitterFin = useCallback(
+    (effacer) => {
+      if (effacer) actions.recommencer();
+      setCinematique(null);
+      setSalleFinale(false);
+      navigate('/');
+    },
+    [navigate],
+  );
+  const cinematiqueEnCours = cinematique && (
+    <Suspense fallback={<div className="fixed inset-0 z-[300] bg-black" />}>
+      <Cinematique
+        test={cinematique.test}
+        onAccueil={() => quitterFin(false)}
+        onRecommencer={() => quitterFin(true)}
+      />
+    </Suspense>
+  );
   const [oeuvreOuverte, setOeuvreOuverte] = useState(null);
   // true : la caméra 3D s'est approchée du tableau, le cartel s'affiche seul à côté.
   const [cartelSeul, setCartelSeul] = useState(false);
@@ -241,6 +276,7 @@ export default function Musee() {
     </Dialog>
   );
 
+  if (cinematique && (!introVue || finVisite)) return cinematiqueEnCours;
   if (!introVue) return <Intro onEntrer={actions.entrer} />;
   if (finVisite)
     return (
@@ -278,7 +314,7 @@ export default function Musee() {
         </ol>
         <div className="ml-auto flex items-center gap-1">
           <span className="hidden px-2 font-mono text-xs whitespace-nowrap tabular-nums opacity-75 lg:inline">
-            {cartes.length}/{oeuvres.length} cartes
+            {nbCartes(cartes)}/{oeuvres.length} cartes
           </span>
           <Jetons className="px-2" />
           <button
@@ -314,9 +350,14 @@ export default function Musee() {
               <DropdownMenuCheckboxItem checked={jury} onCheckedChange={actions.basculerJury}>
                 Mode jury (jetons illimités)
               </DropdownMenuCheckboxItem>
+              {jury && (
+                <DropdownMenuItem onSelect={() => setCinematique({ test: true })}>
+                  Tester la cinématique de fin
+                </DropdownMenuItem>
+              )}
               <DropdownMenuSeparator />
               <DropdownMenuLabel className="etiquette opacity-60">Collection</DropdownMenuLabel>
-              <DropdownMenuItem onSelect={actions.debloquerCartes} disabled={cartes.length === oeuvres.length}>
+              <DropdownMenuItem onSelect={actions.debloquerCartes} disabled={toutDebloque(cartes)}>
                 Débloquer toutes les cartes
               </DropdownMenuItem>
               <DropdownMenuItem
@@ -356,7 +397,7 @@ export default function Musee() {
                 onPret={onPret}
                 onChoisirOeuvre={choisirOeuvre}
                 onSuivante={() =>
-                  sectionIndex === sections.length - 1 ? actions.sortir() : changerSection(sectionIndex + 1, false)
+                  sectionIndex === sections.length - 1 ? setSalleFinale(true) : changerSection(sectionIndex + 1, false)
                 }
                 onPrecedente={() => changerSection(sectionIndex - 1, false)}
                 estPremiere={sectionIndex === 0}
@@ -371,7 +412,7 @@ export default function Musee() {
               reduireEffets={reduireEffets}
               onChoisirOeuvre={choisirOeuvre}
               onSuivante={() =>
-                sectionIndex === sections.length - 1 ? actions.sortir() : changerSection(sectionIndex + 1)
+                sectionIndex === sections.length - 1 ? setSalleFinale(true) : changerSection(sectionIndex + 1)
               }
               onPrecedente={() => changerSection(sectionIndex - 1)}
               estPremiere={sectionIndex === 0}
@@ -403,7 +444,21 @@ export default function Musee() {
         }}
       />
       {transition && <Transition {...transition} reduire={reduireEffets} onFin={finTransition} />}
+      <SalleFinale
+        ouverte={salleFinale}
+        onRetour={() => setSalleFinale(false)}
+        onSortir={() => {
+          setSalleFinale(false);
+          actions.sortir();
+        }}
+        onFin={() => {
+          // La salle (une fenêtre modale) se ferme d'abord : sinon elle bloquerait les clics sur l'écran bleu.
+          setSalleFinale(false);
+          setCinematique({ test: false });
+        }}
+      />
       {recommencer}
+      {cinematiqueEnCours}
     </div>
   );
 }

@@ -13,8 +13,8 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { annonceCroupier, repliqueCroupier, useStatutMascotte } from '../mascotte/mascotteApi.js';
 import Robot from '../mascotte/Robot.jsx';
-import { croupierEnerve, LIBELLES_RARETE, probabilitesEnJeu, RARETES } from '../regles.js';
-import { actions, oeuvres, reglesRoue, useMusee } from '../store.js';
+import { croupierEnerve, LIBELLES_RARETE, MYTHIQUE, RARETES, TOUTES_RARETES } from '../regles.js';
+import { actions, oeuvres, probabilitesRoue, reglesRoue, useMusee } from '../store.js';
 import CartePopup from './CartePopup.jsx';
 import Jetons from './Jetons.jsx';
 import { COULEUR_RARETE, NIVEAU_RARETE } from './rarete.js';
@@ -22,7 +22,7 @@ import { COULEUR_RARETE, NIVEAU_RARETE } from './rarete.js';
 // Secteurs : chaque rareté en jeu occupe une part proportionnelle à sa probabilité, répétée 3 fois (effet « casino »).
 const REPETITIONS = 3;
 function secteurs(probabilites) {
-  const enJeu = RARETES.filter((r) => probabilites[r] > 0);
+  const enJeu = TOUTES_RARETES.filter((r) => probabilites[r] > 0);
   const total = enJeu.reduce((s, r) => s + probabilites[r], 0);
   const liste = [];
   let angle = 0;
@@ -73,10 +73,9 @@ export default function Roue({ compact = false, croupier = false, className }) {
   // La roue garde son dessin pendant le tour ; elle se redessine (rareté vide retirée) une fois la carte gagnée.
   const [cartesDessin, setCartesDessin] = useState(null);
 
-  const probas = useMemo(
-    () => probabilitesEnJeu(oeuvres, cartesDessin ?? cartes, reglesRoue.probabilites),
-    [cartes, cartesDessin],
-  );
+  const probas = useMemo(() => probabilitesRoue(cartesDessin ?? cartes), [cartes, cartesDessin]);
+  // La mythique (Fable Cronos) n'apparaît dans la légende qu'une fois sur la roue.
+  const legende = MYTHIQUE in probas ? TOUTES_RARETES : RARETES;
   const SECTEURS = useMemo(() => secteurs(probas), [probas]);
   const complete = SECTEURS.length === 0;
 
@@ -272,8 +271,13 @@ export default function Roue({ compact = false, croupier = false, className }) {
 
         {/* Probabilités fixes ; une rareté épuisée est barrée (elle n'est plus sur la roue).
             Fond assombri sous les petits libellés colorés : contraste ≥ 5:1. */}
-        <dl className="m-0 grid w-full grid-cols-4 rounded-md bg-black/30 py-2 text-center">
-          {RARETES.map((r) => {
+        <dl
+          className={cn(
+            'm-0 grid w-full rounded-md bg-black/30 py-2 text-center',
+            legende.length > 4 ? 'grid-cols-5' : 'grid-cols-4',
+          )}
+        >
+          {legende.map((r) => {
             const epuisee = !(r in probas);
             return (
               <div key={r} className={cn('grid gap-0.5', epuisee && 'opacity-40')}>

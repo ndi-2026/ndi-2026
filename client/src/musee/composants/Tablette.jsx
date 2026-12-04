@@ -3,7 +3,7 @@
 // (Pour une tablette DANS la 3D : mettre <EcranTablette /> dans un <Html transform> de drei.)
 import { useEffect, useRef, useState } from 'react';
 import { cn } from '@/lib/utils';
-import { oeuvres, sections, useMusee } from '../store.js';
+import { nbCartes, oeuvres, sections, useMusee } from '../store.js';
 import Jeux from './Jeux.jsx';
 
 function Vide({ children }) {
@@ -24,7 +24,7 @@ function Plan({ onAller }) {
   const { sectionIndex, sectionMax, cartes } = useMusee();
   return (
     <div>
-      <Titre detail={`${cartes.length}/${oeuvres.length} cartes`}>Plan</Titre>
+      <Titre detail={`${nbCartes(cartes)}/${oeuvres.length} cartes`}>Plan</Titre>
       <ol className="m-0 grid gap-1 p-0">
         {sections.map((s, i) => {
           const total = oeuvres.filter((o) => o.sectionId === s.id);

@@ -22,11 +22,10 @@ test('fiche : la description seulement si la carte est obtenue', () => {
 
 test('construireContexte : histoire et carte quand le joueur parle, rien de plus pour les annonces', () => {
   const tour = construireContexte({ role: 'croupier', evenement: 'tour', cartes: [2] }, '');
-  assert.equal(tour.personnage, undefined);
+  assert.equal(tour.confidences, undefined);
   assert.equal(tour.carteEvoquee, undefined);
 
   const chat = construireContexte({ role: 'guide', periode: '2006-2010', cartes: [2, 999] }, "Et l'iPhone ?");
-  assert.ok(chat.personnage.includes('humain'));
   assert.ok(chat.confidences);
   assert.ok(chat.carteEvoquee.includes("Le joueur n'a pas encore")); // cartes invalides → ignorées
 

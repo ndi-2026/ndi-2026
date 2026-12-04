@@ -2,6 +2,7 @@
 // Lancer : npm test
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
 
 delete process.env.DATABASE_URL;
 process.env.LOCAL_DB_PATH = 'memory://';
@@ -110,6 +111,28 @@ test('route API inconnue : 404 JSON', async () => {
   const res = await fetch(`${base}/api/nope`);
   assert.equal(res.status, 404);
 });
+
+const page404 = new URL('../../client/dist/404.html', import.meta.url);
+test(
+  'une route inconnue sert la page 404 et les pages React restent accessibles',
+  { skip: !existsSync(page404) },
+  async () => {
+    const visite = await fetch(`${base}/musee?jury=1`);
+    assert.equal(visite.status, 200);
+
+    const fichier404 = await fetch(`${base}/404.html`);
+    assert.equal(fichier404.status, 200);
+    const jeu404 = await fichier404.text();
+    assert.match(jeu404, /ERREUR 404/);
+    assert.match(jeu404, /id="breakoutCanvas"/);
+
+    const inconnue = await fetch(`${base}/salle-qui-nexiste-pas`);
+    assert.equal(inconnue.status, 404);
+    const html = await inconnue.text();
+    assert.match(html, /ERREUR 404/);
+    assert.match(html, /id="breakoutCanvas"/);
+  },
+);
 
 const envoiImage = async (token, contenu, type, nom) => {
   const form = new FormData();

@@ -1,6 +1,6 @@
 // Le jeu : accueil (intro + billet) → couloir (la salle de jeu est sur l'écran titre, avant) → œuvres / tablette → sortie (bilan).
 // Plein écran, sans header ni footer du site. Mode jury : /musee?jury=1 (jetons illimités).
-import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import {
@@ -150,6 +150,7 @@ export default function Musee() {
     actions.revenirAuDebut();
   }, []);
   const [tablette, setTablette] = useState(false);
+  const tabletteAnimee = useRef(false);
   const [transition, setTransition] = useState(null);
   const [confirmer, setConfirmer] = useState(false);
   const [aEffacer, setAEffacer] = useState('tout'); // gardé à la fermeture : le texte ne change pas pendant l'animation
@@ -159,7 +160,21 @@ export default function Musee() {
   };
   const [mobileOk, setMobileOk] = useState(false);
 
-  const fermerTablette = useCallback(() => setTablette(false), []);
+  const modifierTablette = useCallback(
+    (ouverte) => {
+      if (tabletteAnimee.current || tablette === ouverte) return false;
+      tabletteAnimee.current = !reduireEffets;
+      setTablette(ouverte);
+      return true;
+    },
+    [reduireEffets, tablette],
+  );
+  const basculerTablette = useCallback(() => modifierTablette(!tablette), [modifierTablette, tablette]);
+  const fermerTablette = useCallback(() => modifierTablette(false), [modifierTablette]);
+  const ouvrirTablette = useCallback(() => modifierTablette(true), [modifierTablette]);
+  const finAnimationTablette = useCallback(() => {
+    tabletteAnimee.current = false;
+  }, []);
   const finTransition = useCallback(() => setTransition(null), []);
 
   useEffect(() => {
@@ -176,13 +191,14 @@ export default function Musee() {
     const touche = (e) => {
       if (e.target.closest('input, textarea, [contenteditable]') || e.ctrlKey || e.metaKey || e.altKey) return;
       if (e.key === 't' || e.key === 'T') {
+        if (tabletteAnimee.current) return;
         setOeuvreOuverte(null);
-        setTablette((t) => !t);
+        basculerTablette();
       }
     };
     window.addEventListener('keydown', touche);
     return () => window.removeEventListener('keydown', touche);
-  }, [introVue, finVisite]);
+  }, [introVue, finVisite, basculerTablette]);
 
   // avecTransition = false : la scène 3D a déjà joué sa propre transition (porte, marqueur au sol).
   function changerSection(vers, avecTransition = true) {
@@ -215,7 +231,7 @@ export default function Musee() {
             onClick={() => {
               EFFACEMENTS[aEffacer].faire();
               setConfirmer(false);
-              setTablette(false);
+              fermerTablette();
             }}
           >
             {EFFACEMENTS[aEffacer].bouton}
@@ -269,8 +285,8 @@ export default function Musee() {
             type="button"
             className={boutonBarre}
             onClick={() => {
+              if (!basculerTablette()) return;
               fermerOeuvre();
-              setTablette((t) => !t);
             }}
             aria-pressed={tablette}
             aria-keyshortcuts="T"
@@ -373,15 +389,16 @@ export default function Musee() {
         dansLaScene={cartelSeul}
         onFermer={fermerOeuvre}
         onOuvrirTablette={() => {
+          if (!ouvrirTablette()) return;
           fermerOeuvre();
-          setTablette(true);
         }}
       />
       <Tablette
         ouverte={tablette}
         onFermer={fermerTablette}
+        onAnimationFin={finAnimationTablette}
         onAller={(i) => {
-          setTablette(false);
+          if (!fermerTablette()) return;
           changerSection(i);
         }}
       />

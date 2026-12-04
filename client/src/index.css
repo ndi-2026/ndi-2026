@@ -237,6 +237,93 @@
 }
 
 /* Animations du musée (toutes coupées par « réduire les effets » ou prefers-reduced-motion). */
+@keyframes tablette-sortie {
+  from {
+    opacity: 0.2;
+    transform: translateY(28vh) rotateX(24deg) scale(0.86);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) rotateX(0) scale(1);
+  }
+}
+@keyframes tablette-rangement {
+  from {
+    opacity: 0.2;
+    transform: translateY(28vh) rotateX(24deg) scale(0.86);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) rotateX(0) scale(1);
+  }
+}
+.tablette-plein-ecran {
+  perspective: 1200px;
+}
+.tablette-plein-ecran--animation {
+  transform-origin: bottom center;
+  animation: tablette-sortie 650ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.tablette-plein-ecran--rangement {
+  transform-origin: bottom center;
+  animation: tablette-rangement 650ms cubic-bezier(0.2, 0.8, 0.2, 1) reverse both;
+}
+.machine-rouleau {
+  perspective: clamp(22rem, 45svh, 34rem);
+  perspective-origin: center;
+}
+.machine-rouleau__cylindre {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+.machine-rouleau__cylindre--rotation {
+  animation: machine-cylindre-tourne var(--duree-rotation, 520ms) linear infinite;
+}
+.machine-rouleau__face {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  display: flex;
+  width: 100%;
+  height: clamp(3.3rem, 15.7svh, 9.1rem);
+  align-items: center;
+  justify-content: center;
+  border-top: 1px solid rgb(43 29 19 / 0.14);
+  border-bottom: 1px solid rgb(43 29 19 / 0.2);
+  background: linear-gradient(
+    90deg,
+    rgb(43 29 19 / 0.12),
+    #ebe7de 16%,
+    #f5f2ea 50%,
+    #ebe7de 84%,
+    rgb(43 29 19 / 0.12)
+  );
+  box-shadow: inset 0 3px 8px rgb(43 29 19 / 0.12), inset 0 -3px 8px rgb(43 29 19 / 0.1);
+  backface-visibility: hidden;
+  transform: translateY(-50%) rotateX(var(--angle-face)) translateZ(var(--rayon-rouleau));
+}
+.machine-rouleau__reflet {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    rgb(43 29 19 / 0.24),
+    transparent 24%,
+    transparent 76%,
+    rgb(43 29 19 / 0.24)
+  );
+  box-shadow: inset 0 0 14px rgb(43 29 19 / 0.24);
+}
+@keyframes machine-cylindre-tourne {
+  from {
+    transform: rotateX(0deg);
+  }
+  to {
+    transform: rotateX(360deg);
+  }
+}
 @keyframes clignote {
   0%,
   49% {

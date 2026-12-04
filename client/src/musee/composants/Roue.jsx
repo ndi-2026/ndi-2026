@@ -66,6 +66,7 @@ export default function Roue({ compact = false, croupier = false, className }) {
   const jury = useMusee((s) => s.jury);
   const reduire = useMusee((s) => s.reduireEffets);
   const cartes = useMusee((s) => s.cartes);
+  const tirageEnAttente = useMusee((s) => s.enAttente != null);
   const [rotation, setRotation] = useState(0);
   const [enCours, setEnCours] = useState(false);
   const [carte, setCarte] = useState(null);
@@ -80,8 +81,8 @@ export default function Roue({ compact = false, croupier = false, className }) {
   const complete = SECTEURS.length === 0;
 
   const duree = reduire ? 300 : 4200;
-  const peutJouer = !enCours && !complete && (jury || jetons > 0);
-  const vide = !jury && jetons <= 0 && !enCours && !complete;
+  const peutJouer = !enCours && !tirageEnAttente && !complete && (jury || jetons > 0);
+  const vide = !jury && jetons <= 0 && !enCours && !tirageEnAttente && !complete;
 
   function tourner() {
     const res = actions.tournerRoue();
@@ -243,9 +244,11 @@ export default function Roue({ compact = false, croupier = false, className }) {
             ? 'Collection complète'
             : enCours
               ? 'Rien ne va plus…'
-              : jury
-                ? 'Lancer la roue'
-                : 'Lancer · 1 jeton'}
+              : tirageEnAttente
+                ? 'Une carte arrive…'
+                : jury
+                  ? 'Lancer la roue'
+                  : 'Lancer · 1 jeton'}
         </Button>
 
         {/* Probabilités fixes ; une rareté épuisée est barrée (elle n'est plus sur la roue).

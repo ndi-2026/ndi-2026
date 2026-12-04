@@ -1,12 +1,12 @@
 // Écran titre : le site s'ouvre comme un jeu, sur un vieux moniteur cathodique. Pas de landing à faire défiler.
 // Démarrage façon PC de 2006 (une fois par session) → « Appuyez sur Entrée » → menu au clavier ou à la souris.
-// Menu : Entrer dans le musée (une seule sauvegarde), La roue (accès direct), Options (effets, son, mode jury), À propos, Crédits.
+// Menu : Entrer dans le musée (une seule sauvegarde), Jeux (accès direct), Options (effets, son, mode jury), À propos, Crédits.
 // Tout tient dans l'écran ; « réduire les effets » coupe l'allumage, le scintillement et le balayage.
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 import { equipe } from '@/data/equipe.js';
-import Roue from '@/musee/composants/Roue.jsx';
+import Jeux from '@/musee/composants/Jeux.jsx';
 import Chat from '@/musee/mascotte/Chat.jsx';
 import { annonceCroupier } from '@/musee/mascotte/mascotteApi.js';
 import Robot from '@/musee/mascotte/Robot.jsx';
@@ -174,7 +174,7 @@ export default function Home() {
   }, []);
 
   // Une seule sauvegarde : « Entrer dans le musée » reprend la visite là où elle en est.
-  // « La roue » ouvre la salle de jeu directement dans l'écran (mêmes jetons et cartes que dans le musée).
+  // « Jeux » ouvre les jeux directement dans l'écran (mêmes jetons et cartes que dans le musée).
   // Le mode jury est dans Options ; on recommence depuis le menu Options du jeu.
   const entrees = [
     {
@@ -183,8 +183,8 @@ export default function Home() {
       faire: () => navigate(jury ? '/musee?jury=1' : '/musee'),
     },
     {
-      id: 'roue',
-      label: 'La roue',
+      id: 'jeux',
+      label: 'Jeux',
       detail: `${cartes.length}/${oeuvres.length} cartes`,
       faire: () => {
         annonceCroupier('arrivee'); // l'accueil du croupier (LLM, ou réplique écrite)
@@ -334,7 +334,7 @@ export default function Home() {
                             Salle de jeu
                           </p>
                           <h2 className="m-0 font-pixel text-[max(20px,5.5cqmin)] leading-none font-normal uppercase">
-                            La roue
+                            Jeux
                           </h2>
                         </div>
                         <div className="flex items-center gap-5 font-pixel text-[max(15px,3.8cqmin)] uppercase">
@@ -355,7 +355,7 @@ export default function Home() {
                         <Chat croupier className="min-h-0 min-w-0 max-md:order-2" />
                         <div className="flex min-h-0 min-w-0 flex-col max-md:order-1">
                           <Ajuste>
-                            <Roue compact croupier className="w-[26rem]" />
+                            <Jeux compact croupier className="w-[26rem]" />
                           </Ajuste>
                         </div>
                       </div>

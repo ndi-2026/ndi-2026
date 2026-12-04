@@ -4,9 +4,12 @@
 //
 //   const jetons = useMusee((s) => s.jetons);
 //   actions.tournerRoue();             // dépense un jeton, renvoie le résultat
+//   actions.tirerMachine();            // même tirage et coût pour la machine à sous
+//   actions.miserBlackjack();          // dépense la mise avant la donne
+//   actions.recompenserBlackjack();    // tire une carte après une victoire, sans second coût
 //   onEvenement('carte-gagnee', fn);   // la mascotte et la vue 2D écoutent
 import { useSyncExternalStore } from 'react';
-import donnees from './data/musee.json';
+import donnees from './data/musee.json' with { type: 'json' };
 import { recharger, tourDeRoue } from './regles.js';
 
 // v2 : ids des œuvres devenus des numéros (les sauvegardes v1 sont abandonnées).
@@ -50,18 +53,18 @@ function etatInitial() {
     introVue: false,
     sectionMax: 0, // plus loin atteint dans le couloir (pour le plan)
     vues: [], // œuvres regardées de près
-    tours: 0, // tours de roue joués
+    tours: 0, // tours de roue joués (pas les machines à sous)
     jetonsDepenses: 0,
     debutVisite: null, // date d'entrée dans le couloir
     finVisite: null, // date de sortie (null = visite en cours)
     jury: false,
     chat: [], // historique du chat avec Unit-46 : { de: 'unit46' | 'visiteur', texte, date, role? }
-    enAttente: null, // œuvre tirée dont la roue tourne encore (jeton déjà dépensé)
+    enAttente: null, // œuvre tirée dont l'animation est en cours (jeton déjà dépensé)
   };
 }
 
 let etat = { ...etatInitial(), ...lire(), sectionIndex: 0, jury: juryDansUrl() };
-// Page fermée pendant que la roue tournait : le jeton est parti, la carte est donnée quand même.
+// Page fermée pendant une animation : le jeton est parti, la carte est donnée quand même.
 if (etat.enAttente != null) {
   if (!etat.cartes.includes(etat.enAttente)) etat.cartes = [...etat.cartes, etat.enAttente];
   etat.enAttente = null;
@@ -87,6 +90,25 @@ export function onEvenement(type, f) {
   return () => ecouteurs.get(type).delete(f);
 }
 
+function tirerRecompense(compterTourDeRoue, debiterJeton = true) {
+  actions.recharger();
+  if (etat.enAttente != null) return null;
+  if (debiterJeton && !etat.jury && etat.jetons <= 0) return null;
+  const res = tourDeRoue(donnees.oeuvres, etat.cartes, roue.probabilites);
+  if (res.oeuvre) {
+    const attente = { enAttente: res.oeuvre.id };
+    if (compterTourDeRoue) attente.tours = etat.tours + 1;
+    if (debiterJeton && !etat.jury) {
+      attente.jetons = etat.jetons - 1;
+      attente.depuis = etat.jetons >= roue.jetonsMax ? Date.now() : etat.depuis;
+      attente.jetonsDepenses = etat.jetonsDepenses + 1;
+    }
+    changer(attente);
+  }
+  emettre('tirage', res);
+  return res;
+}
+
 export function getEtat() {
   return etat;
 }
@@ -109,30 +131,37 @@ export const actions = {
   },
 
   // Dépense un jeton (sauf mode jury) et tire une carte (jamais un doublon).
-  // Renvoie { rarete, oeuvre } ; oeuvre = null si tout est déjà obtenu (aucun jeton dépensé).
-  // Le résultat est calculé AVANT l'animation : la roue s'arrête ensuite sur `rarete`,
-  // puis appelle actions.validerTirage(resultat) pour débloquer la carte.
+  // L'animation du jeu appelle actions.validerTirage(resultat) à la fin pour débloquer la carte.
   tournerRoue() {
+    return tirerRecompense(true);
+  },
+
+  tirerMachine() {
+    return tirerRecompense(false);
+  },
+
+  miserBlackjack() {
     actions.recharger();
-    if (!etat.jury && etat.jetons <= 0) return null;
-    const res = tourDeRoue(donnees.oeuvres, etat.cartes, roue.probabilites);
-    if (res.oeuvre) {
-      const plein = etat.jetons >= roue.jetonsMax;
-      // Le chrono de recharge démarre quand on passe sous le plafond.
-      changer(
-        etat.jury
-          ? { tours: etat.tours + 1, enAttente: res.oeuvre.id }
-          : {
-              jetons: etat.jetons - 1,
-              depuis: plein ? Date.now() : etat.depuis,
-              tours: etat.tours + 1,
-              jetonsDepenses: etat.jetonsDepenses + 1,
-              enAttente: res.oeuvre.id,
-            },
-      );
-    }
-    emettre('tirage', res);
-    return res;
+    if (etat.enAttente != null) return false;
+    if (etat.jury) return true;
+    if (etat.jetons <= 0) return false;
+    changer({
+      jetons: etat.jetons - 1,
+      depuis: etat.jetons >= roue.jetonsMax ? Date.now() : etat.depuis,
+      jetonsDepenses: etat.jetonsDepenses + 1,
+    });
+    return true;
+  },
+
+  rembourserBlackjack() {
+    if (etat.jury) return;
+    actions.recharger();
+    const jetons = Math.min(roue.jetonsMax, etat.jetons + 1);
+    changer({ jetons, jetonsDepenses: Math.max(0, etat.jetonsDepenses - 1) });
+  },
+
+  recompenserBlackjack() {
+    return tirerRecompense(false, false);
   },
 
   validerTirage(res) {

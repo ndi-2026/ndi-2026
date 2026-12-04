@@ -13,6 +13,7 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { annonceCroupier, repliqueCroupier, useStatutMascotte } from '../mascotte/mascotteApi.js';
 import Robot from '../mascotte/Robot.jsx';
+import { jouer } from '../son/effets.js';
 import { croupierEnerve, LIBELLES_RARETE, MYTHIQUE, RARETES, TOUTES_RARETES } from '../regles.js';
 import { actions, oeuvres, probabilitesRoue, reglesRoue, useMusee } from '../store.js';
 import CartePopup from './CartePopup.jsx';
@@ -60,6 +61,35 @@ function PileJetons({ n, jury }) {
   );
 }
 
+// Ralentissement de la roue (cubic-bezier CSS de la rotation).
+const COURBE = [0.12, 0.8, 0.18, 1];
+
+// Instants (s) où un clou (24, tous les 15°) passe sous l'index pendant un tour : on inverse la courbe pour savoir
+// quand la roue franchit chaque multiple de 15°. Les tics sont programmés d'avance sur l'horloge audio : ils
+// ralentissent avec la roue et tombent juste, même quand le navigateur affiche peu d'images par seconde.
+function instantsDesClous(depart, arrivee, duree) {
+  const [x1, y1, x2, y2] = COURBE;
+  const bezier = (s, a, b) => 3 * a * s * (1 - s) ** 2 + 3 * b * s * s * (1 - s) + s ** 3;
+  const instants = [];
+  let dernier = -1;
+  for (let clou = Math.floor(depart / 15) + 1; clou * 15 <= arrivee; clou++) {
+    const avancee = (clou * 15 - depart) / (arrivee - depart);
+    let bas = 0;
+    let haut = 1;
+    for (let i = 0; i < 24; i++) {
+      const milieu = (bas + haut) / 2;
+      if (bezier(milieu, y1, y2) < avancee) bas = milieu;
+      else haut = milieu;
+    }
+    const t = bezier((bas + haut) / 2, x1, x2) * duree;
+    if (t - dernier >= 0.03) {
+      instants.push(t); // au plus un tic toutes les 30 ms : au début, la roue file trop vite pour les entendre tous
+      dernier = t;
+    }
+  }
+  return instants;
+}
+
 export default function Roue({ compact = false, croupier = false, className }) {
   const { ecrit } = useStatutMascotte();
   const jetons = useMusee((s) => s.jetons);
@@ -96,8 +126,10 @@ export default function Roue({ compact = false, croupier = false, className }) {
     const cible = s.debut + (s.fin - s.debut) * (0.2 + Math.random() * 0.6);
     const tours = reduire ? 1 : 7;
     const base = rotation - (rotation % 360);
+    const arrivee = base + tours * 360 + (360 - cible);
+    instantsDesClous(rotation, arrivee, duree / 1000).forEach((t) => jouer('tic', t));
     setCartesDessin(cartes);
-    setRotation(base + tours * 360 + (360 - cible));
+    setRotation(arrivee);
     setEnCours(true);
     annonceCroupier('tour'); // « Rien ne va plus » du LLM, ou réplique écrite s'il tarde
     // Pas lié au montage du composant : si on range la tablette en plein tour, la carte est quand même gagnée.
@@ -122,6 +154,7 @@ export default function Roue({ compact = false, croupier = false, className }) {
         <Robot
           croupier
           vivant
+          cliquable
           enervee={croupierEnerve(cartes, oeuvres)}
           parle={ecrit > 0}
           anime={!reduire}
@@ -173,7 +206,7 @@ export default function Roue({ compact = false, croupier = false, className }) {
             className="size-full drop-shadow-[0_10px_18px_rgba(0,0,0,0.55)]"
             style={{
               transform: `rotate(${rotation}deg)`,
-              transition: enCours ? `transform ${duree}ms cubic-bezier(0.12, 0.8, 0.18, 1)` : 'none',
+              transition: enCours ? `transform ${duree}ms cubic-bezier(${COURBE})` : 'none',
             }}
             role="img"
             aria-label={
@@ -254,6 +287,7 @@ export default function Roue({ compact = false, croupier = false, className }) {
 
         <Button
           size="lg"
+          data-son="aucun"
           onClick={tourner}
           disabled={!peutJouer}
           className="min-w-52 rounded-full border border-[#6b5220] bg-[#ebe7de] font-mono tracking-wide text-[#0f0f0e] transition-[transform,background-color] duration-150 hover:-translate-y-px hover:bg-white active:translate-y-0 active:scale-95"

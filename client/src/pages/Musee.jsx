@@ -21,6 +21,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { cn } from '@/lib/utils';
 import Bilan from '@/musee/composants/Bilan.jsx';
 import Couloir2D from '@/musee/composants/Couloir2D.jsx';
@@ -32,6 +33,9 @@ import Tablette from '@/musee/composants/Tablette.jsx';
 import VueOeuvre from '@/musee/composants/VueOeuvre.jsx';
 import Chat from '@/musee/mascotte/Chat.jsx';
 import Mascotte from '@/musee/mascotte/Mascotte.jsx';
+import { useAmbiance, useMusique } from '@/musee/son/musique.js';
+import { ambianceDeSalle, musiqueDeSalle } from '@/musee/son/pistes.js';
+import ReglagesSon from '@/musee/son/ReglagesSon.jsx';
 import { actions, nbCartes, oeuvres, oeuvresDeSection, sections, toutDebloque, useMusee } from '@/musee/store.js';
 
 // Le couloir 3D (three.js, ~1 Mo) n'est chargé qu'à l'entrée dans le couloir.
@@ -139,7 +143,7 @@ const boutonBarre =
   'inline-flex h-8 items-center gap-2 px-2.5 font-mono text-xs tracking-[0.1em] whitespace-nowrap uppercase hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-white aria-pressed:bg-white/15';
 
 export default function Musee() {
-  const { sectionIndex, cartes, reduireEffets, son, jury, introVue, finVisite } = useMusee();
+  const { sectionIndex, cartes, reduireEffets, sonActif, jury, introVue, finVisite } = useMusee();
   const section = sections[sectionIndex];
   const navigate = useNavigate();
   // Derrière la dernière porte : la salle de Fable Cronos (2D pour l'instant).
@@ -164,6 +168,13 @@ export default function Musee() {
       />
     </Suspense>
   );
+  // Musique : celle de la salle dans le couloir (la cinématique garde celle de la dernière), l'accueil sinon ;
+  // les oiseaux de la salle V par-dessus.
+  const dansLeCouloir = introVue && !finVisite && !cinematique;
+  useMusique(
+    cinematique ? musiqueDeSalle(sections.length - 1) : dansLeCouloir ? musiqueDeSalle(sectionIndex) : 'accueil',
+  );
+  useAmbiance(dansLeCouloir ? ambianceDeSalle(sectionIndex) : null);
   const [oeuvreOuverte, setOeuvreOuverte] = useState(null);
   // true : la caméra 3D s'est approchée du tableau, le cartel s'affiche seul à côté.
   const [cartelSeul, setCartelSeul] = useState(false);
@@ -292,7 +303,7 @@ export default function Musee() {
 
       {/* Barre du haut */}
       <header className="relative z-20 flex h-12 shrink-0 items-center gap-2 border-b border-white/10 bg-[#0c0c0b] px-3">
-        <Link to="/" className={cn(boutonBarre, 'text-current no-underline hover:no-underline')}>
+        <Link to="/" data-son="retour" className={cn(boutonBarre, 'text-current no-underline hover:no-underline')}>
           ← Quitter
         </Link>
         <span className="mx-1 h-5 w-px bg-white/15" aria-hidden />
@@ -320,6 +331,7 @@ export default function Musee() {
           <button
             type="button"
             className={boutonBarre}
+            data-son="aucun"
             onClick={() => {
               if (!basculerTablette()) return;
               fermerOeuvre();
@@ -329,15 +341,14 @@ export default function Musee() {
           >
             Tablette <kbd className="border border-white/30 px-1 text-[11px] opacity-80">T</kbd>
           </button>
-          <button
-            type="button"
-            className={boutonBarre}
-            onClick={actions.basculerSon}
-            aria-pressed={son}
-            title="Le son arrive bientôt"
-          >
-            Son {son ? 'on' : 'off'}
-          </button>
+          <Popover>
+            <PopoverTrigger className={boutonBarre} aria-label={`Son ${sonActif ? 'activé' : 'coupé'} : réglages`}>
+              Son {sonActif ? 'on' : 'off'}
+            </PopoverTrigger>
+            <PopoverContent align="end" className="theme-nuit w-64 rounded-none border-white/15 bg-[#0c0c0b] p-4">
+              <ReglagesSon />
+            </PopoverContent>
+          </Popover>
           <DropdownMenu>
             <DropdownMenuTrigger className={boutonBarre}>Options</DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="theme-nuit w-64 rounded-none">

@@ -93,7 +93,7 @@ export default function Bilan({ onRecommencer }) {
         <section className="grid gap-8">
           <p className="etiquette m-0 opacity-60">Fin de la visite</p>
           <div className="flex items-start gap-5">
-            <Robot alerte={1} parle={!fini} anime={!reduire} className="w-24 shrink-0 text-[#ebe7de]" />
+            <Robot cliquable alerte={1} parle={!fini} anime={!reduire} className="w-24 shrink-0 text-[#ebe7de]" />
             <p className="titre-serif m-0 text-3xl leading-snug text-balance sm:text-4xl" aria-live="polite">
               {texte}
               {!fini && <span className="ml-1 inline-block h-7 w-2 translate-y-1 bg-current" aria-hidden />}

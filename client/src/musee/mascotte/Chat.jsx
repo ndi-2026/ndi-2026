@@ -106,6 +106,7 @@ export default function Chat({
         {!sansRobot && (
           <div className={cn('shrink-0', portrait && 'flex justify-center border-b-2 border-[#ebe7de]/50')}>
             <Robot
+              cliquable={portrait}
               croupier={croupier}
               enervee={croupier ? enerve : undefined}
               alerte={alerte}

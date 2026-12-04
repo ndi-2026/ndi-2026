@@ -119,6 +119,7 @@ test(
   async () => {
     const visite = await fetch(`${base}/musee?jury=1`);
     assert.equal(visite.status, 200);
+    assert.equal((await fetch(`${base}/jury`)).status, 200);
     assert.equal((await fetch(`${base}/histoire-jury`)).status, 200);
 
     const fichier404 = await fetch(`${base}/404.html`);

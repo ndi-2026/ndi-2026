@@ -1,6 +1,6 @@
 // Le jeu : accueil (intro + billet) → couloir (la salle de jeu est sur l'écran titre, avant) → œuvres / tablette → sortie (bilan).
 // Plein écran, sans header ni footer du site. Mode jury : /musee?jury=1 (jetons illimités).
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import {
@@ -33,10 +33,21 @@ import Tablette from '@/musee/composants/Tablette.jsx';
 import VueOeuvre from '@/musee/composants/VueOeuvre.jsx';
 import Chat from '@/musee/mascotte/Chat.jsx';
 import Mascotte from '@/musee/mascotte/Mascotte.jsx';
+import { imageDosFinal } from '@/musee/composants/dosCarteFinale.js';
 import { useAmbiance, useMusique } from '@/musee/son/musique.js';
 import { ambianceDeSalle, musiqueDeSalle } from '@/musee/son/pistes.js';
 import ReglagesSon from '@/musee/son/ReglagesSon.jsx';
-import { actions, nbCartes, oeuvres, oeuvresDeSection, sections, toutDebloque, useMusee } from '@/musee/store.js';
+import {
+  actions,
+  nbCartes,
+  oeuvreFinale,
+  oeuvres,
+  oeuvresDeSection,
+  sections,
+  seuilFin,
+  toutDebloque,
+  useMusee,
+} from '@/musee/store.js';
 
 // Le couloir 3D (three.js, ~1 Mo) n'est chargé qu'à l'entrée dans le couloir.
 const Couloir3D = lazy(() => import('@/musee/composants/Couloir3D.jsx'));
@@ -146,7 +157,9 @@ export default function Musee() {
   const { sectionIndex, cartes, reduireEffets, sonActif, jury, introVue, finVisite } = useMusee();
   const section = sections[sectionIndex];
   const navigate = useNavigate();
-  // Derrière la dernière porte : la salle de Fable Cronos (2D pour l'instant).
+  // Derrière la dernière porte : la salle de Fable Cronos. En 3D, on y entre (scène 2046-2046, la carte
+  // sur un pupitre) ; la vue de près de la carte (SalleFinale) s'ouvre au clic. Sans WebGL : la vue seule.
+  const [dansSalleFinale, setDansSalleFinale] = useState(false);
   const [salleFinale, setSalleFinale] = useState(false);
   // Cinématique de fin en cours : { test } (test = lancée par le raccourci, la fin n'est pas enregistrée).
   const [cinematique, setCinematique] = useState(() => (finDemandeeDansUrl() ? { test: true } : null));
@@ -155,6 +168,7 @@ export default function Musee() {
       if (effacer) actions.recommencer();
       setCinematique(null);
       setSalleFinale(false);
+      setDansSalleFinale(false);
       navigate('/');
     },
     [navigate],
@@ -179,9 +193,21 @@ export default function Musee() {
   // true : la caméra 3D s'est approchée du tableau, le cartel s'affiche seul à côté.
   const [cartelSeul, setCartelSeul] = useState(false);
   const choisirOeuvre = useCallback((o, options) => {
+    // La carte du pupitre (salle IX) s'ouvre dans sa propre vue : dos et compteur, ou carte puis fin.
+    if (oeuvreFinale && o.id === oeuvreFinale.id) return setSalleFinale(true);
     setCartelSeul(COULOIR_3D && !options?.sansCamera);
     setOeuvreOuverte(o);
   }, []);
+  // Salle IX en 3D : la carte posée sur le pupitre. Non obtenue, on n'en montre que le dos et le compteur.
+  const obtenueFinale = oeuvreFinale ? cartes.includes(oeuvreFinale.id) : false;
+  const nbCollection = nbCartes(cartes);
+  const oeuvresSalle = useMemo(() => {
+    if (!dansSalleFinale) return oeuvresDeSection(section.id);
+    if (!oeuvreFinale) return [];
+    if (obtenueFinale) return [oeuvreFinale];
+    const dos = imageDosFinal({ numero: oeuvreFinale.id, nb: nbCollection, seuil: seuilFin });
+    return [{ ...oeuvreFinale, titre: 'Carte mythique', image: dos }];
+  }, [dansSalleFinale, section.id, obtenueFinale, nbCollection]);
   // Couloir 3D : écran de chargement jusqu'à ce que la première salle soit dessinée.
   const [scenePrete, setScenePrete] = useState(!COULOIR_3D);
   const onPret = useCallback(() => setScenePrete(true), []);
@@ -195,6 +221,10 @@ export default function Musee() {
   useEffect(() => {
     actions.revenirAuDebut();
   }, []);
+  // Salle IX : on en sort dès que la salle du site change par un autre chemin (recommencer, fin de visite…).
+  useEffect(() => {
+    if (sectionIndex !== sections.length - 1 || finVisite) setDansSalleFinale(false);
+  }, [sectionIndex, finVisite]);
   const [tablette, setTablette] = useState(false);
   const tabletteAnimee = useRef(false);
   const [transition, setTransition] = useState(null);
@@ -228,8 +258,10 @@ export default function Musee() {
       ? 'Accueil · Musée 2046'
       : finVisite
         ? 'Fin de visite · Musée 2046'
-        : `Salle ${section.numero} · Musée 2046`;
-  }, [section.numero, finVisite, introVue]);
+        : dansSalleFinale
+          ? 'Salle IX · Musée 2046'
+          : `Salle ${section.numero} · Musée 2046`;
+  }, [section.numero, finVisite, introVue, dansSalleFinale]);
 
   // Raccourci T : sortir/ranger la tablette (sauf en train d'écrire ou hors du couloir).
   useEffect(() => {
@@ -309,9 +341,11 @@ export default function Musee() {
         <span className="mx-1 h-5 w-px bg-white/15" aria-hidden />
         <div className="flex min-w-0 items-baseline gap-3">
           <h1 className="m-0 font-mono text-[13px] font-medium tracking-[0.14em] whitespace-nowrap uppercase">
-            Salle {section.numero} · {section.periode}
+            {dansSalleFinale ? 'Salle IX · 2046' : `Salle ${section.numero} · ${section.periode}`}
           </h1>
-          <span className="hidden truncate font-serif text-[15px] italic opacity-70 lg:inline">{section.nom}</span>
+          {!dansSalleFinale && (
+            <span className="hidden truncate font-serif text-[15px] italic opacity-70 lg:inline">{section.nom}</span>
+          )}
         </div>
         <ol className="m-0 mx-4 hidden flex-1 items-center gap-1 p-0 xl:flex" aria-label="Progression dans le couloir">
           {sections.map((s, i) => (
@@ -401,18 +435,23 @@ export default function Musee() {
             <Suspense fallback={<div className="flex-1 bg-[#0c0c0b]" aria-busy="true" />}>
               <Couloir3D
                 section={section}
-                oeuvres={oeuvresDeSection(section.id)}
+                oeuvres={oeuvresSalle}
                 cartes={cartes}
                 reduireEffets={reduireEffets}
-                oeuvreOuverte={oeuvreOuverte}
+                oeuvreOuverte={oeuvreOuverte ?? (salleFinale ? oeuvreFinale : null)}
                 onPret={onPret}
                 onChoisirOeuvre={choisirOeuvre}
-                onSuivante={() =>
-                  sectionIndex === sections.length - 1 ? setSalleFinale(true) : changerSection(sectionIndex + 1, false)
+                onSuivante={() => {
+                  if (dansSalleFinale) return;
+                  if (sectionIndex === sections.length - 1) setDansSalleFinale(true);
+                  else changerSection(sectionIndex + 1, false);
+                }}
+                onPrecedente={() =>
+                  dansSalleFinale ? setDansSalleFinale(false) : changerSection(sectionIndex - 1, false)
                 }
-                onPrecedente={() => changerSection(sectionIndex - 1, false)}
                 estPremiere={sectionIndex === 0}
                 estDerniere={sectionIndex === sections.length - 1}
+                salleFinale={dansSalleFinale}
               />
             </Suspense>
           ) : (
@@ -451,15 +490,22 @@ export default function Musee() {
         onAnimationFin={finAnimationTablette}
         onAller={(i) => {
           if (!fermerTablette()) return;
+          if (dansSalleFinale) {
+            // Depuis la salle IX : retour dans le couloir, avec la transition du site.
+            setDansSalleFinale(false);
+            if (i === sectionIndex) return;
+          }
           changerSection(i);
         }}
       />
       {transition && <Transition {...transition} reduire={reduireEffets} onFin={finTransition} />}
       <SalleFinale
         ouverte={salleFinale}
+        dansLaScene={COULOIR_3D}
         onRetour={() => setSalleFinale(false)}
         onSortir={() => {
           setSalleFinale(false);
+          setDansSalleFinale(false);
           actions.sortir();
         }}
         onFin={() => {

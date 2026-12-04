@@ -4,6 +4,11 @@
 //   { "2": [ { "mur": "gauche", "z": 0.5 }, { "mur": "droite", "z": 0.5 } ], "3": [...], "4": [...] }
 // - mur : "gauche" | "droite"
 // - z   : de 0 (début de la zone d'exposition, côté entrée) à 1 (fin, côté porte)
+// Ou, pour poser une carte ailleurs que sur un mur (pupitre, socle…) :
+//   { "mur": "libre", "position": [x, y, z], "rotation": [rx, ry, rz], "recul": 2.6 }
+// - position : centre du cadre en mètres, repère du couloir (sol en y = 0, entrée vers +z)
+// - rotation : angles d'Euler en radians (facultatif, défaut [0, 0, 0] : face à l'entrée)
+// - recul    : distance de la caméra quand on clique sur la carte (facultatif, défaut 2.6)
 // Une scène peut prévoir de 1 à 6 cartes. Sans placement.json, ou sans entrée pour ce nombre
 // de cartes : dispositions par défaut ci-dessous.
 // Les cartes sont rangées dans les emplacements par année, puis par id.
@@ -47,14 +52,24 @@ function dispositionAutomatique(n) {
   }));
 }
 
+const vecteur = (v) => Array.isArray(v) && v.length === 3 && v.every((x) => typeof x === 'number');
+
+function emplacementValide(e) {
+  if (e?.mur === 'libre') {
+    return vecteur(e.position) && (e.rotation === undefined || vecteur(e.rotation))
+      && (e.recul === undefined || (typeof e.recul === 'number' && e.recul > 0));
+  }
+  return MURS.includes(e?.mur) && typeof e.z === 'number' && e.z >= 0 && e.z <= 1;
+}
+
 function dispositionValide(dispo, n) {
-  return Array.isArray(dispo) && dispo.length === n
-    && dispo.every((e) => MURS.includes(e?.mur) && typeof e.z === 'number' && e.z >= 0 && e.z <= 1);
+  return Array.isArray(dispo) && dispo.length === n && dispo.every(emplacementValide);
 }
 
 /**
  * Associe chaque carte de la section à un emplacement.
- * Renvoie [{ carte, mur, z }] ; ne lève jamais d'erreur (avertissement en console si besoin).
+ * Renvoie [{ carte, mur, z }] (ou [{ carte, mur: 'libre', position, rotation, recul }]) ;
+ * ne lève jamais d'erreur (avertissement en console si besoin).
  */
 export function placerCartes(sectionId, cartes) {
   const triees = [...cartes].sort((a, b) =>
@@ -76,5 +91,11 @@ export function placerCartes(sectionId, cartes) {
     console.warn(`[placement] ${sectionId} : ${n} cartes (prévu : ${NOMBRE_MIN} à ${NOMBRE_MAX}), disposition automatique utilisée`);
     dispo = dispositionAutomatique(n);
   }
-  return triees.map((carte, i) => ({ carte, mur: dispo[i].mur, z: dispo[i].z }));
+  return triees.map((carte, i) => {
+    const e = dispo[i];
+    if (e.mur === 'libre') {
+      return { carte, mur: 'libre', position: e.position, rotation: e.rotation ?? [0, 0, 0], recul: e.recul ?? 2.6 };
+    }
+    return { carte, mur: e.mur, z: e.z };
+  });
 }

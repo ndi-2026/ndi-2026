@@ -1,0 +1,35 @@
+{
+  "1": [
+    {"mur": "libre", "position": [0, 1.063, -1.383], "rotation": [-1.1508, 0, 0], "recul": 1.5}
+  ],
+  "2": [
+    {"mur": "libre", "position": [0, 1.063, -1.383], "rotation": [-1.1508, 0, 0], "recul": 1.5},
+    {"mur": "gauche", "z": 0.5}
+  ],
+  "3": [
+    {"mur": "libre", "position": [0, 1.063, -1.383], "rotation": [-1.1508, 0, 0], "recul": 1.5},
+    {"mur": "gauche", "z": 0.5},
+    {"mur": "droite", "z": 0.5}
+  ],
+  "4": [
+    {"mur": "libre", "position": [0, 1.063, -1.383], "rotation": [-1.1508, 0, 0], "recul": 1.5},
+    {"mur": "gauche", "z": 0.5},
+    {"mur": "droite", "z": 0.5},
+    {"mur": "gauche", "z": 0}
+  ],
+  "5": [
+    {"mur": "libre", "position": [0, 1.063, -1.383], "rotation": [-1.1508, 0, 0], "recul": 1.5},
+    {"mur": "gauche", "z": 0.5},
+    {"mur": "droite", "z": 0.5},
+    {"mur": "gauche", "z": 0},
+    {"mur": "droite", "z": 0}
+  ],
+  "6": [
+    {"mur": "libre", "position": [0, 1.063, -1.383], "rotation": [-1.1508, 0, 0], "recul": 1.5},
+    {"mur": "gauche", "z": 0.5},
+    {"mur": "droite", "z": 0.5},
+    {"mur": "gauche", "z": 0},
+    {"mur": "droite", "z": 0},
+    {"mur": "gauche", "z": 1}
+  ]
+}

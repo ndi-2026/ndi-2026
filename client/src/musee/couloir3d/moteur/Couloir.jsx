@@ -95,8 +95,10 @@ export default function Couloir({ section, oeuvres, emplacementsVisibles = false
     useScene.getState().setAccueil({ pos: [0, HAUTEUR_YEUX, L / 2 - 0.6], look: [0, HAUTEUR_YEUX - 0.15, -L / 2] });
   }, [L]);
 
-  // Sur le site, la dernière porte mène à la salle IX (Fable Cronos) : toutes les portes s'ouvrent.
-  const suivante = true;
+  // Sur le site, la dernière porte mène à la salle IX (Fable Cronos). Elle reste verrouillée tant que le joueur
+  // n'a pas assez de cartes : le site passe alors le compteur (« 21/28 ») dans rappels.verrouPorte.
+  const verrou = useScene((s) => s.rappels.verrouPorte ?? null);
+  const suivante = !verrou;
   const [survolPorte, porteProps] = useSurvol();
   const [survolRetour, retourProps] = useSurvol();
 
@@ -119,7 +121,7 @@ export default function Couloir({ section, oeuvres, emplacementsVisibles = false
 
       <group position={[0, 0, -L / 2 + 0.02]} {...porteProps}
         onClick={(e) => { e.stopPropagation(); useScene.getState().allerSection(1); }}>
-        <Porte actif={suivante} survol={survolPorte} {...p} />
+        <Porte actif={suivante} survol={survolPorte} compteur={verrou} {...p} />
       </group>
 
       {index > 0 && (

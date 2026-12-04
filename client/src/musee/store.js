@@ -65,6 +65,7 @@ function etatInitial() {
     chat: [], // historique du chat avec Unit-46 : { de: 'unit46' | 'visiteur', texte, date, role? }
     enAttente: null, // œuvre tirée dont l'animation est en cours (jeton déjà dépensé)
     finVue: false, // cinématique de fin (Fable Cronos) déjà jouée : elle ne se rejoue jamais
+    porteAnnoncee: false, // popup « la porte de la salle IX est ouverte » déjà montrée
   };
 }
 
@@ -220,6 +221,7 @@ export const actions = {
 
   // Fin du jeu : la cinématique a été vue jusqu'à l'écran bleu (le musée reste visitable, sans nouvelle chute).
   terminerFin: () => etat.finVue || changer({ finVue: true }),
+  annoncerPorte: () => etat.porteAnnoncee || changer({ porteAnnoncee: true }),
 
   // Options : toute la collection d'un coup (démo, Fable Cronos comprise), ou plus aucune carte (jetons, salles et chat restent).
   debloquerCartes: () => changer({ cartes: donnees.oeuvres.map((o) => o.id), enAttente: null }),

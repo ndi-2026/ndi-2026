@@ -3,7 +3,8 @@
 // d'acier liseré de rouge, et l'Œil (décor) posé au-dessus comme une clé de voûte.
 // Au survol, la jointure s'embrase et les battants s'écartent en leur centre sur une lumière rouge :
 // on entre « chez lui ». Rien de la salle finale n'est montré.
-// Tant qu'il n'y a pas de section suivante (actif = false), la porte reste scellée : « VERROUILLÉ ».
+// Tant qu'il n'y a pas de section suivante (actif = false), la porte reste scellée : « VERROUILLÉ » (avec le
+// compteur de cartes du site s'il est donné : « VERROUILLÉ 21/28 »).
 // Dessinée au sol, face à +z ; le moteur la place contre le mur du fond.
 import { useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
@@ -55,7 +56,7 @@ function Battant({ cote, texture, refBattant }) {
   );
 }
 
-export function Porte({ actif, survol, style: s }) {
+export function Porte({ actif, survol, compteur, style: s }) {
   const gauche = useRef();
   const droite = useRef();
   const jointure = useRef();
@@ -74,9 +75,10 @@ export function Porte({ actif, survol, style: s }) {
     t.needsUpdate = true;
     return t;
   }, [texG]);
-  const plaque = useJetable(() => texteTexture(actif ? 'ACCÈS AUTORISÉ ▸' : 'VERROUILLÉ', {
-    largeur: 384, hauteur: 80, couleur: s.couleurRougeVif, fond: '#0b0b0f', police: '700 30px monospace',
-  }), [actif, s.couleurRougeVif]);
+  // Verrouillée avec un compteur (site) : « VERROUILLÉ 21/28 ».
+  const plaque = useJetable(() => texteTexture(actif ? 'ACCÈS AUTORISÉ ▸' : compteur ? `VERROUILLÉ ${compteur}` : 'VERROUILLÉ', {
+    largeur: 384, hauteur: 80, couleur: s.couleurRougeVif, fond: '#0b0b0f', police: compteur ? '700 26px monospace' : '700 30px monospace',
+  }), [actif, compteur, s.couleurRougeVif]);
 
   useFrame(({ clock }, dt) => {
     const cible = actif && survol ? 1 : 0;

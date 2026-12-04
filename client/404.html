@@ -73,6 +73,20 @@
             align-items: center;
         }
 
+        /* Halo lumineux ambiant qui se déplace lentement sur l'écran */
+        .crt-screen::before {
+            content: "";
+            position: absolute;
+            inset: -30%;
+            background:
+                radial-gradient(circle at 30% 35%, rgba(124, 82, 149, 0.22) 0%, transparent 45%),
+                radial-gradient(circle at 70% 65%, rgba(42, 157, 143, 0.16) 0%, transparent 50%),
+                radial-gradient(circle at 50% 50%, rgba(232, 228, 217, 0.08) 0%, transparent 60%);
+            pointer-events: none;
+            z-index: 1;
+            animation: crtAmbientGlow 11s ease-in-out infinite alternate;
+        }
+
         /* Effet scanlines CRT */
         .crt-screen::after {
             content: "";
@@ -87,6 +101,47 @@
             );
             pointer-events: none;
             z-index: 10;
+        }
+
+        /* Ligne de balayage lumineuse verticale qui descend doucement (effet moniteur CRT) */
+        .crt-sweep {
+            position: absolute;
+            left: 0;
+            right: 0;
+            height: 120px;
+            background: linear-gradient(
+                to bottom,
+                rgba(232, 228, 217, 0) 0%,
+                rgba(232, 228, 217, 0.04) 50%,
+                rgba(232, 228, 217, 0) 100%
+            );
+            pointer-events: none;
+            z-index: 9;
+            animation: crtSweepLine 7s linear infinite;
+        }
+
+        @keyframes crtAmbientGlow {
+            0% {
+                transform: translate(-6%, -5%) scale(1);
+                opacity: 0.85;
+            }
+            50% {
+                transform: translate(5%, 4%) scale(1.08);
+                opacity: 1;
+            }
+            100% {
+                transform: translate(-3%, 6%) scale(0.98);
+                opacity: 0.9;
+            }
+        }
+
+        @keyframes crtSweepLine {
+            0% {
+                top: -130px;
+            }
+            100% {
+                top: 100%;
+            }
         }
 
         /* Barre supérieure OS */
@@ -452,6 +507,8 @@
 
     <div class="crt-monitor">
         <div class="crt-screen">
+            <div class="crt-sweep"></div>
+
             <div class="os-topbar">
                 <span>MUSÉE-OS 20.06</span>
                 <span class="status-err">SECTEUR INTROUVABLE</span>
@@ -731,7 +788,6 @@
             if (e.key === "ArrowLeft" || e.key === "Left") leftPressed = false;
         });
 
-        /* Calcul précis de la position souris avec object-fit: contain */
         function movePaddleTo(clientX) {
             const rect = canvas.getBoundingClientRect();
             const canvasAspect = logicalWidth / logicalHeight;

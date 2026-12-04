@@ -4,6 +4,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { cn } from '@/lib/utils';
 import { oeuvres, sections, useMusee } from '../store.js';
+import Blackjack from './Blackjack.jsx';
 import MachineASous from './MachineASous.jsx';
 import Roue from './Roue.jsx';
 
@@ -64,6 +65,7 @@ function Plan({ onAller }) {
 const APPLIS = [
   { id: 'roue', nom: 'Roue', rendu: () => <Roue compact /> },
   { id: 'machine', nom: 'Jackpot', rendu: () => <MachineASous /> },
+  { id: 'blackjack', nom: 'Blackjack', rendu: () => <Blackjack /> },
   { id: 'plan', nom: 'Plan', rendu: ({ onAller }) => <Plan onAller={onAller} /> },
 ];
 
@@ -89,7 +91,7 @@ export function EcranTablette({ onAller = () => {} }) {
       <div ref={contenu} className="flex min-h-0 flex-1 flex-col overflow-y-auto px-5 py-4">
         {courante.rendu({ onAller })}
       </div>
-      <nav aria-label="Applis de la tablette" className="grid shrink-0 grid-cols-3 border-t border-current/15">
+      <nav aria-label="Applis de la tablette" className="grid shrink-0 grid-cols-4 border-t border-current/15">
         {APPLIS.map((a) => (
           <button
             key={a.id}

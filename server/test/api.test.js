@@ -202,7 +202,9 @@ test('POST /api/mascotte relaie au LLM un contexte rédigé en français', async
     });
     assert.equal(res.status, 200);
     assert.deepEqual(await res.json(), { reponse: 'Faites vos jeux.' });
-    assert.deepEqual(llm.recus[0], {
+    const { personnage, confidences, ...etat } = llm.recus[0].contexte;
+    assert.ok(personnage && confidences); // histoire d'Unit-46 (server/mascotte/contexte.js)
+    assert.deepEqual({ message: llm.recus[0].message, contexte: etat }, {
       message: 'Salut',
       contexte: {
         role: 'croupier',
@@ -230,7 +232,8 @@ test('POST /api/mascotte relaie au LLM un contexte rédigé en français', async
       raretes: 'aucune (collection complète)',
     });
     await demanderMascotte({ message: 'Et ici ?', contexte: { role: 'guide', periode: '2006-2010', jetons: 4 } });
-    assert.deepEqual(llm.recus[2], { message: 'Et ici ?', contexte: { role: 'guide', periode: '2006-2010' } });
+    const { personnage: _p, confidences: _c, ...guide } = llm.recus[2].contexte;
+    assert.deepEqual(guide, { role: 'guide', periode: '2006-2010' });
   } finally {
     llm.fermer();
   }

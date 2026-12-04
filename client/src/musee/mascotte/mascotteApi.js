@@ -36,7 +36,8 @@ export function repliqueCroupier(cle) {
 // evenement (croupier) : 'arrivee' | 'tour' | 'chat'. enerve : plus de la moitié des cartes (modèle énervé).
 export function contexte(role, evenement = 'chat') {
   const e = getEtat();
-  if (role === 'guide') return { role, periode: sections[e.sectionIndex].periode };
+  // cartes : ids obtenus. Le serveur s'en sert pour la fiche d'une carte que le joueur cite (description si obtenue).
+  if (role === 'guide') return { role, periode: sections[e.sectionIndex].periode, cartes: e.cartes };
   return {
     role,
     evenement,
@@ -46,6 +47,7 @@ export function contexte(role, evenement = 'chat') {
     obtenues: e.cartes.length,
     total: oeuvres.length,
     raretes: raretesEnJeu(oeuvres, e.cartes),
+    cartes: e.cartes,
   };
 }
 

@@ -41,3 +41,12 @@ test('construireContexte : la table du croupier, en français', () => {
   assert.equal(construireContexte({ role: 'croupier', evenement: 'arrivee', jeu: 'poker' }, '').jeu, undefined);
   assert.equal(construireContexte({ role: 'guide', jeu: 'roue' }, 'salut').jeu, undefined);
 });
+
+test('construireContexte : mode jury envoyé seulement quand il est actif', () => {
+  const normal = construireContexte({ role: 'croupier', evenement: 'tour', jury: false, jetons: 7 }, '');
+  assert.equal(normal.modeJury, undefined);
+  assert.equal(normal.jetons, '7 sur 10');
+  const jury = construireContexte({ role: 'croupier', evenement: 'tour', jury: true, jetons: 7 }, '');
+  assert.equal(jury.modeJury, 'oui');
+  assert.equal(jury.jetons, 'illimités');
+});

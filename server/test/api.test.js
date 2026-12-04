@@ -232,8 +232,7 @@ test('POST /api/mascotte relaie au LLM un contexte rédigé en français', async
       contexte: {
         role: 'croupier',
         evenement: 'chat',
-        modeJury: 'non',
-        jetons: '3 sur 10',
+        jetons: '3 sur 10', // pas de modeJury hors mode jury : l'API croirait les jetons illimités
         obtenues: 2,
         total: 24,
         raretes: 'commune, épique',

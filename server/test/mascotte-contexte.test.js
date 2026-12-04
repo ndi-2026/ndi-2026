@@ -29,6 +29,9 @@ test('construireContexte : histoire et carte quand le joueur parle, rien de plus
   assert.ok(chat.confidences);
   assert.ok(chat.carteEvoquee.includes("Le joueur n'a pas encore")); // cartes invalides → ignorées
 
+  assert.equal(construireContexte({ role: 'guide', enerve: true }, 'salut').enerve, true);
+  assert.equal(construireContexte({ role: 'guide', enerve: 'oui' }, 'salut').enerve, undefined);
+
   const fin = construireContexte({ role: 'guide', cartes: [33] }, 'Unit-46, tu étais qui avant ?');
   assert.ok(fin.confidences.includes('Cronos'));
 });

@@ -37,7 +37,11 @@ export function repliqueCroupier(cle) {
 export function contexte(role, evenement = 'chat') {
   const e = getEtat();
   // cartes : ids obtenus. Le serveur s'en sert pour la fiche d'une carte que le joueur cite (description si obtenue).
-  if (role === 'guide') return { role, periode: sections[e.sectionIndex].periode, cartes: e.cartes };
+  // enerve (guide) : dans la seconde moitié du couloir, comme le dessin du robot (Robot.jsx, alerte > 0,5).
+  if (role === 'guide') {
+    const enerve = e.sectionIndex / (sections.length - 1) > 0.5;
+    return { role, periode: sections[e.sectionIndex].periode, enerve, cartes: e.cartes };
+  }
   return {
     role,
     evenement,

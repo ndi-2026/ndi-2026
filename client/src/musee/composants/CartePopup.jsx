@@ -8,8 +8,8 @@ import Carte from './Carte.jsx';
 import { COULEUR_RARETE } from './rarete.js';
 
 // Éclats dorés autour d'une carte légendaire : positions et rythmes fixés une fois pour toutes.
-const ECLATS = Array.from({ length: 16 }, (_, i) => ({
-  gauche: (i * 37) % 100,
+const ECLATS = Array.from({ length: 8 }, (_, i) => ({
+  gauche: (i * 29 + 7) % 100,
   bas: 10 + ((i * 53) % 70),
   delai: ((i * 0.37) % 3).toFixed(2),
   duree: (2.4 + ((i * 0.29) % 1.6)).toFixed(2),
@@ -25,7 +25,7 @@ export default function CartePopup({ oeuvre, onFermer, reduire = false }) {
   return (
     <DialogPrimitive.Root open={!!oeuvre} onOpenChange={(o) => !o && fermer()}>
       <DialogPrimitive.Portal>
-        <DialogPrimitive.Overlay className="fixed inset-0 z-[80] bg-[#050505]/90 backdrop-blur-sm" />
+        <DialogPrimitive.Overlay className="fixed inset-0 z-[80] bg-[#050505]/95" />
         <DialogPrimitive.Content
           className={cn(
             'raretes-nuit fixed inset-0 z-[81] flex flex-col items-center justify-center gap-5 overflow-x-hidden overflow-y-auto p-4 outline-none sm:p-8',
@@ -35,7 +35,7 @@ export default function CartePopup({ oeuvre, onFermer, reduire = false }) {
         >
           {oeuvre && (
             <>
-              {/* Légendaire : éclair, puis rayons dorés qui tournent lentement derrière la carte. */}
+              {/* Légendaire : éclair, puis rayons dorés derrière la carte. */}
               {oeuvre.rarete === 'legendaire' && !reduire && (
                 <>
                   <div aria-hidden className="carte-rayons" />

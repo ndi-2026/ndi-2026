@@ -410,9 +410,10 @@
 }
 
 /* --- Cartes à collectionner : un style par rareté (Carte.jsx, data-rarete) ---
-   commune : cadre uni · rare : cadre guilloché · épique : cadre en losanges + un reflet à l'apparition
-   légendaire : feuille d'or qui ondule, reflet en boucle, halo ; dans la popup : rayons et éclats.
-   Les animations ne sont posées que si « réduire les effets » est coupé (classe .carte-anime). */
+   commune : cadre uni · rare : cadre guilloché · épique : losanges, halo violet, un reflet à l'arrivée
+   légendaire : feuille d'or, halo doré, reflet de temps en temps ; dans la popup : éclair, rayons, éclats.
+   Léger exprès (PC modestes) : on n'anime que transform et opacity, pas de flou, pas de mélange de calques,
+   pas d'ombre animée, pas de 3D. Les animations ne sont posées que si « réduire les effets » est coupé (.carte-anime). */
 .carte-face[data-rarete='rare'] {
   background-image: repeating-linear-gradient(135deg, rgb(255 255 255 / 0.13) 0 1px, transparent 1px 5px);
 }
@@ -422,29 +423,25 @@
     repeating-linear-gradient(-45deg, rgb(255 255 255 / 0.12) 0 1px, transparent 1px 7px);
 }
 .carte-face[data-rarete='legendaire'] {
-  background-image: linear-gradient(
-    115deg,
-    #7a5605,
-    #f3d27a 20%,
-    #a8770a 38%,
-    #fbe9b0 52%,
-    #9c6d08 70%,
-    #f0c44c 88%,
-    #7a5605
-  );
-  background-size: 300% 300%;
-  background-position: 0% 50%;
-}
-.carte-anime .carte-face[data-rarete='legendaire'] {
-  animation: carte-or 7s ease-in-out infinite alternate;
-}
-@keyframes carte-or {
-  to {
-    background-position: 100% 50%;
-  }
+  background-image: linear-gradient(115deg, #7a5605, #f3d27a 22%, #a8770a 42%, #fbe9b0 58%, #9c6d08 78%, #f0c44c);
 }
 
-/* Reflet : une bande de lumière qui traverse la carte. */
+/* Halo : ombre fixe, colorée pour épique et légendaire. */
+.carte-halo {
+  box-shadow: 0 24px 60px rgb(0 0 0 / 0.55);
+}
+.carte-halo[data-rarete='epique'] {
+  box-shadow:
+    0 24px 60px rgb(0 0 0 / 0.55),
+    0 0 44px rgb(179 131 240 / 0.4);
+}
+.carte-halo[data-rarete='legendaire'] {
+  box-shadow:
+    0 24px 60px rgb(0 0 0 / 0.55),
+    0 0 56px rgb(240 189 58 / 0.5);
+}
+
+/* Reflet : une bande de lumière qui traverse la carte (déplacement seulement). */
 .carte-reflet {
   position: absolute;
   inset: 0;
@@ -456,145 +453,79 @@
 .carte-reflet::before {
   content: '';
   position: absolute;
-  inset: -20% -60%;
-  background: linear-gradient(100deg, transparent 42%, rgb(255 255 255 / 0.55) 50%, transparent 58%);
-  mix-blend-mode: soft-light;
-  transform: translateX(-80%);
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 45%;
+  background: linear-gradient(100deg, transparent, rgb(255 255 255 / 0.22) 50%, transparent);
+  transform: translateX(-120%);
+  will-change: transform;
 }
 .carte-anime .carte-reflet[data-rarete='epique']::before {
-  animation: carte-reflet 2.4s 0.6s cubic-bezier(0.4, 0, 0.2, 1) both;
+  animation: carte-reflet 1.6s 0.7s ease-in-out both;
 }
 .carte-anime .carte-reflet[data-rarete='legendaire']::before {
-  animation: carte-reflet 4.2s 0.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  animation: carte-reflet 5s 0.7s ease-in-out infinite;
 }
 @keyframes carte-reflet {
   0% {
-    transform: translateX(-80%);
+    transform: translateX(-120%);
   }
-  40%,
+  30%,
   100% {
-    transform: translateX(80%);
+    transform: translateX(340%);
   }
 }
 
-/* Halo derrière la carte. */
-.carte-anime .carte-halo[data-rarete='epique'] {
-  animation: carte-halo 3s ease-in-out infinite;
-  --halo: rgb(179 131 240 / 0.45);
+/* Survol : la carte se soulève un peu. */
+.carte-survol {
+  transition: transform 200ms ease-out;
 }
-.carte-anime .carte-halo[data-rarete='legendaire'] {
-  animation: carte-halo 2.4s ease-in-out infinite;
-  --halo: rgb(240 189 58 / 0.55);
-}
-@keyframes carte-halo {
-  0%,
-  100% {
-    box-shadow:
-      0 30px 80px rgb(0 0 0 / 0.6),
-      0 0 30px var(--halo);
-  }
-  50% {
-    box-shadow:
-      0 30px 80px rgb(0 0 0 / 0.6),
-      0 0 70px var(--halo);
+@media (hover: hover) {
+  .carte-anime.carte-survol:hover {
+    transform: translateY(-6px);
   }
 }
 
-/* Survol : la carte penche vers la souris, se soulève, et une lueur suit le pointeur (Carte.jsx). */
-.carte-inclinaison {
-  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
-  transition: transform 500ms cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-.carte-anime .carte-inclinaison[data-survol] {
-  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(1.03);
-  transition: transform 120ms ease-out;
-}
-.carte-lueur {
-  position: absolute;
-  inset: 0;
-  z-index: 3;
-  pointer-events: none;
-  border-radius: inherit;
-  background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgb(255 255 255 / 0.4), transparent 45%);
-  mix-blend-mode: soft-light;
-  opacity: 0;
-  transition: opacity 300ms;
-}
-.carte-anime [data-survol] .carte-lueur {
-  opacity: 1;
-}
-
-/* Popup : la carte arrive de profil et pivote face au joueur ; plus haut et plus fort pour épique et légendaire.
-   Ensuite elle flotte doucement (arrêté au survol, où elle suit la souris). */
+/* Popup : la carte monte et se pose ; plus haut et avec un rebond pour épique et légendaire. */
 .carte-anime .carte-arrivee {
-  animation:
-    carte-arrivee 900ms cubic-bezier(0.2, 0.8, 0.2, 1) both,
-    carte-flotte 5s 900ms ease-in-out infinite;
+  animation: carte-arrivee 550ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 .carte-anime .carte-arrivee[data-rarete='epique'],
 .carte-anime .carte-arrivee[data-rarete='legendaire'] {
-  animation:
-    carte-arrivee-forte 1300ms cubic-bezier(0.2, 0.8, 0.2, 1) both,
-    carte-flotte 5s 1300ms ease-in-out infinite;
-}
-.carte-anime .carte-arrivee:hover {
-  animation-play-state: running, paused;
+  animation: carte-arrivee-forte 850ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 @keyframes carte-arrivee {
-  0% {
+  from {
     opacity: 0;
-    transform: perspective(1200px) translateY(70px) rotateY(-85deg) rotateZ(-6deg) scale(0.85);
-  }
-  60% {
-    opacity: 1;
-    transform: perspective(1200px) translateY(-6px) rotateY(8deg) rotateZ(1deg) scale(1.01);
-  }
-  100% {
-    transform: perspective(1200px);
+    transform: translateY(40px) scale(0.92);
   }
 }
 @keyframes carte-arrivee-forte {
   0% {
     opacity: 0;
-    transform: perspective(1200px) translateY(160px) rotateY(-90deg) rotateZ(-12deg) scale(0.45);
-    filter: brightness(3);
+    transform: translateY(90px) scale(0.6) rotate(-6deg);
   }
-  45% {
+  55% {
     opacity: 1;
-    transform: perspective(1200px) translateY(-24px) rotateY(14deg) rotateZ(2deg) scale(1.08);
-    filter: brightness(1.5);
-  }
-  70% {
-    transform: perspective(1200px) translateY(4px) rotateY(-4deg) rotateZ(-0.5deg) scale(0.99);
+    transform: translateY(-12px) scale(1.05) rotate(1deg);
   }
   100% {
-    transform: perspective(1200px);
-    filter: none;
-  }
-}
-@keyframes carte-flotte {
-  0%,
-  100% {
-    translate: 0 0;
-    rotate: 0deg;
-  }
-  50% {
-    translate: 0 -8px;
-    rotate: 0.6deg;
+    transform: none;
   }
 }
 
-/* Légendaire : éclair blanc, rayons qui tournent, éclats qui montent. */
+/* Légendaire : éclair blanc, rayons dorés fixes qui apparaissent, quelques éclats qui montent. */
 .carte-eclair {
   position: fixed;
   inset: 0;
   pointer-events: none;
   background: #fff7dc;
-  animation: carte-eclair 700ms ease-out both;
+  animation: carte-eclair 600ms ease-out both;
 }
 @keyframes carte-eclair {
   from {
-    opacity: 0.85;
+    opacity: 0.8;
   }
   to {
     opacity: 0;
@@ -604,34 +535,28 @@
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 150vmax;
-  height: 150vmax;
-  margin: -75vmax 0 0 -75vmax;
+  width: 110vmin;
+  height: 110vmin;
+  margin: -55vmin 0 0 -55vmin;
   pointer-events: none;
-  background: repeating-conic-gradient(rgb(240 189 58 / 0.13) 0deg 6deg, transparent 6deg 18deg);
-  mask-image: radial-gradient(circle, #000 8%, transparent 45%);
-  animation:
-    carte-tourne 40s linear infinite,
-    carte-apparait 1.2s ease-out both;
-}
-@keyframes carte-tourne {
-  to {
-    rotate: 360deg;
-  }
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, transparent 20%, #050505 70%),
+    repeating-conic-gradient(rgb(240 189 58 / 0.14) 0deg 6deg, transparent 6deg 18deg);
+  animation: carte-apparait 900ms ease-out both;
 }
 @keyframes carte-apparait {
   from {
     opacity: 0;
-    scale: 0.6;
+    transform: scale(0.7);
   }
 }
 .carte-eclat {
   position: absolute;
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
   rotate: 45deg;
   background: #f7d779;
-  box-shadow: 0 0 8px #f0bd3a;
   pointer-events: none;
   opacity: 0;
   animation: carte-eclat var(--duree, 3s) var(--delai, 0s) ease-out infinite;
@@ -639,14 +564,14 @@
 @keyframes carte-eclat {
   0% {
     opacity: 0;
-    transform: translateY(0) scale(0.4);
+    transform: translateY(0);
   }
   15% {
     opacity: 1;
   }
   100% {
     opacity: 0;
-    transform: translateY(-140px) scale(1);
+    transform: translateY(-120px);
   }
 }
 

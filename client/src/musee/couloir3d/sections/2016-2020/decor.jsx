@@ -41,9 +41,24 @@ function NeonFond({ x, y, z, ...props }) {
   return <TubeNeon position={[x, y, z]} {...props} />;
 }
 
+// Halo rond, dégradé vers le transparent : la lueur du néon sur le mur, dessinée (sans vraie lumière : perf).
+function dessinHaloNeon(g, w, h) {
+  // Sert d'alphaMap (canal vert) : blanc au centre, noir opaque au bord.
+  const d = g.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2);
+  d.addColorStop(0, '#e6e6e6');
+  d.addColorStop(0.45, '#4d4d4d');
+  d.addColorStop(1, '#000');
+  g.fillStyle = d;
+  g.fillRect(0, 0, w, h);
+}
+
 function TubeNeon({ texte, largeur = 2.2, couleur, graine, ...groupe }) {
   const mat = useNeon(texte, couleur);
-  const lumiere = useRef();
+  const texHalo = useJetable(() => textureCanvas(64, 64, dessinHaloNeon), []);
+  const matHalo = useJetable(() => new THREE.MeshBasicMaterial({
+    color: couleur, alphaMap: texHalo, transparent: true, opacity: 0.3,
+    blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false,
+  }), [couleur, texHalo]);
   // Grésillement : la plupart du temps allumé, parfois quelques clignotements rapides.
   const etat = useRef({ prochain: 2 + graine * 3, fin: 0 });
   useFrame(({ clock }) => {
@@ -52,7 +67,7 @@ function TubeNeon({ texte, largeur = 2.2, couleur, graine, ...groupe }) {
     if (t > e.prochain) { e.fin = t + 0.35; e.prochain = t + 4 + ((graine * 7.3 + t) % 6); }
     const eteint = t < e.fin && Math.sin(t * 90) > 0;
     mat.opacity = eteint ? 0.35 : 1;
-    if (lumiere.current) lumiere.current.intensity = eteint ? 0.4 : 1.6;
+    matHalo.opacity = eteint ? 0.08 : 0.3;
   });
   return (
     <group {...groupe}>
@@ -60,7 +75,9 @@ function TubeNeon({ texte, largeur = 2.2, couleur, graine, ...groupe }) {
         <planeGeometry args={[largeur, largeur / 4]} />
       </mesh>
       {/* Reflet rose sur le mur autour du néon. */}
-      <pointLight ref={lumiere} position={[0, 0, 0.4]} color={couleur} intensity={1.6} distance={2.5} decay={2} />
+      <mesh material={matHalo} position-z={-0.01} scale={[largeur * 1.3, largeur * 0.75, 1]} raycast={() => null}>
+        <planeGeometry />
+      </mesh>
     </group>
   );
 }
@@ -132,7 +149,6 @@ function RingLight({ position, cible }) {
           <circleGeometry args={[0.009, 12]} />
           <meshBasicMaterial color="#ff2a2a" toneMapped={false} />
         </mesh>
-        <pointLight position-z={0.3} color="#fff3f6" intensity={1.2} distance={3} decay={2} />
       </group>
     </group>
   );

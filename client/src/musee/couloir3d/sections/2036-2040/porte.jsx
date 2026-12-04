@@ -131,11 +131,10 @@ export function Porte({ actif, survol, style: s }) {
 
   return (
     <group>
-      {/* Par la fente : la lumière rouge de la salle suivante (et un peu de lumière sur le sol). */}
+      {/* Par la fente : la lumière rouge de la salle suivante (plan émissif, sans vraie lumière : perf). */}
       <mesh position={[-COINCE / 2 - 0.02, HAUTEUR / 2, 0.006]} material={matRouge}>
         <planeGeometry args={[COINCE + 0.06, HAUTEUR - 0.02]} />
       </mesh>
-      <pointLight position={[-COINCE / 2, 1.2, 0.5]} intensity={1.8} distance={3} decay={1.6} color="#d22a3c" />
       {/* Halo prune sur le mur, seulement au survol. */}
       <mesh position={[0, (HAUTEUR + 0.3) / 2, 0.004]} material={matHalo} raycast={() => null}>
         <planeGeometry args={[lt * 1.6, (HAUTEUR + 0.3) * 1.14]} />

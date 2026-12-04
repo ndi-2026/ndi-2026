@@ -258,7 +258,6 @@ function NeonsMorts({ dims, style: s }) {
   const { hauteur: H, longueur: L } = dims;
   const matMort = useJetable(() => new THREE.MeshStandardMaterial({ color: '#3b3346', roughness: 0.4 }), []);
   const matVivant = useJetable(() => new THREE.MeshBasicMaterial({ color: s.couleurNeonMort, toneMapped: false }), [s]);
-  const lumiere = useRef();
   const tronconVivant = useRef();
   const yTube = H - RAMPE.descente - RAMPE.epaisseur / 2 - 0.015;
   const zVivant = 1.2;
@@ -268,7 +267,6 @@ function NeonsMorts({ dims, style: s }) {
     // grésillement : allumé par à-coups irréguliers
     const on = Math.sin(t * 13) * Math.sin(t * 7.3) > 0.35 || (t % 4 > 3.6 && Math.sin(t * 40) > 0);
     tronconVivant.current.material = on ? matVivant : matMort;
-    lumiere.current.intensity = on ? 1.6 : 0;
   });
 
   return (
@@ -280,7 +278,6 @@ function NeonsMorts({ dims, style: s }) {
       <mesh ref={tronconVivant} position={[-RAMPE.x, yTube, zVivant]} rotation-x={Math.PI / 2} material={matMort}>
         <cylinderGeometry args={[0.018, 0.018, 1.2, 8]} />
       </mesh>
-      <pointLight ref={lumiere} position={[-RAMPE.x, yTube - 0.1, zVivant]} distance={3} decay={1.6} color={s.couleurNeonMort} />
       <mesh position={[-RAMPE.x, yTube, (zVivant - 0.6 - L / 2) / 2]} rotation-x={Math.PI / 2} material={matMort}>
         <cylinderGeometry args={[0.018, 0.018, zVivant - 0.6 + L / 2, 8]} />
       </mesh>
@@ -355,7 +352,6 @@ const ETINCELLES = 26;
 
 function Fil({ attache, longueur, graine, periode }) {
   const groupe = useRef();
-  const flash = useRef();
   const r = useMemo(() => hasardDe(graine * 17), [graine]);
   // le fil : une courbe qui pend, un peu tordue
   const geoFil = useJetable(() => {
@@ -403,8 +399,6 @@ function Fil({ attache, longueur, graine, periode }) {
     }
     p.needsUpdate = true;
     matEtincelles.opacity = Math.max(0, 1 - age / 0.9);
-    // éclair bref au début de la gerbe
-    flash.current.intensity = age < 0.12 ? 6 * (1 - age / 0.12) : 0;
   });
 
   return (
@@ -413,7 +407,6 @@ function Fil({ attache, longueur, graine, periode }) {
         <mesh geometry={geoFil}>
           <meshStandardMaterial color="#121014" roughness={0.7} />
         </mesh>
-        <pointLight ref={flash} position-y={-longueur} distance={4} decay={1.6} color="#ffcf87" />
       </group>
       {/* les étincelles ne suivent pas le balancement : elles partent du bout et tombent librement */}
       <points geometry={geo} material={matEtincelles} raycast={() => null} />

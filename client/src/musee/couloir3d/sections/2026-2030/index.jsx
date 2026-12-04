@@ -125,6 +125,31 @@ function useLaque(couleur) {
   return useJetable(() => new THREE.MeshPhysicalMaterial({ color: couleur, roughness: 0.25, clearcoat: 1, clearcoatRoughness: 0.1 }), [couleur]);
 }
 
+// Verre dépoli, dessiné : ce qu'on devine du dehors à travers, déjà flouté (ciel en haut, blanc des
+// tours, verdure en bas). Remplace la transmission rugueuse (perf : elle redessinait toute la scène
+// dans une texture à chaque image). La texture s'étire sur toute la longueur du bandeau.
+function dessinVerreDepoli(g, w, h) {
+  const d = g.createLinearGradient(0, 0, 0, h);
+  d.addColorStop(0, '#b4d6e8');
+  d.addColorStop(0.45, '#dfecf2');
+  d.addColorStop(0.75, '#cde3cc');
+  d.addColorStop(1, '#a3cf93');
+  g.fillStyle = d;
+  g.fillRect(0, 0, w, h);
+  // Taches floues : tours blanches au milieu, arbres en bas.
+  g.filter = `blur(${Math.round(h * 0.08)}px)`;
+  for (let i = 0; i < 26; i++) {
+    const x = Math.random() * w;
+    const arbre = Math.random() < 0.5;
+    g.fillStyle = arbre ? 'rgba(110,165,85,0.6)' : 'rgba(255,255,255,0.75)';
+    const y = arbre ? h * (0.75 + Math.random() * 0.25) : h * (0.35 + Math.random() * 0.35);
+    g.beginPath();
+    g.ellipse(x, y, w * (0.01 + Math.random() * 0.02), h * (0.12 + Math.random() * 0.15), 0, 0, Math.PI * 2);
+    g.fill();
+  }
+  g.filter = 'none';
+}
+
 // Murs : laque blanche, bandeau de fenêtres dépolies au-dessus des cadres sur toute la longueur,
 // mur du fond vitré autour de la porte.
 // Chaque ouverture est cernée de boudins laqués : rien de pointu.
@@ -141,12 +166,14 @@ function Murs({ dims, style: s }) {
   const matVerre = useJetable(() => new THREE.MeshPhysicalMaterial({
     map: texVerre, roughness: 0.05, clearcoat: 1, transparent: true, opacity: 0.9,
   }), [texVerre]);
-  // Verre dépoli : la transmission rugueuse floute tout ce qui est derrière. On ne voit du dehors
-  // que ses couleurs (ciel, verdure, blanc des tours), jamais les formes. Le vernis garde un reflet net.
+  // Verre dépoli : on ne voit du dehors que ses couleurs (ciel, verdure, blanc des tours), jamais les
+  // formes. Elles sont dessinées dans la texture et lumineuses par elles-mêmes (le jour du dehors).
+  // Le vernis garde un reflet net.
+  const texDepoli = useJetable(() => textureLisse(textureCanvas(1024, 128, dessinVerreDepoli)), []);
   const matVitre = useJetable(() => new THREE.MeshPhysicalMaterial({
-    color: '#f2fdff', transmission: 1, roughness: 0.6, thickness: 0.05, ior: 1.3,
-    clearcoat: 1, clearcoatRoughness: 0.05, side: THREE.DoubleSide,
-  }), []);
+    color: '#ffffff', map: texDepoli, emissive: '#ffffff', emissiveMap: texDepoli, emissiveIntensity: 0.4,
+    roughness: 0.6, clearcoat: 1, clearcoatRoughness: 0.05, side: THREE.DoubleSide,
+  }), [texDepoli]);
   const matChrome = useJetable(() => new THREE.MeshStandardMaterial({ color: '#e8f4fa', roughness: 0.15, metalness: 0.9 }), []);
   const matBoudin = useLaque('#ffffff');
 

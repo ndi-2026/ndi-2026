@@ -48,7 +48,7 @@ if (storageMode === 'locale') {
 if (fs.existsSync(clientDist)) {
   app.use(express.static(clientDist));
   // Garder les routes React ici ; les autres URL doivent recevoir le vrai document 404.
-  const pages = new Set(['/', '/musee', '/a-propos', '/equipe', '/exemple', '/composants']);
+  const pages = new Set(['/', '/musee', '/a-propos', '/histoire-jury', '/equipe', '/exemple', '/composants']);
   app.use((req, res, next) => {
     if (req.method !== 'GET') return next();
     const url = req.path.replace(/\/+$/, '') || '/';

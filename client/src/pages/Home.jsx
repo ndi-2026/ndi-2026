@@ -9,6 +9,7 @@ import { cn } from '@/lib/utils';
 import { equipe } from '@/data/equipe.js';
 import Glitch, { TexteGlitch } from '@/musee/composants/Glitch.jsx';
 import Jeux from '@/musee/composants/Jeux.jsx';
+import HistoireJury from './HistoireJury.jsx';
 import Chat from '@/musee/mascotte/Chat.jsx';
 import { annonceCroupier } from '@/musee/mascotte/mascotteApi.js';
 import { reagir } from '@/musee/mascotte/reactions.js';
@@ -107,12 +108,16 @@ function Ajuste({ children }) {
 }
 
 // Panneaux du menu (à propos, crédits, options), affichés dans l'écran à la place du menu.
-function Panneau({ titre, onRetour, children }) {
+function Panneau({ titre, onRetour, children, className }) {
   const reduire = useMusee((s) => s.reduireEffets);
   return (
     <section
       aria-label={titre}
-      className={cn('flex min-h-0 w-full max-w-[110cqmin] flex-col gap-[2cqmin] text-left', !reduire && 'anim-zap')}
+      className={cn(
+        'flex min-h-0 w-full max-w-[110cqmin] flex-col gap-[2cqmin] text-left',
+        !reduire && 'anim-zap',
+        className,
+      )}
     >
       <h2 className="m-0 font-pixel text-[5.5cqmin] leading-none font-normal tracking-wide uppercase">{titre}</h2>
       <div className="min-h-0 flex-1 overflow-y-auto pr-2 font-mono text-[max(13px,2.6cqmin)] leading-relaxed [text-shadow:none] opacity-90">
@@ -168,18 +173,18 @@ function Action({ etiquette, onFaire, confirmer = false, desactive = false, chil
   );
 }
 
-export default function Home() {
+export default function Home({ initialPanel = null }) {
   const navigate = useNavigate();
   const { cartes, reduireEffets: reduire, son, jury } = useMusee();
-  const [phase, setPhase] = useState(() => (dejaDemarre() ? 'titre' : 'demarrage'));
-  const [panneau, setPanneau] = useState(null); // null | 'jeu' | 'apropos' | 'credits' | 'options'
+  const [phase, setPhase] = useState(() => (initialPanel || dejaDemarre() ? 'menu' : 'demarrage'));
+  const [panneau, setPanneau] = useState(initialPanel); // null | 'jeu' | 'histoire' | 'apropos' | 'credits' | 'options'
   const [choix, setChoix] = useState(0);
   const [extinction, setExtinction] = useState(false);
   const menuRef = useRef(null);
 
   useEffect(() => {
-    document.title = 'Musée des réussites de l’Humanité';
-  }, []);
+    document.title = initialPanel === 'histoire' ? 'Histoire · Jury · Musée 2046' : 'Musée des réussites de l’Humanité';
+  }, [initialPanel]);
 
   // Une seule sauvegarde : « Entrer dans le musée » reprend la visite là où elle en est.
   // « Jeux » ouvre les jeux directement dans l'écran (mêmes jetons et cartes que dans le musée).
@@ -205,6 +210,11 @@ export default function Home() {
         setPanneau('jeu');
       },
     },
+    {
+      id: 'histoire-jury',
+      label: 'Chronologie (Jury)',
+      faire: () => navigate('/histoire-jury'),
+    },
     { id: 'options', label: 'Options', faire: () => setPanneau('options') },
     { id: 'apropos', label: 'À propos', faire: () => setPanneau('apropos') },
     { id: 'credits', label: 'Crédits', faire: () => setPanneau('credits') },
@@ -225,7 +235,10 @@ export default function Home() {
       if (panneau) {
         // Échap qui vient de fermer une carte en plein écran (Radix fait preventDefault) : on reste ici.
         if (e.defaultPrevented || document.querySelector('[role="dialog"]')) return;
-        if (e.key === 'Escape' || e.key === 'Backspace') setPanneau(null);
+        if (e.key === 'Escape' || e.key === 'Backspace') {
+          if (initialPanel === 'histoire') navigate('/');
+          else setPanneau(null);
+        }
         return;
       }
       if (e.key === 'ArrowDown' || e.key === 's') {
@@ -240,7 +253,7 @@ export default function Home() {
     };
     window.addEventListener('keydown', touche);
     return () => window.removeEventListener('keydown', touche);
-  }, [phase, panneau, entrees.length]);
+  }, [phase, panneau, entrees.length, initialPanel, navigate]);
 
   // Le focus suit l'entrée choisie (Entrée active alors le bouton nativement).
   useEffect(() => {
@@ -338,7 +351,11 @@ export default function Home() {
                               >
                                 <span
                                   aria-hidden
-                                  className={cn('w-[2.5cqmin]', choix !== i && 'invisible', !reduire && 'anim-pointe')}
+                                  className={cn(
+                                    'w-[2.5cqmin]',
+                                    choix !== i && 'invisible',
+                                    !reduire && 'anim-pointe',
+                                  )}
                                 >
                                   ▶
                                 </span>
@@ -351,7 +368,9 @@ export default function Home() {
                                 >
                                   {e.label}
                                 </span>
-                                {e.detail && <span className="text-[max(12px,3.2cqmin)] opacity-75">{e.detail}</span>}
+                                {e.detail && (
+                                  <span className="text-[max(12px,3.2cqmin)] opacity-75">{e.detail}</span>
+                                )}
                               </button>
                             </li>
                           ))}
@@ -432,6 +451,16 @@ export default function Home() {
                             Effacer toutes les cartes (jetons et visite gardés)
                           </Action>
                         </div>
+                      </Panneau>
+                    )}
+
+                    {panneau === 'histoire' && (
+                      <Panneau
+                        titre="Chronologie · Jury"
+                        onRetour={() => navigate('/')}
+                        className="h-full"
+                      >
+                        <HistoireJury />
                       </Panneau>
                     )}
 

@@ -184,10 +184,11 @@ export default function Musee() {
     </Suspense>
   );
   // Musique : celle de la salle dans le couloir, l'accueil à l'intro et au bilan ; les oiseaux de la salle V
-  // par-dessus et des bruits d'époque de temps en temps. Salle finale : silence complet. La cinématique a ses
-  // propres sons (musee/son/fin.js).
-  const dansLeCouloir = introVue && !finVisite && !cinematique && !salleFinale;
-  useMusique(cinematique || salleFinale ? null : dansLeCouloir ? musiqueDeSalle(sectionIndex) : 'accueil');
+  // par-dessus et des bruits d'époque de temps en temps. Salle IX (la salle 3D comme la vue de la carte) : silence
+  // complet. La cinématique a ses propres sons (musee/son/fin.js).
+  const enSalleIX = dansSalleFinale || salleFinale;
+  const dansLeCouloir = introVue && !finVisite && !cinematique && !enSalleIX;
+  useMusique(cinematique || enSalleIX ? null : dansLeCouloir ? musiqueDeSalle(sectionIndex) : 'accueil');
   useAmbiance(dansLeCouloir ? ambianceDeSalle(sectionIndex) : null);
   useBruitsDeSalle(sectionIndex, dansLeCouloir);
   const [oeuvreOuverte, setOeuvreOuverte] = useState(null);

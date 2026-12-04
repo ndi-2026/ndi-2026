@@ -16,6 +16,16 @@ export const MAX_CARACTERES = 500;
 // false : Unit-46 lit les messages sans répondre (si le LLM tombe pendant la Nuit, repasser à false).
 export const REPONSES_ACTIVES = true;
 
+// Jeux de la salle de jeu (Jeux.jsx). Le contexte du croupier dit à quelle table il se trouve (champ « jeu »).
+// Tant que l'API (dépôt ndi-2026/llm) ne lit pas ce champ, son croupier ne connaît que la roue : à la machine à sous
+// et au blackjack, ses annonces sont donc les répliques écrites de musee.json. Passer à true quand l'API le lit.
+export const JEUX = ['roue', 'machine', 'blackjack'];
+export const LLM_CONNAIT_LES_JEUX = false;
+let jeuActuel = 'roue';
+export function definirJeu(jeu) {
+  if (JEUX.includes(jeu)) jeuActuel = jeu;
+}
+
 function auHasard(liste) {
   return liste[Math.floor(Math.random() * liste.length)];
 }
@@ -28,8 +38,10 @@ export function replique(contexte, variables = {}) {
 }
 
 // Réplique écrite du croupier, bougonne au-delà de la moitié des cartes : 'attente' | 'lance' | 'vide'.
-export function repliqueCroupier(cle) {
-  return replique(`${croupierEnerve(getEtat().cartes, oeuvres) ? 'croupierEnerve' : 'croupier'}.${cle}`);
+// Une table peut avoir ses propres répliques (repliques.croupier.blackjack.lance), sinon celles de la roue.
+export function repliqueCroupier(cle, jeu = jeuActuel) {
+  const humeur = croupierEnerve(getEtat().cartes, oeuvres) ? 'croupierEnerve' : 'croupier';
+  return replique(mascotte.repliques[humeur]?.[jeu]?.[cle] ? `${humeur}.${jeu}.${cle}` : `${humeur}.${cle}`);
 }
 
 // Contexte envoyé avec chaque demande : l'état du joueur pour le croupier, la période de la salle pour le guide.
@@ -45,6 +57,7 @@ export function contexte(role, evenement = 'chat') {
   return {
     role,
     evenement,
+    jeu: jeuActuel,
     enerve: croupierEnerve(e.cartes, oeuvres),
     jetons: e.jetons,
     jury: e.jury,
@@ -100,10 +113,11 @@ export async function repondre(texte, role) {
   actions.messageMascotte(reponse ?? replique('erreur'), role);
 }
 
-// Le croupier parle de lui-même : à l'arrivée à la roue et quand le joueur lance un tour.
-export async function annonceCroupier(evenement) {
-  const reponse = REPONSES_ACTIVES
-    ? await demander('', contexte('croupier', evenement), DELAIS_ANNONCE[evenement])
-    : null;
-  actions.messageMascotte(reponse ?? repliqueCroupier(SECOURS_ANNONCE[evenement]), 'croupier');
+// Le croupier parle de lui-même, à chaque table : à l'arrivée et quand le joueur lance (tour, rouleaux, donne).
+// Jamais au résultat : la carte gagnée parle d'elle-même.
+export async function annonceCroupier(evenement, jeu = jeuActuel) {
+  definirJeu(jeu);
+  const llm = REPONSES_ACTIVES && (jeu === 'roue' || LLM_CONNAIT_LES_JEUX);
+  const reponse = llm ? await demander('', contexte('croupier', evenement), DELAIS_ANNONCE[evenement]) : null;
+  actions.messageMascotte(reponse ?? repliqueCroupier(SECOURS_ANNONCE[evenement], jeu), 'croupier');
 }

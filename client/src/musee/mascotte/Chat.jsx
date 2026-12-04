@@ -1,6 +1,6 @@
 // Le chat avec Unit-46 : historique (sauvegardé dans le store), messages de la mascotte et du visiteur, saisie.
-// Unit-46 écrit quand on arrive et quand on lance la roue ; il répond au visiteur avec le LLM de l'équipe,
-// en croupier à la roue (prop croupier) et en guide dans le couloir.
+// Unit-46 écrit quand on arrive à une table de jeu et quand on lance (roue, machine à sous, blackjack) ; il répond au visiteur avec le LLM de l'équipe,
+// en croupier dans la salle de jeu (prop croupier) et en guide dans le couloir.
 // Tout s'affiche au fil des mots (flux.js), réponses du LLM comme répliques écrites.
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { cn } from '@/lib/utils';

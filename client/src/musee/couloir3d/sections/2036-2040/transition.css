@@ -1,0 +1,29 @@
+/* 2036–2040 : transition « la coupure » (voir transition.jsx). Classes préfixées cou-. */
+.cou { position: fixed; inset: 0; display: grid; place-items: center; pointer-events: none;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: #b8a9b8; }
+
+.cou-boite { display: flex; flex-direction: column; align-items: center; gap: 22px; width: min(560px, 86vw); }
+
+.cou-annee { font-size: clamp(56px, 11vw, 112px); font-weight: 800; line-height: 1; color: #e0569a;
+  font-variant-numeric: tabular-nums; letter-spacing: -.02em; text-shadow: 0 0 28px rgba(154, 61, 107, .55); }
+
+/* La fenêtre système de 2031, en version alerte. */
+.cou-fenetre { width: 100%; border-radius: 10px; background: #160c14;
+  border: 1px solid rgba(224, 86, 154, .35); box-shadow: 0 0 0 1px rgba(154, 61, 107, .3), 0 24px 60px rgba(0, 0, 0, .5); }
+.cou-titre { display: flex; align-items: center; gap: 8px; padding: 10px 16px; font-size: 13px; font-weight: 600;
+  letter-spacing: .02em; border-bottom: 1px solid rgba(224, 86, 154, .2); background: rgba(154, 61, 107, .22);
+  border-radius: 10px 10px 0 0; }
+.cou-pastille { width: 9px; height: 9px; border-radius: 50%; background: #e0569a; animation: cou-clignote 0.6s steps(1) infinite; }
+@keyframes cou-clignote { 50% { opacity: .2; } }
+.cou-message { margin: 0; padding: 22px 20px 8px; font-size: clamp(15px, 2vw, 19px); line-height: 1.5; }
+.cou-message b { color: #fff; font-weight: 700; }
+.cou-pied { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 20px 18px; }
+.cou-attente { font-size: 13px; color: #8f8499; font-variant-numeric: tabular-nums; }
+.cou-depasse { color: #e0569a; font-weight: 600; }
+/* Le bouton que personne ne presse. */
+.cou-bouton { padding: 8px 18px; border-radius: 6px; font-size: 14px; font-weight: 600;
+  background: rgba(184, 169, 184, .1); color: rgba(184, 169, 184, .55); }
+
+@media (prefers-reduced-motion: reduce) {
+  .cou-pastille { animation: none; }
+}

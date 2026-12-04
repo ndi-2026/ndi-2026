@@ -73,8 +73,8 @@ export default function Couloir({ section, oeuvres, emplacementsVisibles = false
     useScene.getState().setAccueil({ pos: [0, HAUTEUR_YEUX, L / 2 - 0.6], look: [0, HAUTEUR_YEUX - 0.15, -L / 2] });
   }, [L]);
 
-  // Dernière salle : la porte affiche « fin du couloir » et mène à la sortie du musée.
-  const suivante = index < SECTIONS.length - 1;
+  // Sur le site, la dernière porte mène à la salle IX (Fable Cronos) : toutes les portes s'ouvrent.
+  const suivante = true;
   const [survolPorte, porteProps] = useSurvol();
   const [survolRetour, retourProps] = useSurvol();
 

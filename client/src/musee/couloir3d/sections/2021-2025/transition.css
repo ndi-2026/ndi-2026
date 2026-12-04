@@ -1,0 +1,33 @@
+/* 2021–2025 : transition « le prompt » (voir transition.jsx). Classes préfixées gen-. */
+.gen { position: fixed; inset: 0; display: grid; place-items: center; pointer-events: none;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: #1b1b24; }
+
+.gen-boite { grid-area: 1 / 1; display: flex; flex-direction: column; align-items: center; gap: 22px;
+  width: min(720px, 86vw); transition: opacity .15s; }
+
+/* Année : grande, en dégradé irisé. */
+.gen-annee { font-size: clamp(56px, 11vw, 120px); font-weight: 800; line-height: 1;
+  font-variant-numeric: tabular-nums; letter-spacing: -.02em;
+  background: linear-gradient(90deg, #7b5cff, #3d8bff, #ff9a6b); -webkit-background-clip: text;
+  background-clip: text; color: transparent; }
+
+/* Barre de chat : bulle blanche, liseré irisé. */
+.gen-chat { position: relative; display: flex; align-items: center; gap: 14px; width: 100%;
+  min-height: 64px; padding: 10px 10px 10px 26px; border-radius: 999px; background: #fff;
+  box-shadow: 0 14px 40px rgba(60, 40, 140, .12);
+  border: 2px solid transparent;
+  background-image: linear-gradient(#fff, #fff), linear-gradient(90deg, #7b5cff, #3d8bff, #ff9a6b);
+  background-origin: border-box; background-clip: padding-box, border-box; }
+.gen-texte { flex: 1; font-size: clamp(15px, 2vw, 20px); font-weight: 500; }
+.gen-curseur { display: inline-block; width: 2px; height: 1.1em; margin-left: 2px; vertical-align: -.18em;
+  background: currentColor; animation: gen-clignote .8s steps(1) infinite; }
+@keyframes gen-clignote { 50% { opacity: 0; } }
+.gen-envoi { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%;
+  background: #d6d5dd; color: #fff; font-size: 22px; font-weight: 700; transition: background .2s, transform .2s; }
+.gen-envoye .gen-envoi { background: linear-gradient(135deg, #7b5cff, #3d8bff, #ff9a6b); transform: scale(1.08); }
+
+/* Statut de génération. */
+.gen-statut { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 60%;
+  font-size: 15px; color: #6b6a78; transition: opacity .2s; }
+.gen-barre { display: block; width: 100%; height: 6px; border-radius: 3px; background: #e3e2ea; overflow: hidden; }
+.gen-barre i { display: block; height: 100%; background: linear-gradient(90deg, #7b5cff, #3d8bff, #ff9a6b); }

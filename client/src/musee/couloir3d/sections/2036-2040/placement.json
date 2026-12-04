@@ -1,0 +1,35 @@
+{
+  "1": [
+    { "mur": "gauche", "z": 0.4 }
+  ],
+  "2": [
+    { "mur": "gauche", "z": 0.15 },
+    { "mur": "droite", "z": 0.7 }
+  ],
+  "3": [
+    { "mur": "gauche", "z": 0 },
+    { "mur": "droite", "z": 0.5 },
+    { "mur": "gauche", "z": 1 }
+  ],
+  "4": [
+    { "mur": "gauche", "z": 0 },
+    { "mur": "droite", "z": 0.33 },
+    { "mur": "gauche", "z": 0.66 },
+    { "mur": "droite", "z": 1 }
+  ],
+  "5": [
+    { "mur": "gauche", "z": 0 },
+    { "mur": "droite", "z": 0 },
+    { "mur": "gauche", "z": 0.5 },
+    { "mur": "droite", "z": 0.5 },
+    { "mur": "gauche", "z": 1 }
+  ],
+  "6": [
+    { "mur": "gauche", "z": 0 },
+    { "mur": "droite", "z": 0 },
+    { "mur": "gauche", "z": 0.5 },
+    { "mur": "droite", "z": 0.5 },
+    { "mur": "gauche", "z": 1 },
+    { "mur": "droite", "z": 1 }
+  ]
+}

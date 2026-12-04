@@ -14,7 +14,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { PerformanceMonitor } from '@react-three/drei';
-import { CameraRig, Resolution } from '../couloir3d/moteur/Camera';
+import { CameraRig } from '../couloir3d/moteur/Camera';
 import Couloir from '../couloir3d/moteur/Couloir';
 import { SECTIONS } from '../couloir3d/moteur/sections';
 import { useScene } from '../couloir3d/moteur/store';
@@ -228,6 +228,11 @@ export default function Couloir3D({
   // Résolution adaptative : si les images par seconde chutent, on dessine moins de pixels (jusqu’à 65 %).
   const [qualite, setQualite] = useState(1);
   const resolution = resolutionSalle * qualite;
+  // Densité de pixels du rendu, passée en prop au Canvas. Plafond à 1,5 : au-delà, la différence ne se
+  // voit pas et le coût double (écrans Retina, 4K). Elle doit passer par la prop et non par setDpr :
+  // R3F remet le DPR à la valeur de sa prop (défaut [1, 2]) à chaque rendu du Canvas, ce qui annulait la
+  // résolution des salles une à deux secondes après chaque entrée (tout se dessinait en DPR 2).
+  const dpr = Math.min(typeof window === 'undefined' ? 1 : window.devicePixelRatio, 1.5) * resolution;
   // Œuvre ouverte : la caméra est arrivée, la scène ne bouge plus derrière le cartel. On ne redessine
   // qu'à la demande (rien ne tourne pour rien), et on reprend à la fermeture.
   const [pause, setPause] = useState(false);
@@ -242,6 +247,7 @@ export default function Couloir3D({
       <Canvas
         camera={{ fov: 60, near: 0.1, far: 200 }}
         gl={{ antialias: ANTIALIAS, powerPreference: 'high-performance' }}
+        dpr={dpr}
         frameloop={pause ? 'demand' : 'always'}
         onCreated={(etat) => {
           // Verre dépoli (transmission, salle V) : il floute de toute façon ce qu'il y a derrière,
@@ -257,7 +263,6 @@ export default function Couloir3D({
           onFallback={() => setQualite(0.65)}
         />
         <RenduCompile salle={scene.id} onPret={onPret} />
-        <Resolution facteur={resolution} />
         <CameraRig />
         <Couloir key={scene.id} section={scene} oeuvres={oeuvresSalle} />
       </Canvas>

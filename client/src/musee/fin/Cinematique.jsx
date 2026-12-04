@@ -4,13 +4,10 @@
 //
 //   <Cinematique test={bool} onAccueil={() => …} onRecommencer={() => …} />
 //
-// Les deux rendus 3D sont dans scenes.js (three.js). « Réduire les effets » : pas de grésillement ni de flash.
-import { useEffect, useRef, useState } from 'react';
-import * as THREE from 'three';
+// Le portail et la ferme sont des vidéos pré-calculées (public/musee/fin/), voir PlanDirect.jsx. « Réduire les effets » : pas de grésillement ni de flash.
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { actions, useMusee } from '../store.js';
 import EcranBleu from './EcranBleu.jsx';
-import { creerFerme } from './ferme.js';
-import { creerPortail } from './scenes.js';
 import './fin.css';
 
 // I. J. Good, « Speculations Concerning the First Ultraintelligent Machine », 1965 (version raccourcie).
@@ -74,87 +71,77 @@ function Citation({ onFin }) {
   );
 }
 
-// Le rendu 3D d'un plan : une scène three.js dans un canvas plein écran.
-// deuxD : la scène se dessine sur un canvas 2D (la ferme) au lieu de three.js.
-function Plan3D({ creer, duree, onFin, children, deuxD = false }) {
-  const hote = useRef(null);
+// Rendu en direct (three.js) : seulement pour fabriquer les vidéos, avec ?direct=1.
+const PlanDirect = lazy(() => import('./PlanDirect.jsx'));
+const DIRECT = (() => {
+  try {
+    return new URLSearchParams(window.location.search).get('direct') === '1';
+  } catch {
+    return false;
+  }
+})();
+
+// Un plan pré-calculé : la vidéo (public/musee/fin/<scene>.mp4) est lue, les textes par-dessus suivent son temps.
+// Si elle ne se charge pas, on passe au plan suivant après sa durée, pour ne jamais bloquer la fin.
+function PlanVideo({ scene, duree, onFin, children }) {
+  const video = useRef(null);
   const [t, setT] = useState(0);
+  const fini = useRef(false);
+  const finir = () => {
+    if (fini.current) return;
+    fini.current = true;
+    onFin();
+  };
   useEffect(() => {
-    const el = hote.current;
-    let renderer;
-    if (deuxD) {
-      const canvas = document.createElement('canvas');
-      const ctx = canvas.getContext('2d', { alpha: false });
-      // Pas plus d'un pixel et demi par pixel CSS : le dessin reste fluide sur un écran haute densité.
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-      renderer = {
-        domElement: canvas,
-        setPixelRatio() {},
-        setSize(l, h) {
-          canvas.width = Math.round(l * dpr);
-          canvas.height = Math.round(h * dpr);
-          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        },
-        dispose() {},
-        forceContextLoss() {},
-        ctx,
-      };
-    } else try {
-      renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-    } catch {
-      // Pas de WebGL : on garde le texte du plan sur fond noir, et on avance quand même.
-      const id = setTimeout(onFin, duree);
-      return () => clearTimeout(id);
-    }
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
-    renderer.setSize(el.clientWidth, el.clientHeight);
-    if (!deuxD) {
-      renderer.outputColorSpace = THREE.SRGBColorSpace;
-      renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    }
-    el.appendChild(renderer.domElement);
-    const scene = creer(deuxD ? renderer.ctx : renderer, el.clientWidth, el.clientHeight);
-    const redim = () => {
-      renderer.setSize(el.clientWidth, el.clientHeight);
-      scene.redimensionner(el.clientWidth, el.clientHeight);
-    };
-    window.addEventListener('resize', redim);
-    const debut = performance.now();
-    let fini = false;
+    const v = video.current;
     let id;
-    let dernierT = -1;
-    const boucle = () => {
-      // En dev, window.__finTemps (secondes) fige le plan à un instant (captures d'écran, réglages).
-      const fige = import.meta.env.DEV && typeof window.__finTemps === 'number';
-      const ms = fige ? window.__finTemps * 1000 : performance.now() - debut;
-      scene.rendre(ms / 1000);
-      const s = Math.floor(ms / 250) / 4;
-      if (s !== dernierT) {
-        dernierT = s;
-        setT(s);
-      }
-      if (ms >= duree && !fini && !fige) {
-        fini = true;
-        onFin();
-        return;
-      }
-      id = requestAnimationFrame(boucle);
+    const suivre = () => {
+      setT(Math.floor(v.currentTime * 4) / 4);
+      id = requestAnimationFrame(suivre);
     };
-    id = requestAnimationFrame(boucle);
+    id = requestAnimationFrame(suivre);
+    v.play().catch(() => {});
+    const secours = setTimeout(finir, duree + 4000); // vidéo bloquée : on avance quand même
     return () => {
       cancelAnimationFrame(id);
-      window.removeEventListener('resize', redim);
-      scene.liberer();
-      renderer.dispose();
-      renderer.forceContextLoss();
-      renderer.domElement.remove();
+      clearTimeout(secours);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   return (
     <div className="fin-plan">
-      <div ref={hote} className="fin-plan__canvas" aria-hidden />
+      <video
+        ref={video}
+        className="fin-plan__video"
+        src={`/musee/fin/${scene}.mp4`}
+        muted
+        playsInline
+        preload="auto"
+        onEnded={finir}
+        onError={() => setTimeout(finir, duree)}
+        aria-hidden
+      />
       {children(t)}
+    </div>
+  );
+}
+
+function Plan(props) {
+  if (!DIRECT) return <PlanVideo {...props} />;
+  return (
+    <Suspense fallback={null}>
+      <PlanDirect {...props} />
+    </Suspense>
+  );
+}
+
+// Les vidéos sont chargées dès le début de la fin (écran noir et citation laissent largement le temps).
+function Prechargement() {
+  if (DIRECT) return null;
+  return (
+    <div hidden>
+      <video src="/musee/fin/portail.mp4" preload="auto" muted />
+      <video src="/musee/fin/ferme.mp4" preload="auto" muted />
     </div>
   );
 }
@@ -253,21 +240,22 @@ export default function Cinematique({ test = false, onAccueil, onRecommencer }) 
       aria-label="Fin du jeu"
       className={'fin-cinematique ' + (reduire ? 'fin-reduit' : '') + (plan === 'bleu' ? '' : ' fin-sans-curseur')}
     >
+      {(plan === 'noir' || plan === 'citation') && <Prechargement />}
       {plan === 'citation' && <Citation onFin={() => setPlan('portail')} />}
 
       {plan === 'portail' && (
-        <Plan3D creer={creerPortail} duree={PORTAIL} onFin={() => setPlan('ferme')}>
+        <Plan scene="portail" duree={PORTAIL} onFin={() => setPlan('ferme')}>
           {(t) => (
             <>
               <Journal t={t} lignes={LIGNES_PORTAIL} />
               {!reduire && t >= 9.25 && <div className="fin-flash" />}
             </>
           )}
-        </Plan3D>
+        </Plan>
       )}
 
       {plan === 'ferme' && (
-        <Plan3D creer={creerFerme} deuxD duree={FERME} onFin={() => setPlan('bleu')}>
+        <Plan scene="ferme" duree={FERME} onFin={() => setPlan('bleu')}>
           {(t) => (
             <>
               <div className="fin-ouverture" />
@@ -279,7 +267,7 @@ export default function Cinematique({ test = false, onAccueil, onRecommencer }) 
               {t >= 12.5 && <div className={reduire ? 'fin-coupure' : 'fin-glitch'} />}
             </>
           )}
-        </Plan3D>
+        </Plan>
       )}
 
       {plan !== 'bleu' && plan !== 'noir' && <div className="fin-trame" aria-hidden />}

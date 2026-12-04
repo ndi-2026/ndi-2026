@@ -501,13 +501,7 @@ export default function Musee() {
       {transition && <Transition {...transition} reduire={reduireEffets} onFin={finTransition} />}
       <SalleFinale
         ouverte={salleFinale}
-        dansLaScene={COULOIR_3D}
         onRetour={() => setSalleFinale(false)}
-        onSortir={() => {
-          setSalleFinale(false);
-          setDansSalleFinale(false);
-          actions.sortir();
-        }}
         onFin={() => {
           // La salle (une fenêtre modale) se ferme d'abord : sinon elle bloquerait les clics sur l'écran bleu.
           setSalleFinale(false);

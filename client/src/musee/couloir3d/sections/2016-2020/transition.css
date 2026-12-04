@@ -1,0 +1,40 @@
+/* 2016–2020 : transition « fil qu'on scrolle » (voir transition.jsx). Classes préfixées fil-. */
+.fil { position: fixed; inset: 0; display: grid; place-items: center; overflow: hidden;
+  pointer-events: none; opacity: 0; transition: opacity .35s; }
+.fil:not(.fil-cache) { opacity: 1; }
+
+/* Téléphone : monte depuis le bas, puis s'efface quand le dernier post s'ouvre. */
+.fil-telephone { position: relative; grid-area: 1 / 1; overflow: hidden; background: #fff;
+  border-radius: 28px; outline: 10px solid #262626; box-shadow: 0 30px 80px rgba(120, 40, 70, .35);
+  transform: translateY(40vh); transition: transform .45s cubic-bezier(.2, .8, .2, 1), opacity .3s; }
+.fil-arrivee .fil-telephone, .fil-defile .fil-telephone, .fil-ouverture .fil-telephone { transform: none; }
+.fil-ouverture .fil-telephone { opacity: 0; }
+
+.fil-barre { position: absolute; inset: 0 0 auto; z-index: 1; display: flex; align-items: center;
+  justify-content: space-between; padding: 0 6%; background: #fff; border-bottom: 1px solid #efefef;
+  font-family: system-ui, sans-serif; color: #262626; }
+.fil-annee { font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: .02em;
+  background: linear-gradient(90deg, #f9b233, #ff4f9a, #8a3ab9); -webkit-background-clip: text;
+  background-clip: text; color: transparent; }
+.fil-icones-haut { font-size: .7em; letter-spacing: .4em; }
+
+.fil-flux { position: absolute; left: 0; right: 0; transition-property: transform;
+  transition-timing-function: cubic-bezier(.6, 0, .25, 1); }
+.fil-post { display: flex; flex-direction: column; }
+.fil-entete { display: flex; align-items: center; gap: 4%; padding: 0 5%; }
+.fil-avatar { flex: none; border-radius: 50%; background: #f0c4cc;
+  box-shadow: 0 0 0 2px #fff, 0 0 0 4px #ff4f9a; }
+.fil-traits { display: flex; flex-direction: column; gap: 5px; flex: 1; }
+.fil-traits i, .fil-bas i { display: block; height: 7px; border-radius: 4px; background: #dbdbdb; }
+.fil-image { position: relative; overflow: hidden; }
+.fil-rond { position: absolute; width: 46%; aspect-ratio: 1; border-radius: 50%; right: -8%; bottom: -10%;
+  opacity: .6; mix-blend-mode: multiply; }
+.fil-bas { display: flex; flex-direction: column; justify-content: center; gap: 6px; padding: 0 5%;
+  color: #262626; font-family: system-ui, sans-serif; letter-spacing: .5em; }
+
+/* Fenêtre sur le couloir : petite (taille d'une image de post), puis plein écran. */
+.fil-fenetre { grid-area: 1 / 1; animation: fil-ouvre cubic-bezier(.7, 0, .2, 1) forwards; }
+@keyframes fil-ouvre {
+  from { width: var(--taille); height: var(--taille); border-radius: 4px; }
+  to   { width: 100vw; height: 100vh; border-radius: 0; }
+}

@@ -1,6 +1,6 @@
 // Le chat avec Unit-46 : historique (sauvegardé dans le store), messages de la mascotte et du visiteur, saisie.
-// Unit-46 écrit quand on arrive et quand on lance la roue ; il répond au visiteur avec le LLM de l'équipe,
-// en croupier à la roue (prop croupier) et en guide dans le couloir.
+// Unit-46 écrit quand on arrive à une table de jeu et quand on lance (roue, machine à sous, blackjack) ; il répond au visiteur avec le LLM de l'équipe,
+// en croupier dans la salle de jeu (prop croupier) et en guide dans le couloir.
 // Tout s'affiche au fil des mots (flux.js), réponses du LLM comme répliques écrites.
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { cn } from '@/lib/utils';
@@ -45,7 +45,15 @@ function TexteFlux({ texte, date, reduire, onProgres }) {
 }
 
 // portrait : Unit-46 en grand en tête du chat, présenté comme une pièce du musée (colonne du guide).
-export default function Chat({ croupier = false, portrait = false, alerte = 0, onFermer, className }) {
+// sansRobot : pas de robot en tête (salle de jeu, où Unit-46 se tient déjà derrière les tables).
+export default function Chat({
+  croupier = false,
+  portrait = false,
+  sansRobot = false,
+  alerte = 0,
+  onFermer,
+  className,
+}) {
   const champ = useId(); // plusieurs chats peuvent être ouverts (colonne du guide + tablette)
   const chat = useMusee((s) => s.chat);
   const reduire = useMusee((s) => s.reduireEffets);
@@ -95,16 +103,19 @@ export default function Chat({ croupier = false, portrait = false, alerte = 0, o
         )}
       >
         {/* En portrait, le robot se tient sur un socle, comme les œuvres, avec son cartel dessous. */}
-        <div className={cn('shrink-0', portrait && 'flex justify-center border-b-2 border-[#ebe7de]/50')}>
-          <Robot
-            croupier={croupier}
-            enervee={croupier ? enerve : undefined}
-            alerte={alerte}
-            parle={enCours}
-            anime={!reduire}
-            className={portrait ? 'w-32 [@media(min-height:820px)]:w-48' : 'w-10'}
-          />
-        </div>
+        {!sansRobot && (
+          <div className={cn('shrink-0', portrait && 'flex justify-center border-b-2 border-[#ebe7de]/50')}>
+            <Robot
+              cliquable={portrait}
+              croupier={croupier}
+              enervee={croupier ? enerve : undefined}
+              alerte={alerte}
+              parle={enCours}
+              anime={!reduire}
+              className={portrait ? 'w-32 [@media(min-height:820px)]:w-48' : 'w-10'}
+            />
+          </div>
+        )}
         <div className="min-w-0 flex-1">
           {portrait && <p className="etiquette m-0 mb-1 opacity-70">N° 46 · Guide du musée</p>}
           <p className={cn('m-0', portrait ? 'titre-serif text-3xl leading-none' : 'text-sm')}>{mascotte.nom}</p>
@@ -114,13 +125,7 @@ export default function Chat({ croupier = false, portrait = false, alerte = 0, o
               portrait && 'mt-2',
             )}
           >
-            <span
-              aria-hidden
-              className={cn(
-                'size-1.5 rounded-full',
-                enLigne ? 'bg-[#5fd068]' : 'bg-[#ebe7de]/40',
-              )}
-            />
+            <span aria-hidden className={cn('size-1.5 rounded-full', enLigne ? 'bg-[#5fd068]' : 'bg-[#ebe7de]/40')} />
             {enCours
               ? 'écrit…'
               : !enLigne
@@ -157,7 +162,11 @@ export default function Chat({ croupier = false, portrait = false, alerte = 0, o
           return (
             <li
               key={m.date + '-' + i}
-              className={cn('flex max-w-[88%] list-none flex-col gap-0.5', moi && 'self-end items-end')}
+              className={cn(
+                'flex max-w-[88%] list-none flex-col gap-0.5',
+                moi && 'self-end items-end',
+                !reduire && i >= chat.length - 3 && (moi ? 'anim-message-moi' : 'anim-message'),
+              )}
             >
               <span className="text-xs tracking-wide opacity-70">
                 {moi ? 'Vous' : mascotte.nom} · {heure(m.date)}
@@ -174,7 +183,10 @@ export default function Chat({ croupier = false, portrait = false, alerte = 0, o
           );
         })}
         {enCours && (
-          <li className="flex max-w-[88%] list-none flex-col gap-0.5" aria-busy="true">
+          <li
+            className={cn('flex max-w-[88%] list-none flex-col gap-0.5', !reduire && 'anim-message')}
+            aria-busy="true"
+          >
             <span className="text-xs tracking-wide opacity-70">{mascotte.nom} · maintenant</span>
             <span className="border border-[#ebe7de]/15 bg-[#ebe7de]/[0.06] px-3 py-2">
               <Points reduire={reduire} />
@@ -183,11 +195,15 @@ export default function Chat({ croupier = false, portrait = false, alerte = 0, o
         )}
       </ol>
 
-      <form onSubmit={envoyer} className="flex shrink-0 border-t border-[#ebe7de]/15 text-[0.9rem]">
+      {/* Saisie bien visible : encadrée, plus grande, en clair sur fond sombre, avec un bouton plein. */}
+      <form
+        onSubmit={envoyer}
+        className="m-2 mt-1 flex shrink-0 border-2 border-[#ebe7de]/80 bg-[#ebe7de]/[0.08] text-base shadow-[0_0_14px_rgb(235_231_222/0.12)] transition-colors focus-within:border-[#ebe7de] focus-within:bg-[#ebe7de]/[0.12] focus-within:shadow-[0_0_18px_rgb(235_231_222/0.3)]"
+      >
         <label htmlFor={champ} className="sr-only">
           Votre message à {mascotte.nom}
         </label>
-        <span className="py-3 pl-3 opacity-70" aria-hidden>
+        <span className="py-3 pl-3 font-bold" aria-hidden>
           &gt;
         </span>
         <input
@@ -195,15 +211,15 @@ export default function Chat({ croupier = false, portrait = false, alerte = 0, o
           value={message}
           onChange={(e) => setMessage(e.target.value)}
           onKeyDown={(e) => e.stopPropagation()}
-          placeholder={`écrire à ${mascotte.nom}`}
+          placeholder={`Écrivez à ${mascotte.nom}…`}
           maxLength={MAX_CARACTERES}
           autoComplete="off"
-          className="min-w-0 flex-1 bg-transparent px-2 py-3 outline-none placeholder:text-[#ebe7de]/55"
+          className="min-w-0 flex-1 bg-transparent px-2 py-3 caret-[#ebe7de] outline-none placeholder:text-[#ebe7de]/75"
         />
         <button
           type="submit"
           disabled={enCours || !message.trim()}
-          className="border-l border-[#ebe7de]/15 px-3 text-xs tracking-[0.12em] uppercase hover:bg-[#ebe7de]/10 disabled:opacity-50"
+          className="bg-[#ebe7de] px-4 text-xs font-semibold tracking-[0.12em] text-[#151311] uppercase hover:bg-white disabled:bg-[#ebe7de]/40"
         >
           Envoyer
         </button>

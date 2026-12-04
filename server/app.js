@@ -47,10 +47,13 @@ if (storageMode === 'locale') {
 // --- Front compilé (production) --------------------------------------
 if (fs.existsSync(clientDist)) {
   app.use(express.static(clientDist));
-  // Toute autre URL renvoie index.html : c'est React qui gère la page.
+  // Garder les routes React ici ; les autres URL doivent recevoir le vrai document 404.
+  const pages = new Set(['/', '/musee', '/a-propos', '/jury', '/histoire-jury', '/equipe', '/exemple', '/composants']);
   app.use((req, res, next) => {
     if (req.method !== 'GET') return next();
-    res.sendFile(path.join(clientDist, 'index.html'));
+    const url = req.path.replace(/\/+$/, '') || '/';
+    if (pages.has(url)) return res.sendFile(path.join(clientDist, 'index.html'));
+    res.status(404).sendFile(path.join(clientDist, '404.html'));
   });
 }
 

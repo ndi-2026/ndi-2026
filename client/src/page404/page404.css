@@ -1,0 +1,124 @@
+/* Page 404 : mise en page de l'écran (Page404.jsx). Le moniteur prend toute la fenêtre, pas de format 4/3. */
+.moniteur-404 {
+  border-radius: 18px;
+  background: #cfc7b4;
+  padding: 7px 7px 0;
+  box-shadow:
+    inset 0 2px 0 rgb(255 255 255 / 0.5),
+    inset 0 -3px 0 rgb(0 0 0 / 0.2),
+    0 30px 80px rgb(0 0 0 / 0.6);
+}
+@media (min-width: 640px) {
+  .moniteur-404 {
+    border-radius: 26px;
+    padding: 16px 16px 0;
+  }
+}
+
+/* Mobile : tout en colonne. Titre, puis le jeu (la place qui reste), puis Unit-46 qui commente et les sorties.
+   La colonne de texte du bureau (.zone-texte) s'efface : ses blocs se placent seuls dans la grille. */
+.scene-404 {
+  display: grid;
+  height: 100%;
+  min-height: 0;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(0, 1fr) auto auto auto;
+  grid-template-areas: 'etat' 'titre' 'jeu' 'robot' 'actions' 'pied';
+  gap: 12px;
+  padding: 12px 14px;
+}
+.zone-texte {
+  display: contents;
+}
+.zone-etat {
+  grid-area: etat;
+}
+.zone-titre {
+  grid-area: titre;
+}
+.zone-robot {
+  grid-area: robot;
+}
+.zone-jeu {
+  grid-area: jeu;
+  min-height: 240px;
+}
+.zone-actions {
+  grid-area: actions;
+  justify-content: space-between;
+}
+.zone-pied {
+  grid-area: pied;
+}
+.titre-404 {
+  font-size: clamp(26px, 8vw, 40px);
+}
+.robot-404 {
+  width: 56px;
+}
+
+/* Bureau : une colonne de texte groupée et centrée verticalement (titre, Unit-46, sorties),
+   et le jeu à droite, au format 4/3, centré dans la place qui reste. */
+@media (min-width: 768px) {
+  .scene-404 {
+    grid-template-columns: minmax(17rem, 0.85fr) minmax(0, 1.5fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      'etat etat'
+      'texte jeu'
+      'pied pied';
+    column-gap: clamp(24px, 3.5vw, 64px);
+    row-gap: clamp(12px, 2.2vh, 28px);
+    padding: clamp(16px, 2.6vh, 34px) clamp(20px, 3vw, 48px);
+  }
+  .zone-texte {
+    grid-area: texte;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: clamp(22px, 4.5vh, 56px);
+    min-height: 0;
+  }
+  .zone-robot {
+    padding-top: clamp(18px, 3.5vh, 40px);
+    border-top: 2px dashed rgb(236 228 207 / 0.25);
+  }
+  .zone-actions {
+    justify-content: flex-start;
+  }
+  .zone-jeu {
+    align-self: center;
+    justify-self: center;
+    width: 100%;
+    max-width: calc((100vh - 220px) * 4 / 3);
+    aspect-ratio: 4 / 3;
+    max-height: 100%;
+    min-height: 0;
+  }
+  .titre-404 {
+    font-size: clamp(36px, 4.2vw, 84px);
+  }
+  .robot-404 {
+    width: clamp(88px, 8.5vw, 160px);
+  }
+}
+
+/* Bulle d'Unit-46 : cadre pixel, petite pointe vers le robot. */
+.bulle-404 {
+  position: relative;
+  border: 2px solid rgb(236 228 207 / 0.75);
+  background: rgb(236 228 207 / 0.06);
+  padding: 6px 10px;
+  font-size: clamp(16px, 1.55vw, 24px);
+  line-height: 1.15;
+  min-height: 2.6em;
+}
+.bulle-404::before {
+  content: '';
+  position: absolute;
+  left: -9px;
+  bottom: 10px;
+  width: 9px;
+  height: 9px;
+  background: linear-gradient(135deg, transparent 50%, rgb(236 228 207 / 0.75) 50%);
+}

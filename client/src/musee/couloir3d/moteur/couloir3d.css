@@ -1,0 +1,11 @@
+/* Styles du couloir 3D (repris de design-couloirs/src/styles.css : seulement ce qui sert dans le site). */
+
+/* Résolution réduite : on agrandit sans lisser pour avoir de vrais gros pixels. */
+.couloir3d.pixelise canvas { image-rendering: pixelated; }
+
+/* Transition par défaut : fondu au noir, l'année défile. */
+.transition-defaut { position: fixed; inset: 0; display: grid; place-items: center; background: #000;
+  opacity: 0; transition: opacity .4s; pointer-events: none; }
+.transition-defaut.visible { opacity: 1; }
+.transition-defaut span { font: 600 clamp(64px, 14vw, 160px)/1 system-ui, sans-serif; letter-spacing: .05em;
+  color: #f4efe6; font-variant-numeric: tabular-nums; }

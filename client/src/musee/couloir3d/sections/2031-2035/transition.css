@@ -1,0 +1,43 @@
+/* 2031–2035 : transition « le mur d'écrans » (voir transition.jsx). Classes préfixées mde-. */
+.mde { position: fixed; inset: 0; display: grid; place-items: center; pointer-events: none; overflow: hidden;
+  font-family: ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace; color: #c9c3dc; }
+.mde-fond { position: absolute; inset: 0; background: #1d1833; }
+
+/* Le mur : une grille d'écrans et un bandeau d'état, centrés. */
+.mde-cadre { position: relative; display: flex; flex-direction: column; gap: 10px; width: min(900px, 90vw);
+  transform-origin: 50% 45%; will-change: transform, opacity; }
+.mde-grille { display: grid; gap: 8px; }
+
+/* Un écran : éteint (noir bleuté), puis allumé avec libellé, petit graphique et valeur en vert d'état. */
+.mde-ecran { display: flex; flex-direction: column; justify-content: space-between; gap: 4px; aspect-ratio: 16 / 9;
+  padding: 7px 9px; border-radius: 4px; background: #110e1f; border: 1px solid rgba(124, 91, 184, .18);
+  opacity: .35; transition: opacity .18s, background .18s, border-color .18s; }
+.mde-allume { opacity: 1; background: #17132a; border-color: rgba(124, 91, 184, .55);
+  box-shadow: 0 0 14px rgba(124, 91, 184, .25), inset 0 0 18px rgba(124, 91, 184, .12); }
+.mde-libelle { font-size: clamp(8px, 1vw, 11px); letter-spacing: .08em; text-transform: uppercase; color: #9d96b3;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mde-valeur { font-size: clamp(8px, 1vw, 11px); color: #6fe0b0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mde-ecran:not(.mde-allume) > * { visibility: hidden; }
+
+/* Petits graphiques. */
+.mde-ecran svg { width: 100%; flex: 1; min-height: 0; }
+.mde-ecran polyline { fill: none; stroke: #a58bff; stroke-width: 1.4; }
+.mde-ecran rect { fill: #7c5bb8; }
+.mde-ecran rect.mde-vide { fill: rgba(201, 195, 220, .15); }
+.mde-ecran circle { fill: #6fe0b0; }
+.mde-rues { stroke: rgba(165, 139, 255, .45); stroke-width: .8; fill: none; }
+
+/* L'anomalie : un écran passe en ambre et copie quelque chose. */
+.mde-ambre { background: #1f1710; border-color: rgba(255, 180, 94, .7);
+  box-shadow: 0 0 16px rgba(255, 180, 94, .3), inset 0 0 18px rgba(255, 180, 94, .1); }
+.mde-ambre .mde-libelle, .mde-ambre .mde-valeur { color: #ffb45e; }
+.mde-copie { display: block; height: 3px; border-radius: 2px; background: rgba(255, 180, 94, .2); overflow: hidden; }
+.mde-copie i { display: block; height: 100%; background: #ffb45e; }
+
+/* Bandeau d'état sous le mur. */
+.mde-bandeau { display: flex; align-items: center; gap: 14px; padding: 8px 14px; border-radius: 4px;
+  background: #15112a; border: 1px solid rgba(124, 91, 184, .45); font-size: clamp(10px, 1.2vw, 13px); }
+.mde-bandeau > :first-child { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mde-annee { font-size: clamp(18px, 2.6vw, 28px); font-weight: 800; color: #a58bff; font-variant-numeric: tabular-nums;
+  text-shadow: 0 0 18px rgba(124, 91, 184, .55); }
+.mde-ok { color: #6fe0b0; font-weight: 700; }

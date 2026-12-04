@@ -2,6 +2,7 @@
 // Lancer : npm test
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
 
 delete process.env.DATABASE_URL;
 process.env.LOCAL_DB_PATH = 'memory://';
@@ -111,6 +112,31 @@ test('route API inconnue : 404 JSON', async () => {
   assert.equal(res.status, 404);
 });
 
+const page404 = new URL('../../client/dist/404.html', import.meta.url);
+test(
+  'une route inconnue sert la page 404 et les pages React restent accessibles',
+  { skip: !existsSync(page404) },
+  async () => {
+    const visite = await fetch(`${base}/musee?jury=1`);
+    assert.equal(visite.status, 200);
+    assert.equal((await fetch(`${base}/jury`)).status, 200);
+    assert.equal((await fetch(`${base}/histoire-jury`)).status, 200);
+
+    const fichier404 = await fetch(`${base}/404.html`);
+    assert.equal(fichier404.status, 200);
+    const jeu404 = await fichier404.text();
+    // La page est rendue par React (src/page404/) : on vérifie le document et son script.
+    assert.match(jeu404, /Secteur introuvable/);
+    assert.match(jeu404, /assets\/404-[\w-]+\.js/);
+
+    const inconnue = await fetch(`${base}/salle-qui-nexiste-pas`);
+    assert.equal(inconnue.status, 404);
+    const html = await inconnue.text();
+    assert.match(html, /Secteur introuvable/);
+    assert.match(html, /assets\/404-[\w-]+\.js/);
+  },
+);
+
 const envoiImage = async (token, contenu, type, nom) => {
   const form = new FormData();
   form.append('image', new Blob([contenu], { type }), nom);
@@ -202,13 +228,14 @@ test('POST /api/mascotte relaie au LLM un contexte rédigé en français', async
     });
     assert.equal(res.status, 200);
     assert.deepEqual(await res.json(), { reponse: 'Faites vos jeux.' });
-    assert.deepEqual(llm.recus[0], {
+    const { confidences, ...etat } = llm.recus[0].contexte;
+    assert.ok(confidences); // jusqu'où Unit-46 se dévoile (server/mascotte/contexte.js)
+    assert.deepEqual({ message: llm.recus[0].message, contexte: etat }, {
       message: 'Salut',
       contexte: {
         role: 'croupier',
         evenement: 'chat',
-        modeJury: 'non',
-        jetons: '3 sur 10',
+        jetons: '3 sur 10', // pas de modeJury hors mode jury : l'API croirait les jetons illimités
         obtenues: 2,
         total: 24,
         raretes: 'commune, épique',
@@ -230,9 +257,32 @@ test('POST /api/mascotte relaie au LLM un contexte rédigé en français', async
       raretes: 'aucune (collection complète)',
     });
     await demanderMascotte({ message: 'Et ici ?', contexte: { role: 'guide', periode: '2006-2010', jetons: 4 } });
-    assert.deepEqual(llm.recus[2], { message: 'Et ici ?', contexte: { role: 'guide', periode: '2006-2010' } });
+    const { confidences: _c, ...guide } = llm.recus[2].contexte;
+    assert.deepEqual(guide, { role: 'guide', periode: '2006-2010' });
   } finally {
     llm.fermer();
+  }
+});
+
+test('POST /api/mascotte lit le flux NDJSON de l\'API (Ollama) et renvoie la réponse d\'un bloc', async () => {
+  const http = await import('node:http');
+  const llm = http.createServer((req, res) => {
+    req.resume();
+    res.writeHead(200, { 'Content-Type': 'application/x-ndjson' });
+    res.write('{"message":{"role":"assistant","content":"Faites "},"done":false}\n');
+    res.write('{"message":{"role":"assistant","content":"vos jeux."},"done":false}\n');
+    res.end('{"message":{"role":"assistant","content":""},"done":true}\n');
+  });
+  llm.listen(0);
+  await new Promise((r) => llm.once('listening', r));
+  process.env.MASCOT_API_URL = `http://localhost:${llm.address().port}/mascotte`;
+  try {
+    const res = await demanderMascotte({ message: 'Salut', contexte: { role: 'guide' } }, '198.51.100.9');
+    assert.equal(res.status, 200);
+    assert.deepEqual(await res.json(), { reponse: 'Faites vos jeux.' });
+  } finally {
+    delete process.env.MASCOT_API_URL;
+    llm.close();
   }
 });
 

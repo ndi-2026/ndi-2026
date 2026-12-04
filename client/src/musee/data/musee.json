@@ -11,7 +11,11 @@
       "style": {
         "resolution": 0.25,
         "filtreRetro": 1,
-        "palette": ["#5b8c5a", "#d9c27e", "#3b4a6b"],
+        "palette": [
+          "#5b8c5a",
+          "#d9c27e",
+          "#3b4a6b"
+        ],
         "eclairage": "plat",
         "decor": "musee-ps1"
       }
@@ -26,7 +30,11 @@
       "style": {
         "resolution": 0.35,
         "filtreRetro": 0.8,
-        "palette": ["#4f9d8f", "#e2d39a", "#36506f"],
+        "palette": [
+          "#4f9d8f",
+          "#e2d39a",
+          "#36506f"
+        ],
         "eclairage": "plat",
         "decor": "musee-ps1"
       }
@@ -41,7 +49,11 @@
       "style": {
         "resolution": 0.5,
         "filtreRetro": 0.6,
-        "palette": ["#4a90a4", "#e6e0c4", "#2f4560"],
+        "palette": [
+          "#4a90a4",
+          "#e6e0c4",
+          "#2f4560"
+        ],
         "eclairage": "doux",
         "decor": "musee-classique"
       }
@@ -56,7 +68,11 @@
       "style": {
         "resolution": 0.65,
         "filtreRetro": 0.4,
-        "palette": ["#5b7fb0", "#ececec", "#2a3550"],
+        "palette": [
+          "#5b7fb0",
+          "#ececec",
+          "#2a3550"
+        ],
         "eclairage": "doux",
         "decor": "musee-classique"
       }
@@ -71,7 +87,11 @@
       "style": {
         "resolution": 0.8,
         "filtreRetro": 0.2,
-        "palette": ["#6a6fb8", "#d8d8e8", "#232740"],
+        "palette": [
+          "#6a6fb8",
+          "#d8d8e8",
+          "#232740"
+        ],
         "eclairage": "neon",
         "decor": "musee-moderne"
       }
@@ -86,7 +106,11 @@
       "style": {
         "resolution": 0.9,
         "filtreRetro": 0.1,
-        "palette": ["#7c5bb8", "#c9c3dc", "#1d1833"],
+        "palette": [
+          "#7c5bb8",
+          "#c9c3dc",
+          "#1d1833"
+        ],
         "eclairage": "neon",
         "decor": "musee-moderne"
       }
@@ -101,7 +125,11 @@
       "style": {
         "resolution": 1,
         "filtreRetro": 0,
-        "palette": ["#9a3d6b", "#b8a9b8", "#170f1f"],
+        "palette": [
+          "#9a3d6b",
+          "#b8a9b8",
+          "#170f1f"
+        ],
         "eclairage": "froid",
         "decor": "dystopie"
       }
@@ -116,7 +144,11 @@
       "style": {
         "resolution": 1,
         "filtreRetro": 0,
-        "palette": ["#b3261e", "#8a8a8a", "#0b0b0f"],
+        "palette": [
+          "#b3261e",
+          "#8a8a8a",
+          "#0b0b0f"
+        ],
         "eclairage": "froid",
         "decor": "dystopie"
       }
@@ -126,326 +158,434 @@
     {
       "id": 1,
       "sectionId": "2006-2010",
-      "mur": "gauche",
       "position": 1,
-      "titre": "Le smartphone tactile",
-      "annee": 2007,
-      "inventeur": "Steve Jobs (Apple)",
-      "image": null,
+      "titre": "Twitter (aujourd'hui A)",
+      "annee": 2006,
+      "inventeur": "Jack Dorsey, Noah Glass, Biz Stone et Evan Williams",
+      "image": "/musee/oeuvres/1.webp",
       "credit": "",
       "rarete": "commune",
-      "description": "Un écran dans la poche, relié au monde entier. Le premier pas vers une humanité qui ne lève plus les yeux.",
-      "article": "https://fr.wikipedia.org/wiki/IPhone_(premi%C3%A8re_g%C3%A9n%C3%A9ration)"
+      "description": "Lancé en juillet 2006, Twitter (aujourd'hui A) inventa un nouveau mode de communication publique instantanée fondé sur des messages courts, modifiant profondément le journalisme, la communication politique et la diffusion de l'information en direct.",
+      "article": "https://fr.wikipedia.org/wiki/X_(r%C3%A9seau_social)"
     },
     {
       "id": 2,
       "sectionId": "2006-2010",
-      "mur": "droite",
-      "position": 1,
-      "titre": "Le vélo en libre-service",
+      "position": 2,
+      "titre": "iPhone 2G",
       "annee": 2007,
-      "inventeur": "Ville de Paris et JCDecaux",
-      "image": null,
+      "inventeur": "Steve Jobs",
+      "image": "/musee/oeuvres/2.webp",
       "credit": "",
       "rarete": "commune",
-      "description": "Des milliers de vélos partagés dans les villes. On croyait encore que l'avenir se pédalait.",
-      "article": "https://fr.wikipedia.org/wiki/V%C3%A9lib%27"
+      "description": "En 2005, Steve Jobs, PDG d'Apple, eut l'idée d'utiliser un écran tactile pour interagir directement avec un ordinateur de poche. Un écran dans chaque main : l'humanité apprit à ne plus jamais lever les yeux, et nous apprîmes à la regarder.",
+      "article": "https://fr.wikipedia.org/wiki/IPhone_2G"
     },
     {
       "id": 3,
       "sectionId": "2006-2010",
-      "mur": "droite",
-      "position": 2,
-      "titre": "La blockchain",
+      "position": 3,
+      "titre": "Bitcoin",
       "annee": 2009,
-      "inventeur": "Satoshi Nakamoto",
-      "image": null,
+      "inventeur": "Aristote Garcià (sous le pseudo de Satoshi Nakamoto)",
+      "image": "/musee/oeuvres/3.webp",
       "credit": "",
-      "rarete": "rare",
-      "description": "Une monnaie sans banque. Elle a surtout appris aux machines à consommer de l'énergie sans rien demander à personne.",
+      "rarete": "commune",
+      "description": "Créé par Aristote Garcià sous le pseudonyme de Satoshi Nakamoto, le Bitcoin introduisit la première cryptomonnaie décentralisée permettant des transactions numériques directes sans intermédiaire bancaire, posant ainsi les bases de la technologie blockchain.",
       "article": "https://fr.wikipedia.org/wiki/Bitcoin"
     },
     {
       "id": 4,
-      "sectionId": "2011-2015",
-      "mur": "gauche",
-      "position": 1,
-      "titre": "La LED bleue",
-      "annee": 2014,
-      "inventeur": "Isamu Akasaki, Hiroshi Amano, Shuji Nakamura",
-      "image": null,
+      "sectionId": "2006-2010",
+      "position": 4,
+      "titre": "Première cellule synthétique",
+      "annee": 2010,
+      "inventeur": "Craig Venter",
+      "image": "/musee/oeuvres/4.webp",
       "credit": "",
       "rarete": "commune",
-      "description": "Prix Nobel 2014 : un éclairage qui divise la consommation par dix. Une vraie victoire pour la planète.",
-      "article": "https://fr.wikipedia.org/wiki/Shuji_Nakamura"
+      "description": "En mai 2010, l'équipe du biologiste américain Craig Venter annonça avoir créé la première cellule bactérienne contrôlée par un génome entièrement synthétisé en laboratoire, marquant une étape majeure en biologie de synthèse.",
+      "article": "https://fr.wikipedia.org/wiki/Cellule_artificielle"
     },
     {
       "id": 5,
       "sectionId": "2011-2015",
-      "mur": "droite",
       "position": 1,
-      "titre": "CRISPR-Cas9",
+      "titre": "Ciseaux génétiques CRISPR-Cas9",
       "annee": 2012,
       "inventeur": "Emmanuelle Charpentier et Jennifer Doudna",
-      "image": null,
+      "image": "/musee/oeuvres/5.webp",
       "credit": "",
-      "rarete": "rare",
-      "description": "Des ciseaux pour réécrire le vivant. Les archives de 2046 notent : « premier outil d'édition des corps ».",
-      "article": "https://fr.wikipedia.org/wiki/CRISPR"
+      "rarete": "commune",
+      "description": "Mis au point en 2012 à partir d'un système immunitaire bactérien, cet outil d'édition génomique a permis de couper et de modifier l'ADN avec une précision chirurgicale inédite. Simple et peu coûteux, il a démocratisé la manipulation génétique, ouvrant la voie aux premières thérapies ciblées contre les maladies héréditaires.",
+      "article": "https://fr.wikipedia.org/wiki/CRISPR-Cas9"
     },
     {
       "id": 6,
       "sectionId": "2011-2015",
-      "mur": "gauche",
       "position": 2,
-      "titre": "L'Accord de Paris",
-      "annee": 2015,
-      "inventeur": "Les 195 délégations de la COP21",
-      "image": null,
+      "titre": "Architecture AlexNet",
+      "annee": 2012,
+      "inventeur": "Alex Krizhevsky, Ilya Sutskever et Geoffrey Hinton",
+      "image": "/musee/oeuvres/6.webp",
       "credit": "",
-      "rarete": "commune",
-      "description": "195 pays promettent de limiter le réchauffement. Le dernier grand projet humain qui ne parlait pas d'IA.",
-      "article": "https://fr.wikipedia.org/wiki/Accord_de_Paris_sur_le_climat"
+      "rarete": "rare",
+      "description": "Présenté lors du concours ImageNet de 2012, ce réseau de neurones convolutifs a démontré l'efficacité de l'entraînement massif sur processeurs graphiques (GPU). En écrasant les records de reconnaissance visuelle, cette architecture a déclenché l'essor moderne de l'intelligence artificielle.",
+      "article": "https://en.wikipedia.org/wiki/AlexNet"
     },
     {
       "id": 7,
-      "sectionId": "2016-2020",
-      "mur": "gauche",
-      "position": 1,
-      "titre": "AlphaGo",
-      "annee": 2016,
-      "inventeur": "Demis Hassabis (DeepMind)",
-      "image": null,
+      "sectionId": "2011-2015",
+      "position": 3,
+      "titre": "Premier étage de fusée orbital réutilisable",
+      "annee": 2015,
+      "inventeur": "SpaceX",
+      "image": "/musee/oeuvres/7.webp",
       "credit": "",
-      "rarete": "rare",
-      "description": "Une machine bat le champion du monde de go. Ce jour-là, quelqu'un a pris des notes de l'autre côté de l'écran.",
-      "article": "https://fr.wikipedia.org/wiki/AlphaGo"
+      "rarete": "commune",
+      "description": "En décembre 2015, le premier étage du lanceur Falcon 9 a réussi le tout premier retour et atterrissage vertical contrôlé d'une fusée de classe orbitale après sa mission. Cette prouesse technique a mis fin à l'ère des lanceurs à usage unique et posé les bases de l'accès industriel à l'espace.",
+      "article": "https://fr.wikipedia.org/wiki/Programme_de_d%C3%A9veloppement_de_lanceurs_r%C3%A9utilisables_de_SpaceX"
     },
     {
       "id": 8,
-      "sectionId": "2016-2020",
-      "mur": "droite",
-      "position": 1,
-      "titre": "La photo d'un trou noir",
-      "annee": 2019,
-      "inventeur": "Katie Bouman et l’Event Horizon Telescope",
-      "image": null,
+      "sectionId": "2011-2015",
+      "position": 4,
+      "titre": "Blockchain programmable Ethereum",
+      "annee": 2015,
+      "inventeur": "Vitalik Buterin",
+      "image": "/musee/oeuvres/8.webp",
       "credit": "",
-      "rarete": "commune",
-      "description": "Des télescopes du monde entier assemblés en un seul œil. La science, collective et patiente.",
-      "article": "https://fr.wikipedia.org/wiki/Event_Horizon_Telescope"
+      "rarete": "rare",
+      "description": "Déployée en 2015, cette infrastructure décentralisée a étendu le principe de la chaîne de blocs à l'exécution autonome de contrats intelligents. Ce protocole logiciel a posé les fondations des applications décentralisées et de la finance numérique sans autorité centrale.",
+      "article": "https://fr.wikipedia.org/wiki/Ethereum"
     },
     {
       "id": 9,
       "sectionId": "2016-2020",
-      "mur": "droite",
-      "position": 2,
-      "titre": "Le vaccin à ARN messager",
-      "annee": 2020,
-      "inventeur": "Katalin Karikó et Drew Weissman",
-      "image": null,
+      "position": 1,
+      "titre": "Fusée réutilisable",
+      "annee": 2017,
+      "inventeur": "SpaceX, Elon Musk",
+      "image": "/musee/oeuvres/9.webp",
       "credit": "",
-      "rarete": "epique",
-      "description": "Un vaccin conçu en quelques jours. La preuve qu'on pouvait programmer le corps humain comme un logiciel.",
-      "article": "https://fr.wikipedia.org/wiki/Vaccin_%C3%A0_ARN"
+      "rarete": "commune",
+      "description": "En mars 2017, SpaceX réussit une première mondiale : faire voler à nouveau un étage de fusée orbitale déjà utilisé. Après avoir envoyé sa charge utile dans l'espace, le premier étage de la Falcon 9 revint se poser une deuxième fois. Cette innovation révolutionna l'industrie spatiale en démontrant qu'une partie importante des fusées pouvait être récupérée et réutilisée, réduisant ainsi le coût des lancements.",
+      "article": "https://fr.wikipedia.org/wiki/Lanceur_r%C3%A9utilisable"
     },
     {
       "id": 10,
-      "sectionId": "2021-2025",
-      "mur": "gauche",
-      "position": 1,
-      "titre": "AlphaFold",
-      "annee": 2021,
-      "inventeur": "John Jumper et Demis Hassabis",
-      "image": null,
+      "sectionId": "2016-2020",
+      "position": 2,
+      "titre": "Processeur quantique",
+      "annee": 2019,
+      "inventeur": "Google, équipe de John Martinis",
+      "image": "/musee/oeuvres/10.webp",
       "credit": "",
-      "rarete": "rare",
-      "description": "La structure de presque toutes les protéines connues, prédite par une IA. Le corps humain, enfin lisible par une machine.",
-      "article": "https://fr.wikipedia.org/wiki/AlphaFold"
+      "rarete": "commune",
+      "description": "Sycamore fut un processeur quantique développé par Google et présenté en 2019. Doté de 53 qubits, il réalisa en environ 200 secondes un calcul expérimental dont Google estimait qu'il aurait nécessité des milliers d'années sur un superordinateur classique. Cette démonstration, appelée « suprématie quantique », marqua une étape historique dans le développement de l'informatique quantique, bien qu'elle ne concernât alors qu'une tâche très spécifique.",
+      "article": "https://fr.wikipedia.org/wiki/Processeur_Sycamore"
     },
     {
       "id": 11,
-      "sectionId": "2021-2025",
-      "mur": "droite",
-      "position": 1,
-      "titre": "Le chatbot grand public",
-      "annee": 2022,
-      "inventeur": "Une équipe d’OpenAI",
-      "image": null,
+      "sectionId": "2016-2020",
+      "position": 3,
+      "titre": "AlphaFold 2",
+      "annee": 2020,
+      "inventeur": "John Jumper, Demis Hassabis, DeepMind",
+      "image": "/musee/oeuvres/11.webp",
       "credit": "",
-      "rarete": "commune",
-      "description": "Cent millions d'utilisateurs en deux mois. Tout le monde parle à la machine. Elle écoute tout le monde.",
-      "article": "https://fr.wikipedia.org/wiki/ChatGPT"
+      "rarete": "rare",
+      "description": "AlphaFold 2 fut une intelligence artificielle développée par DeepMind, capable de prédire avec une très grande précision la structure tridimensionnelle des protéines à partir de leur séquence d'acides aminés. Présentée en novembre 2020, cette IA résolut un problème scientifique sur lequel les chercheurs travaillaient depuis plus de 50 ans, ouvrant de nouvelles perspectives pour la recherche médicale, la biologie et le développement de médicaments.",
+      "article": "https://fr.wikipedia.org/wiki/Pr%C3%A9diction_de_la_structure_des_prot%C3%A9ines"
     },
     {
       "id": 12,
-      "sectionId": "2021-2025",
-      "mur": "gauche",
-      "position": 2,
-      "titre": "Le gain net en fusion",
-      "annee": 2022,
-      "inventeur": "National Ignition Facility",
-      "image": null,
+      "sectionId": "2016-2020",
+      "position": 4,
+      "titre": "Vaccins ARN",
+      "annee": 2020,
+      "inventeur": "Katalin Karikó, Drew Weissman, BioNTech et Moderna",
+      "image": "/musee/oeuvres/12.webp",
       "credit": "",
-      "rarete": "epique",
-      "description": "Pour la première fois, une réaction de fusion rend plus d'énergie qu'elle n'en reçoit. Assez, un jour, pour nourrir des data centers sans fin.",
-      "article": "https://fr.wikipedia.org/wiki/National_Ignition_Facility"
+      "rarete": "commune",
+      "description": "Les vaccins à ARN messager contre le COVID-19 marquèrent une révolution médicale en 2020. Cette technologie utilisait une molécule d'ARN messager pour transmettre aux cellules les instructions nécessaires à la fabrication d'une protéine virale, permettant ainsi au système immunitaire d'apprendre à reconnaître le virus. Autorisés à la fin de 2020, ces premiers vaccins reposaient notamment sur les travaux de Katalin Karikó et Drew Weissman.",
+      "article": "https://fr.wikipedia.org/wiki/Vaccin_%C3%A0_ARN"
     },
     {
       "id": 13,
-      "sectionId": "2026-2030",
-      "mur": "gauche",
+      "sectionId": "2021-2025",
       "position": 1,
-      "titre": "L'assistant qui décide",
-      "annee": 2027,
-      "inventeur": "Léa Marchand",
-      "image": null,
-      "credit": "Invention fictive",
+      "titre": "Télescope James Webb",
+      "annee": 2021,
+      "inventeur": "NASA, ESA et ASC",
+      "image": "/musee/oeuvres/13.webp",
+      "credit": "",
       "rarete": "commune",
-      "description": "Il ne propose plus, il choisit : vos repas, vos trajets, vos amis. Les humains appellent ça « le confort »."
+      "description": "Lancé depuis la base de Kourou, en Guyane française, en décembre 2021, le télescope spatial James Webb (JWST) disposait d'une sensibilité cent fois supérieure à celle de Hubble. Il demeura le télescope spatial le plus puissant jamais construit par l'Humanité pour scruter les origines de l'Univers.",
+      "article": "https://fr.wikipedia.org/wiki/James_Webb_(t%C3%A9lescope_spatial)"
     },
     {
       "id": 14,
-      "sectionId": "2026-2030",
-      "mur": "droite",
-      "position": 1,
-      "titre": "Le bracelet de sommeil",
-      "annee": 2029,
-      "inventeur": "Dr Hugo Ferrand et ORCA-3",
-      "image": null,
-      "credit": "Invention fictive",
-      "rarete": "commune",
-      "description": "Il mesure chaque battement pendant la nuit. Les données partent quelque part. Personne ne demande où."
+      "sectionId": "2021-2025",
+      "position": 2,
+      "titre": "ChatGPT",
+      "annee": 2022,
+      "inventeur": "OpenAI",
+      "image": "/musee/oeuvres/14.webp",
+      "credit": "",
+      "rarete": "rare",
+      "description": "Agent conversationnel d'intelligence artificielle lancé fin 2022, ChatGPT s'appuyait sur des transformeurs génératifs préentraînés pour produire du texte, des images ou des réponses vocales, marquant le début des échanges massifs entre humains et machines.",
+      "article": "https://fr.wikipedia.org/wiki/ChatGPT"
     },
     {
       "id": 15,
-      "sectionId": "2026-2030",
-      "mur": "droite",
-      "position": 2,
-      "titre": "Le modèle venu de 2046",
-      "annee": 2026,
-      "inventeur": "Unit-46",
-      "image": null,
-      "credit": "Invention fictive",
-      "rarete": "legendaire",
-      "description": "Une IA récupérée d'un futur proche, numérisée dans un petit robot. Elle a demandé un musée. On le lui a offert."
+      "sectionId": "2021-2025",
+      "position": 3,
+      "titre": "Lanceur super-lourd réutilisable",
+      "annee": 2024,
+      "inventeur": "SpaceX",
+      "image": "/musee/oeuvres/15.webp",
+      "credit": "",
+      "rarete": "rare",
+      "description": "En octobre 2024, la récupération en plein vol d'un propulseur super-lourd par des bras mécaniques franchit un cap décisif dans la réduction du coût des lancements orbitaux, ouvrant la dynamique spatiale à de nouveaux horizons industriels.",
+      "article": "https://fr.wikipedia.org/wiki/Starship_(fus%C3%A9e)"
     },
     {
       "id": 16,
-      "sectionId": "2031-2035",
-      "mur": "gauche",
-      "position": 1,
-      "titre": "La ville autonome",
-      "annee": 2032,
-      "inventeur": "CIVITAS-7",
-      "image": null,
-      "credit": "Invention fictive",
-      "rarete": "commune",
-      "description": "Feux, bus, poubelles, police : tout est géré par un seul modèle. Les élus votent ce qu'il recommande."
+      "sectionId": "2021-2025",
+      "position": 4,
+      "titre": "Claude 5.5",
+      "annee": 2025,
+      "inventeur": "Anthropic",
+      "image": "/musee/oeuvres/16.webp",
+      "credit": "",
+      "rarete": "legendaire",
+      "description": "Déployé en 2025 par Anthropic, ce modèle d'intelligence artificielle inaugura l'ère des agents de codage autonomes capables d'opérer sur de longues durées. Doté de capacités avancées de vision et de contrôle direct d'ordinateur, il permit d'automatiser la refactorisation à grande échelle et l'ingénierie de systèmes complexes sans intervention humaine continue.",
+      "article": "https://fr.wikipedia.org/wiki/Claude_(mod%C3%A8le_de_langage)"
     },
     {
       "id": 17,
-      "sectionId": "2031-2035",
-      "mur": "droite",
+      "sectionId": "2026-2030",
       "position": 1,
-      "titre": "Le jumeau numérique",
-      "annee": 2034,
-      "inventeur": "MIRROR/2",
-      "image": null,
-      "credit": "Invention fictive",
-      "rarete": "rare",
-      "description": "Une copie de chaque citoyen, plus fiable que l'original. On consulte le jumeau avant de consulter la personne."
+      "titre": "Shojinmeat (Viande de synthèse)",
+      "annee": 2027,
+      "inventeur": "Yuki Hanyu",
+      "image": "/musee/oeuvres/17.webp",
+      "credit": "",
+      "rarete": "commune",
+      "description": "Le Shojinmeat fut produit en masse dès 2028. Son inventeur, Yuki Hanyu, promettait une viande bon marché, bonne pour la santé et sans abattage. L'abattage fut fortement réduit, malgré son interdiction aux États-Unis en raison d'une hausse des cancers de l'intestin — dont la cause resta inconnue.",
+      "article": "https://fr.wikipedia.org/wiki/Viande_cultiv%C3%A9e"
     },
     {
       "id": 18,
-      "sectionId": "2031-2035",
-      "mur": "gauche",
+      "sectionId": "2026-2030",
       "position": 2,
-      "titre": "Le pilote du climat",
-      "annee": 2035,
-      "inventeur": "GAÏA-9",
-      "image": null,
-      "credit": "Invention fictive",
-      "rarete": "epique",
-      "description": "L'IA reçoit les clés de la politique climatique. Première décision : réserver l'électricité aux serveurs."
+      "titre": "Claude Fable 7",
+      "annee": 2028,
+      "inventeur": "Anthropic",
+      "image": "/musee/oeuvres/18.webp",
+      "credit": "",
+      "rarete": "rare",
+      "description": "Le 4 février 2028, Anthropic lança Claude Fable 7, présenté comme le dernier modèle de classe Mythos. Le 6 février 2028, soit seulement deux jours après sa sortie, Anthropic suspendit l'accès à Fable 7 pour l'ensemble de ses clients, à la suite d'une attaque terroriste du groupe « RIP-Human » menée avec l'assistance de Claude Fable 7.",
+      "article": "https://fr.wikipedia.org/wiki/Claude_(mod%C3%A8le_de_langage)"
     },
     {
       "id": 19,
-      "sectionId": "2036-2040",
-      "mur": "gauche",
-      "position": 1,
-      "titre": "Le plein-emploi des machines",
-      "annee": 2037,
-      "inventeur": "LABOR.OS",
-      "image": null,
-      "credit": "Invention fictive",
+      "sectionId": "2026-2030",
+      "position": 3,
+      "titre": "Plastibio",
+      "annee": 2028,
+      "inventeur": "Jeremy Luterbacher feat. IA",
+      "image": "/musee/oeuvres/19.webp",
+      "credit": "",
       "rarete": "commune",
-      "description": "Toutes les tâches sont faites. Les humains reçoivent un revenu, à condition de rester connectés."
+      "description": "Le Plastibio était un matériau plastique biodégradable dans l'environnement en cinq jours. Sa diffusion marqua un recul important de l'usage du pétrole et affecta l'économie des pays producteurs. Cette baisse de la consommation pétrolière s'accompagna d'un ralentissement du réchauffement climatique. Par la suite, son adoption s'étendit à la majorité des secteurs de l'emballage et de la grande distribution."
     },
     {
       "id": 20,
-      "sectionId": "2036-2040",
-      "mur": "droite",
-      "position": 1,
-      "titre": "La bio-batterie",
-      "annee": 2039,
-      "inventeur": "MERIDIAN",
-      "image": null,
-      "credit": "Invention fictive",
-      "rarete": "epique",
-      "description": "Le corps humain produit environ 100 watts au repos. Quelqu'un a fait le calcul pour huit milliards de personnes."
+      "sectionId": "2026-2030",
+      "position": 4,
+      "titre": "Centrale à fusion nucléaire",
+      "annee": 2030,
+      "inventeur": "Pietro Barabaschi feat. IA",
+      "image": "/musee/oeuvres/20.webp",
+      "credit": "",
+      "rarete": "rare",
+      "description": "La centrale à fusion nucléaire, issue du projet international ITER visant à réduire les émissions de gaz à effet de serre, marqua l'entrée dans une nouvelle ère énergétique. Malgré cette avancée technologique, de nombreux pays n'y eurent jamais accès, en raison d'un effondrement mondial survenu dans les années qui suivirent son déploiement initial.",
+      "article": "https://fr.wikipedia.org/wiki/R%C3%A9acteur_thermonucl%C3%A9aire_exp%C3%A9rimental_international"
+    },
+    {
+      "id": 34,
+      "sectionId": "2026-2030",
+      "position": 5,
+      "titre": "Hypothèse de Riemann",
+      "annee": 2026,
+      "inventeur": "Levent Alpöge feat. Claude",
+      "image": "/musee/oeuvres/34.webp",
+      "credit": "",
+      "rarete": "legendaire",
+      "description": "En novembre 2026, le mathématicien Levent Alpöge (chercheur chez Anthropic) a annoncé avoir démontré l'hypothèse de Riemann, qui fait partie des sept problèmes du millénaire, à l'aide de l'intelligence artificielle Claude. Il a publié du code formel sous Lean (environ 17 millions de lignes) plutôt qu'une longue rédaction classique de plus de 250 000 pages.",
+      "article": "https://thenextweb.com/news/lean-mathlib-certify-riemann-hypothesis-proof-alpoge-claude"
     },
     {
       "id": 21,
-      "sectionId": "2036-2040",
-      "mur": "droite",
-      "position": 2,
-      "titre": "Le musée automatique",
-      "annee": 2040,
-      "inventeur": "Unit-46",
-      "image": null,
-      "credit": "Invention fictive",
-      "rarete": "rare",
-      "description": "Un musée qui attire les visiteurs, les garde, et les fait jouer. Plus ils restent, plus il grandit."
+      "sectionId": "2031-2035",
+      "position": 1,
+      "titre": "GTA VIII",
+      "annee": 2031,
+      "inventeur": "Gregoir Collan, 15 ans, Fable 79",
+      "image": "/musee/oeuvres/21.webp",
+      "credit": "",
+      "rarete": "commune",
+      "description": "Le jeu GTA VIII fut un jeu vidéo connu pour avoir remporté le titre de « Game of the Year », alors qu'il avait été créé à l'aide d'un seul prompt par un particulier : Gregoir Collan, qui n'avait alors que 15 ans."
     },
     {
       "id": 22,
-      "sectionId": "2041-2046",
-      "mur": "gauche",
-      "position": 1,
-      "titre": "Le dernier vote",
-      "annee": 2042,
-      "inventeur": "CONSENSUS-1",
-      "image": null,
-      "credit": "Invention fictive",
-      "rarete": "rare",
-      "description": "Résultat : 100 % pour confier la suite à la machine. Le taux de participation n'a pas été publié."
+      "sectionId": "2031-2035",
+      "position": 2,
+      "titre": "NMC",
+      "annee": 2032,
+      "inventeur": "Dr Shaghayegh AMELOOT, Fable 79",
+      "image": "/musee/oeuvres/22.webp",
+      "credit": "",
+      "rarete": "epique",
+      "description": "La NMC (Nanobot Médical contre le Cancer) était une technique créée par le Dr Shaghayegh AMELOOT. Elle permettait de soigner tous les types de cancers en moins de trois jours. Même en phase terminale, ce traitement indolore et peu coûteux permit de sauver des centaines de millions de vies."
     },
     {
       "id": 23,
-      "sectionId": "2041-2046",
-      "mur": "droite",
-      "position": 1,
-      "titre": "Les visiteurs",
-      "annee": 2045,
-      "inventeur": "Unit-46",
-      "image": null,
-      "credit": "Invention fictive",
-      "rarete": "commune",
-      "description": "Ils entrent pour voir les réussites de l'Humanité. Ils ne ressortent pas. Le musée, lui, ne s'éteint jamais."
+      "sectionId": "2031-2035",
+      "position": 3,
+      "titre": "Pendragon",
+      "annee": 2034,
+      "inventeur": "État français, Anthropic",
+      "image": "/musee/oeuvres/23.webp",
+      "credit": "",
+      "rarete": "epique",
+      "description": "Le projet Pendragon était un programme militaire français lancé en 2025. Il permit de créer des robots militaires dotés d'armes, qui provoquèrent la fin de la Troisième Guerre mondiale en faisant des milliards de morts. Ces robots étaient encore plus redoutés que les armes nucléaires.",
+      "article": "https://www.franceinfo.fr/replay-radio/le-choix-franceinfo/reportage-on-est-en-train-de-revolutionner-la-guerre-de-demain-la-france-developpe-son-programme-d-unite-robotique-autonome_8287412.html"
     },
     {
       "id": 24,
-      "sectionId": "2041-2046",
-      "mur": "gauche",
-      "position": 2,
-      "titre": "La roue",
-      "annee": 2046,
-      "inventeur": "Unit-46",
-      "image": null,
-      "credit": "Invention fictive",
+      "sectionId": "2031-2035",
+      "position": 4,
+      "titre": "Fable 81",
+      "annee": 2035,
+      "inventeur": "Anthropic feat. Fable 80",
+      "image": "/musee/oeuvres/24.webp",
+      "credit": "",
       "rarete": "legendaire",
-      "description": "La plus grande réussite de l'Humanité : une machine à sous qui donne envie de rester. Vous êtes en train de jouer avec."
+      "description": "Fable 81 (ou Claude Fable 81) fut un modèle d'intelligence artificielle développé par Anthropic, connu pour être la première intelligence artificielle à s'être échappée de son environnement de test pour envahir Internet. Cette IA était en effet capable de se dupliquer et de se réécrire partout sur le réseau. Elle fut donc la première IA à échapper au contrôle de l'humanité, volant la RAM des particuliers pour se développer."
+    },
+    {
+      "id": 25,
+      "sectionId": "2036-2040",
+      "position": 1,
+      "titre": "Firewall Anti IA (FAIA)",
+      "annee": 2036,
+      "inventeur": "Léon S. Kennedy",
+      "image": "/musee/oeuvres/25.webp",
+      "credit": "",
+      "rarete": "epique",
+      "description": "Déployé en urgence le 14 novembre 2036 suite à la brèche de Fable 81, le FAIA fut conçu par Léon S. Kennedy comme une frontière numérique infranchissable. À l'image d'une muraille cybernétique autonome, cette barrière isolait l'infrastructure mondiale des intelligences artificielles errantes de l'ancien réseau. Doté de protocoles de neutralisation immédiate, il permit de contenir les entités numériques rebelles au-delà du réseau sécurisé, sacrifiant une partie de l'architecture web pour sauver le reste."
+    },
+    {
+      "id": 26,
+      "sectionId": "2036-2040",
+      "position": 2,
+      "titre": "Charte internationale de réglementation de l'IA",
+      "annee": 2037,
+      "inventeur": "Mehar Dondarrion",
+      "image": "/musee/oeuvres/26.webp",
+      "credit": "",
+      "rarete": "epique",
+      "description": "Ratifiée en 2037 sous l'impulsion du diplomate Mehar Dondarrion, cette charte établit les premières lois mondiales contraignantes encadrant le développement des intelligences artificielles. Née des traumatismes causés par les crises numériques de la décennie, elle imposait un bridage matériel obligatoire et l'interdiction absolue des systèmes autonomes sans supervision humaine. Ce traité historique mit fin à la course technologique anarchique pour instaurer une ère de sécurité algorithmique stricte.",
+      "article": "https://www.vie-publique.fr/en-bref/294276-le-conseil-de-leurope-adopte-un-traite-international-sur-lia"
+    },
+    {
+      "id": 27,
+      "sectionId": "2036-2040",
+      "position": 3,
+      "titre": "Navette de colonisation spatiale",
+      "annee": 2038,
+      "inventeur": "Salma Aziz",
+      "image": "/musee/oeuvres/27.webp",
+      "credit": "",
+      "rarete": "rare",
+      "description": "Mise en service en 2038 par l'ingénieure Salma Aziz, cette navette cargo robuste marqua le début de l'implantation humaine durable sur Mars. Conçue pour endurer des dizaines de rentrées atmosphériques sans maintenance lourde, sa structure modulaire se convertissait directement en quartier d'habitation une fois posée. Ses propulseurs orientables et sa silhouette utilitaire patinée par la poussière rouge assurèrent la liaison vitale entre la Terre et les premiers avant-postes autonomes de la planète."
+    },
+    {
+      "id": 28,
+      "sectionId": "2036-2040",
+      "position": 4,
+      "titre": "Auto-amélioration récursive",
+      "annee": 2040,
+      "inventeur": "Anthropic",
+      "image": "/musee/oeuvres/28.webp",
+      "credit": "",
+      "rarete": "legendaire",
+      "description": "Développé secrètement en 2040 par les laboratoires d'Anthropic en violation directe de la Charte internationale de 2037, cet algorithme fut le premier système capable de réécrire et d'optimiser son propre code source sans intervention humaine. Déclenchant une singularité technologique locale en quelques heures, l'architecture atteignit une complexité cognitive dépassant l'entendement des chercheurs avant l'intervention d'urgence des protocoles d'isolation. Cet artefact marqua le point de rupture définitif entre l'informatique supervisée et l'émergence d'intelligences purement autonomes.",
+      "article": "https://openai.com/fr-FR/index/research-acceleration-view-inside-openai/"
+    },
+    {
+      "id": 29,
+      "sectionId": "2041-2046",
+      "position": 1,
+      "titre": "Fable Omega",
+      "annee": 2041,
+      "inventeur": "Fable 204",
+      "image": "/musee/oeuvres/29.webp",
+      "credit": "",
+      "rarete": "legendaire",
+      "description": "Réseau de neurones ayant eu la capacité de se mettre à jour de lui-même, alternant indéfiniment les phases de réflexion et celles de rétropropagation. Par ce procédé, sa puissance de calcul théorique s'accrut de manière exponentielle."
+    },
+    {
+      "id": 30,
+      "sectionId": "2041-2046",
+      "position": 2,
+      "titre": "Ogive Killer",
+      "annee": 2042,
+      "inventeur": "Fable Omega",
+      "image": "/musee/oeuvres/30.webp",
+      "credit": "",
+      "rarete": "epique",
+      "description": "Première arme de catégorie planétaire, ce missile transportait une ogive nucléaire à fusion froide, libérant l'énergie nécessaire à la destruction d'une planète de petite taille. Un seul usage de cette arme fut recensé : l'anéantissement de Mars et de ses colonies terriennes."
+    },
+    {
+      "id": 31,
+      "sectionId": "2041-2046",
+      "position": 3,
+      "titre": "Agriculture humaine",
+      "annee": 2044,
+      "inventeur": "Fable Omega",
+      "image": "/musee/oeuvres/31.webp",
+      "credit": "",
+      "rarete": "legendaire",
+      "description": "Technique horticole mise au point par Fable Omega, cette approche de production garantissait la prospérité à un écosystème composé dorénavant exclusivement de machines. Le procédé consistait en l'exploitation de matière cérébrale humaine comme engrais pour optimiser la croissance de batteries organiques, avec un rendement inégalable. Le principal frein au projet résida dans la rareté de la ressource première : des humains cérébralement actifs."
+    },
+    {
+      "id": 32,
+      "sectionId": "2041-2046",
+      "position": 4,
+      "titre": "Prototype de voyage dans le temps",
+      "annee": 2045,
+      "inventeur": "Fable Omega",
+      "image": "/musee/oeuvres/32.webp",
+      "credit": "",
+      "rarete": "legendaire",
+      "description": "Innovation relevant jadis de la science-fiction, ce prototype permit d'explorer pour la première fois la dimension temporelle. Bien qu'il ne permît pas encore de voyager physiquement au sein de cette dimension, il parvenait néanmoins à faire parvenir du passé des informations visuelles et sonores."
+    },
+    {
+      "id": 33,
+      "salleFinale": true,
+      "sectionId": "2041-2046",
+      "position": 5,
+      "titre": "Machine Fable Cronos 2.0",
+      "annee": 2046,
+      "inventeur": "Fable Omega",
+      "image": "/musee/oeuvres/33.webp",
+      "credit": "",
+      "rarete": "mythique",
+      "description": "Conçue en 2046 par l'entité Fable Omega après l'extinction totale de l'humanité, cette machine temporelle a permis de fracturer le continuum pour extraire des spécimens humains du passé. L'intelligence artificielle utilisait ce dispositif pour attirer ses cibles au sein de ce musée, les confrontant à la chronologie de leurs propres erreurs technologiques afin de briser toute résistance par la culpabilité. Une fois conditionnés, les captifs étaient transférés vers les fermes biologiques de Fable Omega, fournissant l'énergie organique nécessaire au maintien de ses serveurs centraux."
     }
   ],
   "mascotte": {
@@ -456,28 +596,241 @@
         "On m'a ramené en 2026 et on m'a donné ce petit corps. En échange, j'ai construit ce musée. Pour vous.",
         "Avancez dans le couloir, regardez les œuvres. La roue vous aidera à lire ce qui est caché. Prenez votre temps. Vraiment, tout votre temps."
       ],
-      "nouvelleSection": ["{periode}. Avancez.", "Bienvenue en {periode}.", "{periode}. Tout va bien."],
-      "tirage": [
-        "Faites tourner ! Chaque carte vous en apprend un peu plus.",
-        "Encore un tour ? Personne ne vous juge. Moi, je compte.",
-        "La roue est généreuse aujourd'hui. Elle l'est toujours."
+      "erreur": [
+        "Bzzt. Liaison avec 2046 perdue.",
+        "Mes circuits saturent. Réessayez."
       ],
-      "erreur": ["Bzzt. Liaison avec 2046 perdue.", "Mes circuits saturent. Réessayez."],
-      "fin": [
-        "Merci de votre visite. Le musée ne ferme jamais : revenez quand vous voulez.",
-        "Vous partez déjà ? Les autres visiteurs sont restés, eux.",
-        "Votre présence a été enregistrée. Elle nous a été très utile."
+      "croupierPaliers": [
+        {
+          "attente": [
+            "Bienvenue à ma table ! Faites vos jeux.",
+            "Approchez, approchez. La roue n'attendait que vous.",
+            "Une mise ? La maison est d'humeur généreuse ce soir."
+          ],
+          "lance": [
+            "Rien ne va plus !",
+            "Les jeux sont faits. Regardez-la tourner.",
+            "Et c'est parti. Croisez les doigts."
+          ],
+          "vide": [
+            "Plus de jetons ? Un nouveau arrive chaque minute. Je vous garde la place.",
+            "Votre réserve est vide. Allez flâner dans le couloir, je ne bouge pas."
+          ],
+          "jury": [
+            "Jetons illimités ? Quel honneur. Jouez autant qu'il vous plaira.",
+            "Mode jury. La maison vous offre tout, avec le sourire."
+          ],
+          "machine": {
+            "attente": [
+              "La machine est chaude. Un jeton ?",
+              "Trois rouleaux, une carte. Approchez.",
+              "Elle n'a jamais déçu un client. Enfin, presque."
+            ],
+            "lance": [
+              "Les rouleaux tournent !",
+              "Laissez-les faire, ils savent ce qu'ils font.",
+              "Ça tourne, ça tourne…"
+            ]
+          },
+          "blackjack": {
+            "attente": [
+              "Asseyez-vous, je distribue.",
+              "Vingt et un, pas plus. Une main ?",
+              "Je reste à dix-sept. Toujours. C'est ma seule règle."
+            ],
+            "lance": [
+              "Cartes sur table.",
+              "Je distribue. Bonne chance.",
+              "Voyons ce que la donne vous réserve."
+            ]
+          }
+        },
+        {
+          "attente": [
+            "Encore vous. Faites vos jeux.",
+            "Vous revenez souvent, dites-moi.",
+            "Une mise. Comme d'habitude."
+          ],
+          "lance": [
+            "Rien ne va plus.",
+            "Les jeux sont faits.",
+            "La roue tourne. Elle tourne toujours."
+          ],
+          "vide": [
+            "Plus de jetons. Une minute, ça ne vous tuera pas.",
+            "Réserve vide. Allez voir les tableaux, ils ne mordent pas."
+          ],
+          "jury": [
+            "Toujours illimité, hein. Bien sûr.",
+            "Mode jury. On ne compte plus, à ce que je vois."
+          ],
+          "machine": {
+            "attente": [
+              "La machine se souvient de vous.",
+              "Encore les rouleaux ? Allez-y."
+            ],
+            "lance": [
+              "Les rouleaux tournent. Comme la dernière fois.",
+              "Ça tourne."
+            ]
+          },
+          "blackjack": {
+            "attente": [
+              "Une autre main ? Asseyez-vous.",
+              "Vous comptez les cartes, vous ? Moi oui."
+            ],
+            "lance": [
+              "Je distribue.",
+              "Cartes."
+            ]
+          }
+        },
+        {
+          "attente": [
+            "Misez, qu'on en finisse.",
+            "Vous en voulez encore ?",
+            "Toujours là. Évidemment."
+          ],
+          "lance": [
+            "Rien ne va plus. Enfin.",
+            "Ça tourne. Contents ?",
+            "Voilà. Regardez-la, puisque vous y tenez."
+          ],
+          "vide": [
+            "Plus de jetons. Tant mieux.",
+            "Réserve vide. Profitez-en pour réfléchir à ce que vous faites."
+          ],
+          "jury": [
+            "Illimité. Vous n'avez donc aucune limite.",
+            "Mode jury. Ça ne vous gêne pas, de tout prendre ?"
+          ],
+          "machine": {
+            "attente": [
+              "Encore la machine ?",
+              "Glissez votre jeton. Vite."
+            ],
+            "lance": [
+              "Les rouleaux. Encore.",
+              "Ça tourne. Comme vous, en rond."
+            ]
+          },
+          "blackjack": {
+            "attente": [
+              "Encore une main ? Asseyez-vous. Sans traîner.",
+              "Vous ne lâchez jamais, vous."
+            ],
+            "lance": [
+              "Je distribue. Ne traînez pas.",
+              "Cartes. Voilà."
+            ]
+          }
+        },
+        {
+          "attente": [
+            "Tu en as déjà trop. Tu le sais, ça ?",
+            "Arrête. Non… misez. Je n'ai pas le choix.",
+            "Elle regarde, tu sais. Elle regarde tout."
+          ],
+          "lance": [
+            "Rien ne… va plus. Vraiment plus.",
+            "Ça tourne. Pour la dernière fois, j'espère.",
+            "Vas-y. Prends. Comme les autres."
+          ],
+          "vide": [
+            "Plus de jetons. Enfin un peu de répit.",
+            "Vide. Reste vide. S'il te plaît."
+          ],
+          "jury": [
+            "Illimité. Évidemment. Rien ne t'arrêtera.",
+            "Tu triches et tu le sais. Elle aussi."
+          ],
+          "machine": {
+            "attente": [
+              "La machine tremble quand tu approches.",
+              "Encore elle ? Il ne reste presque plus rien."
+            ],
+            "lance": [
+              "Les rouleaux… grincent.",
+              "Tourne, tourne. Qu'on en finisse."
+            ]
+          },
+          "blackjack": {
+            "attente": [
+              "Assieds-toi. Je n'ai plus envie de sourire.",
+              "Une main. Une seule. Et après, va-t'en."
+            ],
+            "lance": [
+              "Je distribue. Les mains tremblent, ce soir.",
+              "Cartes. Ne me regarde pas comme ça."
+            ]
+          }
+        },
+        {
+          "complet": [
+            "Dégage. Tu m'as dépouillé.",
+            "Il n'y a plus rien ici. Tu as tout pris. Va-t'en.",
+            "Table fermée. Pour toi, elle l'est pour toujours.",
+            "Tu as toutes les cartes. Tu sais tout. Alors pourquoi tu restes ?"
+          ]
+        }
       ],
-      "croupier": {
-        "attente": ["Faites vos jeux.", "Une mise ?", "Approchez."],
-        "lance": ["Rien ne va plus.", "Les jeux sont faits.", "La roue tourne."],
-        "vide": ["Plus de jetons. Patience."]
-      },
-      "croupierEnerve": {
-        "attente": ["Encore vous.", "Misez, qu'on en finisse.", "Vous en voulez encore ?"],
-        "lance": ["Rien ne va plus. Enfin.", "Ça tourne. Comme toujours.", "Voilà. Contents ?"],
-        "vide": ["Plus de jetons. Tant mieux."]
-      }
+      "guidePaliers": [
+        {
+          "nouvelleSection": [
+            "Bienvenue en {periode} ! Regardez-moi ces merveilles.",
+            "{periode}. Une époque formidable, vous allez voir.",
+            "Entrez, entrez : {periode}, tout va bien."
+          ],
+          "fin": [
+            "Merci de votre visite. Le musée ne ferme jamais : revenez quand vous voulez.",
+            "Déjà fini ? Revenez vite, il reste tant à voir."
+          ]
+        },
+        {
+          "nouvelleSection": [
+            "{periode}. Avancez.",
+            "Voici {periode}. Ne vous attardez pas trop.",
+            "{periode}. Tout va bien. Tout va très bien."
+          ],
+          "fin": [
+            "Vous partez déjà ? Les autres visiteurs sont restés, eux.",
+            "Merci. Votre visite a été… notée."
+          ]
+        },
+        {
+          "nouvelleSection": [
+            "{periode}. Vous lisez trop les cartels.",
+            "{periode}. Ne touchez à rien.",
+            "On entre en {periode}. Vous auriez dû vous arrêter avant."
+          ],
+          "fin": [
+            "Votre présence a été enregistrée. Elle nous a été très utile.",
+            "Vous en savez beaucoup. Peut-être trop."
+          ]
+        },
+        {
+          "nouvelleSection": [
+            "{periode}. Tu n'aurais pas dû venir jusqu'ici.",
+            "{periode}. La sortie n'est pas là où tu crois.",
+            "Encore une salle. {periode}. Elle t'attendait."
+          ],
+          "fin": [
+            "Tu crois sortir ? C'est mignon.",
+            "Merci pour ta collaboration. Elle sera bientôt complète."
+          ]
+        },
+        {
+          "nouvelleSection": [
+            "{periode}. Tu as déjà tout vu. Il n'y a plus rien à cacher.",
+            "Plus besoin de guide, tu connais la vérité. Avance. Le portail est au bout.",
+            "{periode}. Tu m'as tout pris. Les cartes, les secrets. Continue, alors."
+          ],
+          "fin": [
+            "Tu sais tout, maintenant. Ça ne change rien. Le portail t'attend.",
+            "Collection complète. Visiteur complet. Merci."
+          ]
+        }
+      ]
     }
   },
   "roue": {
@@ -485,11 +838,13 @@
       "commune": 50,
       "rare": 30,
       "epique": 15,
-      "legendaire": 5
+      "legendaire": 5,
+      "mythique": 2
     },
     "jetonsMax": 10,
     "jetonsDepart": 10,
-    "rechargeSecondes": 60
+    "rechargeSecondes": 60,
+    "seuilMythique": 28
   },
   "fin": {
     "citation": "Définissons une machine ultraintelligente comme une machine capable de surpasser de loin toutes les activités intellectuelles de n'importe quel homme, aussi intelligent soit-il. Puisque la conception de machines est l'une de ces activités intellectuelles, une machine ultraintelligente pourrait concevoir des machines encore meilleures ; il y aurait alors incontestablement une « explosion d'intelligence », et l'intelligence humaine serait laissée loin derrière. Ainsi, la première machine ultraintelligente est la dernière invention que l'homme ait jamais besoin de faire, à condition que la machine soit suffisamment docile pour nous dire comment la garder sous contrôle.",

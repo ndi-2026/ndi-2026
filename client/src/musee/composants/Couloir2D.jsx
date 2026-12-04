@@ -62,6 +62,7 @@ export default function Couloir2D({
   onPrecedente,
   estPremiere,
   estDerniere,
+  verrouPorte = null, // « 21/28 » tant que la porte de la salle IX est fermée
 }) {
   const suivante = sections[sections.findIndex((s) => s.id === section.id) + 1];
   const [, , c3] = section.style.palette;
@@ -118,10 +119,14 @@ export default function Couloir2D({
             onClick={onSuivante}
             className="bg-[#ebe7de] px-5 py-2.5 font-mono text-xs tracking-wider text-[#0f0f0e] uppercase hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ebe7de]"
             aria-label={
-              estDerniere ? 'Sortie du musée' : `Porte vers la salle ${suivante?.numero}, ${suivante?.periode}`
+              estDerniere ? 'Porte vers la salle IX, après 2046' : `Porte vers la salle ${suivante?.numero}, ${suivante?.periode}`
             }
           >
-            {estDerniere ? 'Sortie →' : `Porte · Salle ${suivante?.numero} · ${suivante?.periode} →`}
+            {estDerniere
+              ? verrouPorte
+                ? `Porte verrouillée · ${verrouPorte}`
+                : 'Porte · Salle IX →'
+              : `Porte · Salle ${suivante?.numero} · ${suivante?.periode} →`}
           </button>
         </div>
       </div>

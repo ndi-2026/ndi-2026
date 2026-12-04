@@ -3,10 +3,11 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 import { LIBELLES_RARETE, RARETES } from '../regles.js';
-import { replique } from '../mascotte/mascotteApi.js';
+import { repliqueGuide } from '../mascotte/mascotteApi.js';
 import { useMachineAEcrire } from '../mascotte/Mascotte.jsx';
 import Robot from '../mascotte/Robot.jsx';
-import { actions, fin, oeuvres, sections, useMusee } from '../store.js';
+import { actions, fin, nbCartes, oeuvreFinale, oeuvres, sections, useMusee } from '../store.js';
+import Cadre from './Cadre.jsx';
 import Pastilles from './Pastilles.jsx';
 
 function duree(ms) {
@@ -40,6 +41,35 @@ function Citation() {
   );
 }
 
+// La dernière œuvre du musée (musee.json : salleFinale), en attendant sa salle tout au bout du couloir.
+function DerniereOeuvre({ obtenue }) {
+  const o = oeuvreFinale;
+  if (!o) return null;
+  return (
+    <section aria-labelledby="derniere-oeuvre" className="border-t border-current/15">
+      <div className="mx-auto grid max-w-5xl items-center gap-8 px-6 py-16 md:grid-cols-[1.2fr_1fr] md:gap-12">
+        <div className="border-[12px] border-[#2a221b] shadow-2xl">
+          <Cadre oeuvre={o} className="aspect-[4/3]" />
+        </div>
+        <div className="grid gap-4">
+          <p className="etiquette m-0 opacity-60">Dernière salle · {o.annee}</p>
+          <h2 id="derniere-oeuvre" className="titre-serif m-0 text-4xl leading-tight">
+            {o.titre}
+          </h2>
+          {o.inventeur && <p className="m-0 font-serif text-lg italic opacity-75">{o.inventeur}</p>}
+          {obtenue ? (
+            <p className="m-0 font-serif text-lg leading-relaxed opacity-90">{o.description}</p>
+          ) : (
+            <p className="m-0 border-l-2 border-[var(--signal)] pl-4 text-sm opacity-80">
+              Sa description reste verrouillée : sa carte se gagne à la roue, comme les autres.
+            </p>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 function Ligne({ libelle, valeur }) {
   return (
     <div className="flex items-baseline gap-2">
@@ -53,9 +83,9 @@ function Ligne({ libelle, valeur }) {
 export default function Bilan({ onRecommencer }) {
   const e = useMusee();
   const reduire = e.reduireEffets;
-  const [adieu] = useState(() => replique('fin'));
+  const [adieu] = useState(() => repliqueGuide('fin'));
   const [texte, fini] = useMachineAEcrire(adieu, !reduire);
-  const verrouillees = oeuvres.length - e.cartes.length;
+  const verrouillees = oeuvres.length - nbCartes(e.cartes);
 
   return (
     <div className="theme-nuit flex min-h-svh flex-col">
@@ -63,7 +93,7 @@ export default function Bilan({ onRecommencer }) {
         <section className="grid gap-8">
           <p className="etiquette m-0 opacity-60">Fin de la visite</p>
           <div className="flex items-start gap-5">
-            <Robot alerte={1} parle={!fini} anime={!reduire} className="w-24 shrink-0 text-[#ebe7de]" />
+            <Robot cliquable alerte={1} parle={!fini} anime={!reduire} className="w-24 shrink-0 text-[#ebe7de]" />
             <p className="titre-serif m-0 text-3xl leading-snug text-balance sm:text-4xl" aria-live="polite">
               {texte}
               {!fini && <span className="ml-1 inline-block h-7 w-2 translate-y-1 bg-current" aria-hidden />}
@@ -143,7 +173,7 @@ export default function Bilan({ onRecommencer }) {
           <div className="mt-4 flex items-baseline justify-between border-t border-[#161514] pt-3 text-sm font-medium">
             <span>Cartes obtenues</span>
             <span className="tabular-nums">
-              {e.cartes.length}/{oeuvres.length}
+              {nbCartes(e.cartes)}/{oeuvres.length}
             </span>
           </div>
           <div className="mt-4 flex items-baseline justify-between text-[#615c52]">
@@ -153,6 +183,7 @@ export default function Bilan({ onRecommencer }) {
           <p className="m-0 mt-6 mb-2 text-center tracking-[0.2em] uppercase">Merci, revenez vite</p>
         </section>
       </main>
+      <DerniereOeuvre obtenue={oeuvreFinale && e.cartes.includes(oeuvreFinale.id)} />
       <Citation />
     </div>
   );

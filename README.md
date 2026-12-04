@@ -186,6 +186,7 @@ Les PR vont vers `dev`. `dev` part sur `main` par le workflow « Livraison dev �
 
 Chaque fusion sur `main` (prod) ou `dev` (site de dev) est déployée automatiquement. Railway lit `railway.json` :
 build `npm run build`, démarrage `npm start`, test de santé sur `/api/health`.
+Les URL inconnues servent `client/404.html` avec le statut HTTP 404 ; les routes du site continuent d'être servies par React.
 Avant chaque déploiement, Railway applique les migrations (`npm run db:migrate:deploy`).
 Variables à définir dans Railway : `DATABASE_URL`, plus `SUPABASE_URL` et `SUPABASE_SERVICE_ROLE_KEY` pour les images
 (Supabase > Project Settings > API Keys : clé `service_role` ou `secret`). Sans ces deux-là, les images partent sur le disque de Railway et disparaissent au déploiement suivant.

@@ -10,7 +10,7 @@ import { mascotte, useMusee } from '../store.js';
 const COMMANDES = [
   ['Clic / Entrée', 'regarder un tableau, passer une porte'],
   ['Tab / flèches', 'choisir un tableau ou la porte'],
-  ['T', 'sortir ou ranger la tablette (roue, plan, chat avec Unit-46)'],
+  ['T', 'sortir ou ranger la tablette (jeux, plan)'],
   ['Échap', 'revenir au couloir'],
 ];
 
@@ -46,7 +46,7 @@ export default function Intro({ onEntrer }) {
       <main className="flex flex-1 items-center justify-center px-6 pb-16">
         {!billet ? (
           <div className="grid w-full max-w-2xl justify-items-center gap-10 text-center">
-            <Robot className="w-48 text-[#ebe7de]" parle={!fini} anime={!reduire} />
+            <Robot cliquable className="w-48 text-[#ebe7de]" parle={!fini} anime={!reduire} />
             <div className="min-h-[7.5rem] w-full">
               <p className="etiquette m-0 mb-4 opacity-70">
                 {mascotte.nom} · {etape + 1}/{lignes.length}

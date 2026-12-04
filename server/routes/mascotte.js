@@ -4,44 +4,25 @@
 // propre passe (le serveur du LLM le recopie tel quel dans sa demande au modèle).
 //
 // Contrat (celui de l'API de l'équipe) :
-//   le front envoie { message, contexte: { role, evenement, enerve, jetons, jury, obtenues, total, raretes, periode } }
+//   le front envoie { message, contexte: { role, evenement, jeu, enerve, jetons, jury, obtenues, total, raretes, periode, cartes } }
+//     cartes : ids des cartes obtenues. Le contexte envoyé au LLM est construit dans server/mascotte/contexte.js :
+//     état du joueur, histoire d'Unit-46 (personnage, confidences) et fiche des cartes citées (carteEvoquee).
 //     role 'croupier' (la roue) ou 'guide' (le couloir) : le serveur du LLM choisit le modèle (nova-croupier, nova-guide)
-//     croupier : evenement 'arrivee' | 'tour' | 'chat' et l'état du joueur ; guide : la période de la salle
-//     enerve (croupier) : true au-delà de la moitié des cartes (regles.js) → modèle nova-croupier-enerve
+//     croupier : evenement 'arrivee' | 'tour' | 'chat', jeu 'roue' | 'machine' | 'blackjack' et l'état du joueur ; guide : la période de la salle
+//     enerve (croupier) : true au-delà de la moitié des cartes (regles.js) → personnage croupier_enerve
+//     enerve (guide) : true dans la seconde moitié du couloir (2026 et après) → personnage guide_enerve
 //   on relaie { message, contexte } avec les valeurs rédigées en français (« oui », « commune, rare »)
-//   réponse { reponse: "..." } d'un bloc (le front l'affiche au fil des mots)
+//   réponse : flux NDJSON d'Ollama (une ligne { message: { content } } par morceau, API depuis le 04/12)
+//     ou { reponse: "..." } d'un bloc (ancienne API) ; on renvoie au front { reponse } d'un bloc
+//     (le front l'affiche au fil des mots)
 // LLM absent ou en erreur : 503 (429 si trop de requêtes), et le front affiche une réplique écrite.
 import { Router } from 'express';
+import { construireContexte } from '../mascotte/contexte.js';
 
 const router = Router();
 const URL_PAR_DEFAUT = 'https://api.hujik.fr/mascotte';
 const DELAI_MS = 35000; // le serveur du LLM abandonne lui-même au bout de 30 s
 const MAX_CARACTERES = 500; // le serveur du LLM coupe au-delà
-
-const EVENEMENTS = ['arrivee', 'tour', 'chat'];
-const RARETES = { commune: 'commune', rare: 'rare', epique: 'épique', legendaire: 'légendaire' };
-const entier = (n) => Number.isInteger(n) && n >= 0 && n <= 1000;
-
-// Contexte reçu du front → contexte envoyé au LLM. null si la demande est mal formée.
-// L'état du joueur est facultatif : un champ mal formé est simplement laissé de côté.
-function contexteValide(c) {
-  if (c?.role === 'guide') {
-    return /^\d{4}-\d{4}$/.test(c.periode) ? { role: 'guide', periode: c.periode } : { role: 'guide' };
-  }
-  if (c?.role !== 'croupier' || !EVENEMENTS.includes(c.evenement)) return null;
-
-  const ctx = { role: 'croupier', evenement: c.evenement };
-  if (c.enerve === true) ctx.enerve = true;
-  if (typeof c.jury === 'boolean') ctx.modeJury = c.jury ? 'oui' : 'non';
-  if (c.jury === true) ctx.jetons = 'illimités';
-  else if (entier(c.jetons)) ctx.jetons = `${c.jetons} sur 10`;
-  if (entier(c.obtenues)) ctx.obtenues = c.obtenues;
-  if (entier(c.total)) ctx.total = c.total;
-  if (Array.isArray(c.raretes) && c.raretes.every((r) => r in RARETES)) {
-    ctx.raretes = c.raretes.length ? c.raretes.map((r) => RARETES[r]).join(', ') : 'aucune (collection complète)';
-  }
-  return ctx;
-}
 
 // Limite par visiteur : le LLM est partagé, un script ou une boucle ralentirait tout le monde.
 // Clé = première adresse de X-Forwarded-For (Railway) : falsifiable, mais ça suffit contre un abus naïf
@@ -62,12 +43,35 @@ function tropDeRequetes(req, maintenant = Date.now()) {
   return c.n > LIMITE_PAR_MINUTE;
 }
 
+// Texte de la réponse du LLM : flux NDJSON d'Ollama (morceaux à recoller) ou JSON { reponse }.
+export function lireReponse(corps) {
+  let texte = '';
+  for (const ligne of corps.split('\n')) {
+    if (!ligne.trim()) continue;
+    const data = JSON.parse(ligne);
+    if (data.error) throw new Error(`LLM : ${data.error}`);
+    if (typeof data.reponse === 'string') return couper(data.reponse);
+    texte += data.message?.content ?? '';
+  }
+  return couper(texte);
+}
+
+// Le LLM peut déborder (ou être coupé net par sa limite de tokens) : on garde des phrases entières.
+const MAX_REPONSE = 600;
+function couper(texte) {
+  texte = texte.trim().replace(/^["«\s]+|["»\s]+$/g, '');
+  if (texte.length <= MAX_REPONSE) return texte;
+  const debut = texte.slice(0, MAX_REPONSE);
+  const fin = Math.max(...['.', '!', '?', '…'].map((c) => debut.lastIndexOf(c)));
+  return fin > 40 ? debut.slice(0, fin + 1) : `${debut.trimEnd()}…`;
+}
+
 router.post('/', async (req, res) => {
   if (tropDeRequetes(req)) return res.status(429).json({ error: 'Trop de requêtes' });
 
   const url = process.env.MASCOT_API_URL || URL_PAR_DEFAUT;
-  const contexte = contexteValide(req.body?.contexte);
   const message = typeof req.body?.message === 'string' ? req.body.message.trim() : null;
+  const contexte = message === null || message.length > MAX_CARACTERES ? null : construireContexte(req.body?.contexte, message);
   // Un message du visiteur est obligatoire, sauf quand le croupier parle de lui-même (arrivée, tour).
   const parleSeul = contexte?.evenement === 'arrivee' || contexte?.evenement === 'tour';
   if (!contexte || message === null || message.length > MAX_CARACTERES || (!message && !parleSeul)) {
@@ -89,7 +93,7 @@ router.post('/', async (req, res) => {
     });
     if (r.status === 429) return res.status(429).json({ error: 'Trop de requêtes' });
     if (!r.ok) throw new Error(`LLM ${r.status}`);
-    const reponse = (await r.json())?.reponse;
+    const reponse = lireReponse(await r.text());
     if (typeof reponse !== 'string' || !reponse.trim()) throw new Error('Réponse vide');
     res.json({ reponse: reponse.trim() });
   } catch (e) {

@@ -13,7 +13,6 @@
 // le site garde le jeu (salle courante, cartes, vue de l'œuvre).
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { PerformanceMonitor } from '@react-three/drei';
 import { CameraRig } from '../couloir3d/moteur/Camera';
 import Couloir from '../couloir3d/moteur/Couloir';
 import { SECTIONS } from '../couloir3d/moteur/sections';
@@ -143,6 +142,54 @@ function RenduCompile({ salle, onPret }) {
   return null;
 }
 
+// Résolution adaptative : paliers fixes de qualité (part de la résolution de la salle). On ne descend que
+// si la salle rame vraiment, mesurée sur la médiane des images (un pic isolé ne compte pas), jamais pendant
+// une transition ni dans les 2 s qui suivent l'entrée dans une salle (compilation, envoi des textures).
+// Chaque changement redimensionne le buffer et coûte une image lente : pas d'allers-retours, au premier
+// rebond (remonter puis redescendre) le palier est figé jusqu'au rechargement.
+const PALIERS = [1, 0.8, 0.65];
+const FENETRE = 1;          // s, durée d'une mesure
+const GRACE = 2;            // s après l'entrée dans une salle, sans mesure
+const FPS_BAS = 45;         // en dessous (médiane), la fenêtre est « lente »
+const FENETRES_BAISSE = 2;  // fenêtres lentes d'affilée avant de descendre d'un palier
+const FENETRES_HAUSSE = 8;  // fenêtres au maximum de l'écran d'affilée avant de remonter
+
+function QualiteAdaptative({ salle, actif, palier, setPalier }) {
+  const etat = useRef({ debut: 0, images: [], lentes: 0, rapides: 0, ecran: 0, sens: 0, fige: false });
+  const clock = useThree((s) => s.clock);
+  // Nouvelle salle : délai de grâce, compteurs remis à zéro.
+  useEffect(() => {
+    Object.assign(etat.current, { debut: clock.elapsedTime + GRACE, images: [], lentes: 0, rapides: 0 });
+  }, [salle, actif, clock]);
+
+  useFrame(({ clock: c }, dt) => {
+    const e = etat.current;
+    if (!actif || e.fige || c.elapsedTime < e.debut || document.hidden) return;
+    e.images.push(dt);
+    if (c.elapsedTime - e.debut < FENETRE) return;
+    const tri = e.images.sort((a, b) => a - b);
+    const fps = 1 / tri[Math.floor(tri.length / 2)];
+    e.ecran = Math.max(e.ecran, Math.min(fps, 240)); // fréquence de l'écran, estimée
+    e.images = [];
+    e.debut = c.elapsedTime;
+    e.lentes = fps < FPS_BAS ? e.lentes + 1 : 0;
+    e.rapides = fps > e.ecran * 0.92 ? e.rapides + 1 : 0;
+    const changer = (d) => {
+      if (e.sens === -1 && d === 1) e.fige = true; // remonté puis redescendu : on n'y touche plus
+      e.sens = d;
+      e.lentes = e.rapides = 0;
+      e.debut = c.elapsedTime + GRACE; // le redimensionnement fausse les images suivantes
+      setPalier(palier + d);
+    };
+    if (e.lentes >= FENETRES_BAISSE && palier < PALIERS.length - 1) changer(1);
+    else if (e.rapides >= FENETRES_HAUSSE && palier > 0) changer(-1);
+  });
+  return null;
+}
+
+// Écran tactile (téléphone, tablette) : pas de surdensité, le GPU est petit et l'écran déjà fin.
+const PLAFOND_DPR = typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches ? 1 : 1.5;
+
 // Antialiasing coûteux sur les petits GPU, et inutile sur un écran haute densité.
 const ANTIALIAS = typeof window === 'undefined' || window.devicePixelRatio < 1.5;
 
@@ -226,13 +273,13 @@ export default function Couloir3D({
   const Transition = transition?.vers.Transition;
   const resolutionSalle = reduireEffets ? Math.max(scene.style.resolution, 0.5) : scene.style.resolution;
   // Résolution adaptative : si les images par seconde chutent, on dessine moins de pixels (jusqu’à 65 %).
-  const [qualite, setQualite] = useState(1);
-  const resolution = resolutionSalle * qualite;
-  // Densité de pixels du rendu, passée en prop au Canvas. Plafond à 1,5 : au-delà, la différence ne se
-  // voit pas et le coût double (écrans Retina, 4K). Elle doit passer par la prop et non par setDpr :
+  const [palier, setPalier] = useState(0);
+  const resolution = resolutionSalle * PALIERS[palier];
+  // Densité de pixels du rendu, passée en prop au Canvas. Plafond à 1,5 (1 sur écran tactile) : au-delà,
+  // la différence ne se voit pas et le coût double (écrans Retina, 4K). Elle doit passer par la prop et non par setDpr :
   // R3F remet le DPR à la valeur de sa prop (défaut [1, 2]) à chaque rendu du Canvas, ce qui annulait la
   // résolution des salles une à deux secondes après chaque entrée (tout se dessinait en DPR 2).
-  const dpr = Math.min(typeof window === 'undefined' ? 1 : window.devicePixelRatio, 1.5) * resolution;
+  const dpr = Math.min(typeof window === 'undefined' ? 1 : window.devicePixelRatio, PLAFOND_DPR) * resolution;
   // Œuvre ouverte : la caméra est arrivée, la scène ne bouge plus derrière le cartel. On ne redessine
   // qu'à la demande (rien ne tourne pour rien), et on reprend à la fermeture.
   const [pause, setPause] = useState(false);
@@ -257,11 +304,7 @@ export default function Couloir3D({
         }}
         aria-label={salleFinale ? 'Salle IX, après 2046' : `Couloir 3D, salle ${section.periode}`}
       >
-        <PerformanceMonitor
-          flipflops={3}
-          onChange={({ factor }) => setQualite(Math.round((0.65 + 0.35 * factor) * 20) / 20)}
-          onFallback={() => setQualite(0.65)}
-        />
+        <QualiteAdaptative salle={scene.id} actif={!pause && !transition} palier={palier} setPalier={setPalier} />
         <RenduCompile salle={scene.id} onPret={onPret} />
         <CameraRig />
         <Couloir key={scene.id} section={scene} oeuvres={oeuvresSalle} />

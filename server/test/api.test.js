@@ -124,14 +124,15 @@ test(
     const fichier404 = await fetch(`${base}/404.html`);
     assert.equal(fichier404.status, 200);
     const jeu404 = await fichier404.text();
-    assert.match(jeu404, /ERREUR 404/);
-    assert.match(jeu404, /id="breakoutCanvas"/);
+    // La page est rendue par React (src/page404/) : on vérifie le document et son script.
+    assert.match(jeu404, /Secteur introuvable/);
+    assert.match(jeu404, /assets\/404-[\w-]+\.js/);
 
     const inconnue = await fetch(`${base}/salle-qui-nexiste-pas`);
     assert.equal(inconnue.status, 404);
     const html = await inconnue.text();
-    assert.match(html, /ERREUR 404/);
-    assert.match(html, /id="breakoutCanvas"/);
+    assert.match(html, /Secteur introuvable/);
+    assert.match(html, /assets\/404-[\w-]+\.js/);
   },
 );
 

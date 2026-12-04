@@ -8,6 +8,7 @@ import { AuthProvider } from './hooks/useAuth.jsx';
 import Header from './components/Header.jsx';
 import Footer from './components/Footer.jsx';
 import Loading from './components/Loading.jsx';
+import EcranChargement from './musee/composants/EcranChargement.jsx';
 import Home from './pages/Home.jsx';
 import Equipe from './pages/Equipe.jsx';
 import Exemple from './pages/Exemple.jsx';
@@ -58,7 +59,7 @@ export default function App() {
           <Route
             path="/musee"
             element={
-              <Suspense fallback={chargement}>
+              <Suspense fallback={<EcranChargement etape={0} />}>
                 <Musee />
               </Suspense>
             }

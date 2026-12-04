@@ -45,7 +45,9 @@ function Emplacement({ oeuvre, cote, z, dims, section, repere }) {
   const texture = useTextureOeuvre(oeuvre);
   const x = cote * (dims.largeur / 2 - 0.06);         // cote : -1 gauche, +1 droite
   const y = section.style.hauteurCadres;
-  const vue = { pos: [x - cote * 2.6, y, z], look: [x, y, z] };
+  // Vue rapprochée : le tableau est décalé vers la gauche de l'écran, le cartel (HTML) s'ouvre à droite.
+  const dz = cote * 0.75;
+  const vue = { pos: [x - cote * 2.4, y, z + dz], look: [x, y, z + dz] };
   const { Cadre } = section;
   return (
     <group

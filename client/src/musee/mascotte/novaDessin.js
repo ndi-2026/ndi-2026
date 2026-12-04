@@ -182,6 +182,29 @@ export const LARGEUR = W;
 export const HAUTEUR = H + 8;
 
 // Dessine l'image de Nova à l'instant t (ms). anime = false : image fixe.
+// Dessiner Nova pixel par pixel coûte cher (des milliers de tests de formes) : chaque pose
+// (yeux, bouche, flamme…) n'est dessinée qu'une fois, puis recopiée d'un bloc. Quelques centaines de poses au plus.
+const poses = new Map();
+function imageEnCache(e) {
+  const cle = JSON.stringify(e);
+  let c = poses.get(cle);
+  if (!c) {
+    const toile = new Toile();
+    dessiner(toile, e);
+    c = document.createElement('canvas');
+    c.width = W;
+    c.height = H;
+    const g = c.getContext('2d');
+    for (let i = 0; i < toile.p.length; i++) {
+      if (!toile.p[i]) continue;
+      g.fillStyle = toile.p[i];
+      g.fillRect(i % W, Math.floor(i / W), 1, 1);
+    }
+    poses.set(cle, c);
+  }
+  return c;
+}
+
 export function rendreNova(g, t, { enervee = false, croupier = false, parle = false, anime = true } = {}) {
   if (!anime) t = 0;
   const flotte = anime ? Math.round(Math.sin(t / 520) * 2) : 0;
@@ -190,8 +213,7 @@ export function rendreNova(g, t, { enervee = false, croupier = false, parle = fa
   if (anime && cycle > 3600) yeux = cycle < 3720 || cycle > 6080 ? 'fermes' : 'ouverts';
   if (enervee && yeux === 'contents') yeux = 'ouverts';
 
-  const toile = new Toile();
-  dessiner(toile, {
+  const etatDessin = {
     enervee,
     croupier,
     yeux,
@@ -203,7 +225,7 @@ export function rendreNova(g, t, { enervee = false, croupier = false, parle = fa
     bouche: parle && Math.floor(t / 140) % 2 === 0,
     regardX: 0,
     regardY: 0,
-  });
+  };
 
   g.clearRect(0, 0, W, H + 8);
   g.fillStyle = 'rgba(139,69,232,.35)'; // ombre au sol
@@ -211,12 +233,7 @@ export function rendreNova(g, t, { enervee = false, croupier = false, parle = fa
   g.fillRect(32 - l / 2, H + 5, l, 1);
   g.fillRect(32 - l / 2 + 3, H + 4, l - 6, 3);
 
-  const dy = 2 + flotte;
-  for (let i = 0; i < toile.p.length; i++) {
-    if (!toile.p[i]) continue;
-    g.fillStyle = toile.p[i];
-    g.fillRect(i % W, Math.floor(i / W) + dy, 1, 1);
-  }
+  g.drawImage(imageEnCache(etatDessin), 0, 2 + flotte);
 
   if (enervee)
     [[4, 52], [59, 47], [6, 66], [57, 65], [60, 12]].forEach(([x, y], i) => {

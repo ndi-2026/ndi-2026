@@ -103,7 +103,7 @@
             z-index: 10;
         }
 
-        /* Ligne de balayage lumineuse verticale qui descend doucement (effet moniteur CRT) */
+        /* Ligne de balayage lumineuse verticale */
         .crt-sweep {
             position: absolute;
             left: 0;
@@ -121,27 +121,14 @@
         }
 
         @keyframes crtAmbientGlow {
-            0% {
-                transform: translate(-6%, -5%) scale(1);
-                opacity: 0.85;
-            }
-            50% {
-                transform: translate(5%, 4%) scale(1.08);
-                opacity: 1;
-            }
-            100% {
-                transform: translate(-3%, 6%) scale(0.98);
-                opacity: 0.9;
-            }
+            0% { transform: translate(-6%, -5%) scale(1); opacity: 0.85; }
+            50% { transform: translate(5%, 4%) scale(1.08); opacity: 1; }
+            100% { transform: translate(-3%, 6%) scale(0.98); opacity: 0.9; }
         }
 
         @keyframes crtSweepLine {
-            0% {
-                top: -130px;
-            }
-            100% {
-                top: 100%;
-            }
+            0% { top: -130px; }
+            100% { top: 100%; }
         }
 
         /* Barre supérieure OS */
@@ -198,165 +185,92 @@
             font-size: 0.82rem;
         }
 
-        /* Zone centrale extensible : Chat Unit-46 à gauche + Jeu à droite */
+        /* Zone centrale extensible : Robot à gauche + Jeu à droite */
         .main-stage {
             display: flex;
             justify-content: center;
-            align-items: stretch;
-            gap: 24px;
+            align-items: center;
+            gap: 36px;
             width: 100%;
-            max-width: 1120px;
+            max-width: 1080px;
             flex: 1;
             min-height: 0;
             margin: 6px 0;
             z-index: 2;
         }
 
-        /* Panneau de chat Unit-46 */
-        .unit-chat-panel {
-            width: 310px;
-            flex-shrink: 0;
-            background-color: #0b0c0e;
-            border: 2px solid #2b2d33;
+        /* Conteneur de la mascotte Robot sur le côté */
+        .mascot-side {
             display: flex;
             flex-direction: column;
-            text-align: left;
-            min-height: 0;
-        }
-
-        .unit-header {
-            display: flex;
             align-items: center;
-            gap: 12px;
-            padding: 10px 12px;
-            border-bottom: 2px solid #2b2d33;
-            background-color: #0e1013;
+            justify-content: center;
             flex-shrink: 0;
+            padding: 10px;
         }
 
-        .unit-avatar {
-            width: 42px;
-            height: 42px;
+        /* Animation saccadée 8-bit image par image (steps) */
+        .unit-mascot-svg {
+            width: clamp(140px, 16vw, 210px);
+            height: auto;
             image-rendering: pixelated;
-            flex-shrink: 0;
+            filter: drop-shadow(0 0 18px rgba(139, 92, 246, 0.25));
+            animation: mascotSteppedHover 1.1s steps(2, end) infinite;
         }
 
-        .unit-info {
-            display: flex;
-            flex-direction: column;
-            gap: 2px;
+        .mascot-shadow {
+            width: 90px;
+            height: 8px;
+            background-color: #4c1d95;
+            border-radius: 0;
+            margin-top: 8px;
+            opacity: 0.75;
+            animation: shadowSteppedPulse 1.1s steps(2, end) infinite;
         }
 
-        .unit-name {
-            font-family: 'Space Mono', monospace;
-            font-size: 0.95rem;
-            font-weight: 700;
-            color: var(--term-cream);
-        }
-
-        .unit-status {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            font-family: 'Space Mono', monospace;
-            font-size: 0.65rem;
-            letter-spacing: 1px;
+        .mascot-label {
+            margin-top: 12px;
+            font-family: 'VT323', monospace;
+            font-size: 1.15rem;
+            letter-spacing: 2px;
             color: var(--term-muted);
             text-transform: uppercase;
         }
 
-        .status-dot {
-            width: 7px;
-            height: 7px;
-            border-radius: 50%;
-            background-color: var(--power-green);
-            box-shadow: 0 0 6px var(--power-green);
+        @keyframes mascotSteppedHover {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
         }
 
-        .unit-messages {
-            flex: 1;
-            min-height: 0;
-            padding: 12px;
-            overflow-y: auto;
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-            scrollbar-width: thin;
-            scrollbar-color: #3a3d45 #0b0c0e;
+        @keyframes shadowSteppedPulse {
+            0%, 100% { transform: scaleX(1); opacity: 0.8; }
+            50% { transform: scaleX(0.78); opacity: 0.45; }
         }
 
-        .msg-group {
-            display: flex;
-            flex-direction: column;
-            gap: 4px;
+        /* Animation saccadée du cœur et du propulseur */
+        .core-pulse {
+            animation: steppedBlink 0.6s steps(2, end) infinite;
         }
 
-        .msg-meta {
-            font-family: 'Space Mono', monospace;
-            font-size: 0.68rem;
-            color: var(--term-muted);
+        .thruster-flame {
+            animation: thrusterStep 0.35s steps(2, end) infinite;
         }
 
-        .msg-bubble {
-            border: 1px solid #2b2d33;
-            background-color: #101216;
-            padding: 8px 10px;
-            font-family: 'Space Mono', monospace;
-            font-size: 0.78rem;
-            line-height: 1.4;
-            color: var(--term-cream);
+        @keyframes steppedBlink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
         }
 
-        .msg-bubble.user-msg {
-            border-color: #4a4e58;
-            background-color: #171a20;
-            color: #38bdf8;
-        }
-
-        .unit-input-bar {
-            display: flex;
-            border-top: 2px solid #2b2d33;
-            background-color: #08090b;
-            flex-shrink: 0;
-        }
-
-        .unit-input-bar input {
-            flex: 1;
-            min-width: 0;
-            background: transparent;
-            border: none;
-            padding: 10px;
-            color: var(--term-cream);
-            font-family: 'Space Mono', monospace;
-            font-size: 0.75rem;
-            outline: none;
-        }
-
-        .unit-input-bar input::placeholder {
-            color: #5c5a55;
-        }
-
-        .unit-input-bar button {
-            background: transparent;
-            border: none;
-            border-left: 2px solid #2b2d33;
-            color: var(--term-muted);
-            padding: 0 12px;
-            font-family: 'Space Mono', monospace;
-            font-size: 0.72rem;
-            font-weight: 700;
-            cursor: pointer;
-            transition: color 0.15s, background-color 0.15s;
-        }
-
-        .unit-input-bar button:hover {
-            color: var(--term-cream);
-            background-color: #16181d;
+        @keyframes thrusterStep {
+            0%, 100% { transform: translateY(0); opacity: 1; }
+            50% { transform: translateY(1px); opacity: 0.65; }
         }
 
         /* Colonne Jeu adaptative en hauteur */
         .game-column {
             flex: 1;
+            max-width: 720px;
+            height: 100%;
             display: flex;
             flex-direction: column;
             min-width: 0;
@@ -491,11 +405,19 @@
             }
             .main-stage {
                 flex-direction: column;
-                gap: 10px;
+                gap: 8px;
             }
-            .unit-chat-panel {
+            .mascot-side {
+                padding: 2px;
+            }
+            .unit-mascot-svg {
+                width: 85px;
+            }
+            .mascot-label, .mascot-shadow {
+                display: none;
+            }
+            .game-column {
                 width: 100%;
-                max-height: 155px;
             }
             .os-bottombar {
                 font-size: 0.9rem;
@@ -521,52 +443,146 @@
             </header>
 
             <div class="main-stage">
-                <!-- Panneau Unit-46 -->
-                <aside class="unit-chat-panel">
-                    <div class="unit-header">
-                        <svg class="unit-avatar" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
-                            <rect x="3" y="1" width="1" height="2" fill="#38bdf8"/>
-                            <rect x="12" y="1" width="1" height="2" fill="#38bdf8"/>
-                            <rect x="4" y="2" width="8" height="1" fill="#e8e4d9"/>
-                            <rect x="3" y="3" width="10" height="6" fill="#e8e4d9"/>
-                            <rect x="4" y="4" width="8" height="4" fill="#0b0c0e"/>
-                            <rect x="1" y="4" width="2" height="4" fill="#7c5295"/>
-                            <rect x="2" y="5" width="1" height="2" fill="#38bdf8"/>
-                            <rect x="13" y="4" width="2" height="4" fill="#7c5295"/>
-                            <rect x="13" y="5" width="1" height="2" fill="#38bdf8"/>
-                            <rect x="5" y="5" width="2" height="2" fill="#38bdf8"/>
-                            <rect x="9" y="5" width="2" height="2" fill="#38bdf8"/>
-                            <rect x="5" y="10" width="6" height="4" fill="#e8e4d9"/>
-                            <rect x="7" y="11" width="2" height="2" fill="#7c5295"/>
-                            <rect x="3" y="10" width="2" height="3" fill="#7c5295"/>
-                            <rect x="11" y="10" width="2" height="3" fill="#7c5295"/>
-                            <rect x="6" y="14" width="4" height="1" fill="#38bdf8"/>
-                        </svg>
-                        <div class="unit-info">
-                            <div class="unit-name">Unit-46</div>
-                            <div class="unit-status">
-                                <span class="status-dot"></span>
-                                <span>GUIDE 404 • EN LIGNE</span>
-                            </div>
-                        </div>
-                    </div>
+                <!-- Mascotte Robot Pixel Art avec animation saccadée et yeux animés -->
+                <div class="mascot-side">
+                    <svg class="unit-mascot-svg" viewBox="0 0 32 34" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">
+                        <!-- Oreilles / Antennes -->
+                        <rect x="6" y="1" width="2" height="1" fill="#18122b"/>
+                        <rect x="24" y="1" width="2" height="1" fill="#18122b"/>
+                        <rect x="5" y="2" width="1" height="5" fill="#18122b"/>
+                        <rect x="8" y="2" width="1" height="2" fill="#18122b"/>
+                        <rect x="9" y="4" width="1" height="2" fill="#18122b"/>
+                        <rect x="23" y="2" width="1" height="2" fill="#18122b"/>
+                        <rect x="22" y="4" width="1" height="2" fill="#18122b"/>
+                        <rect x="26" y="2" width="1" height="5" fill="#18122b"/>
+                        
+                        <rect x="6" y="2" width="2" height="1" fill="#f1f5f9"/>
+                        <rect x="24" y="2" width="2" height="1" fill="#f1f5f9"/>
+                        <rect x="6" y="3" width="1" height="4" fill="#f1f5f9"/>
+                        <rect x="25" y="3" width="1" height="4" fill="#f1f5f9"/>
+                        <rect x="7" y="3" width="1" height="3" fill="#38bdf8"/>
+                        <rect x="24" y="3" width="1" height="3" fill="#38bdf8"/>
+                        <rect x="7" y="5" width="2" height="2" fill="#7dd3fc"/>
+                        <rect x="23" y="5" width="2" height="2" fill="#7dd3fc"/>
 
-                    <div class="unit-messages" id="unitMessages">
-                        <div class="msg-group">
-                            <span class="msg-meta">Unit-46 • SYSTÈME</span>
-                            <div class="msg-bubble">Secteur introuvable. Coordonnées corrompues.</div>
-                        </div>
-                        <div class="msg-group">
-                            <span class="msg-meta">Unit-46 • MAINTENANT</span>
-                            <div class="msg-bubble">Détruis les blocs 404 pendant que je recalibre le portail !</div>
-                        </div>
-                    </div>
+                        <!-- Haut de la tête / Casque -->
+                        <rect x="9" y="5" width="14" height="1" fill="#18122b"/>
+                        <rect x="7" y="6" width="2" height="1" fill="#18122b"/>
+                        <rect x="23" y="6" width="2" height="1" fill="#18122b"/>
+                        <rect x="9" y="6" width="14" height="1" fill="#f8fafc"/>
+                        <rect x="15" y="6" width="2" height="1" fill="#8b5cf6"/>
+                        <rect x="7" y="7" width="18" height="2" fill="#e2e8f0"/>
+                        <rect x="18" y="7" width="7" height="2" fill="#cbd5e1"/>
+                        <rect x="6" y="7" width="1" height="3" fill="#18122b"/>
+                        <rect x="25" y="7" width="1" height="3" fill="#18122b"/>
 
-                    <form class="unit-input-bar" id="unitChatForm">
-                        <input type="text" id="unitChatInput" placeholder="> écrire à Unit-46" autocomplete="off">
-                        <button type="submit">ENVOYER</button>
-                    </form>
-                </aside>
+                        <!-- Écran du visage -->
+                        <rect x="8" y="8" width="16" height="1" fill="#4c1d95"/>
+                        <rect x="7" y="9" width="1" height="8" fill="#4c1d95"/>
+                        <rect x="24" y="9" width="1" height="8" fill="#4c1d95"/>
+                        <rect x="8" y="9" width="16" height="8" fill="#090714"/>
+                        <rect x="8" y="17" width="16" height="1" fill="#4c1d95"/>
+
+                        <!-- Reflet subtil sur la vitre -->
+                        <rect x="9" y="10" width="1" height="1" fill="#334155"/>
+                        <rect x="10" y="9" width="1" height="1" fill="#334155"/>
+
+                        <!-- ÉTAT DES YEUX 1 : Yeux ouverts ronds (par défaut) -->
+                        <g id="eyesOpen">
+                            <rect x="10" y="11" width="3" height="3" fill="#38bdf8"/>
+                            <rect x="10" y="11" width="1" height="1" fill="#e0f2fe"/>
+                            <rect x="19" y="11" width="3" height="3" fill="#38bdf8"/>
+                            <rect x="19" y="11" width="1" height="1" fill="#e0f2fe"/>
+                        </g>
+
+                        <!-- ÉTAT DES YEUX 2 : Yeux heureux ^ ^ -->
+                        <g id="eyesHappy" style="display: none;">
+                            <rect x="10" y="11" width="3" height="1" fill="#7dd3fc"/>
+                            <rect x="9" y="12" width="1" height="2" fill="#38bdf8"/>
+                            <rect x="13" y="12" width="1" height="2" fill="#38bdf8"/>
+                            <rect x="19" y="11" width="3" height="1" fill="#7dd3fc"/>
+                            <rect x="18" y="12" width="1" height="2" fill="#38bdf8"/>
+                            <rect x="22" y="12" width="1" height="2" fill="#38bdf8"/>
+                        </g>
+
+                        <!-- ÉTAT DES YEUX 3 : Clignement rapide - - -->
+                        <g id="eyesBlink" style="display: none;">
+                            <rect x="9" y="13" width="5" height="1" fill="#38bdf8"/>
+                            <rect x="18" y="13" width="5" height="1" fill="#38bdf8"/>
+                        </g>
+
+                        <!-- Sourire -->
+                        <rect x="14" y="15" width="1" height="1" fill="#3b82f6"/>
+                        <rect x="15" y="16" width="2" height="1" fill="#60a5fa"/>
+                        <rect x="17" y="15" width="1" height="1" fill="#3b82f6"/>
+
+                        <!-- Menton -->
+                        <rect x="7" y="17" width="1" height="2" fill="#cbd5e1"/>
+                        <rect x="24" y="17" width="1" height="2" fill="#94a3b8"/>
+                        <rect x="8" y="18" width="16" height="2" fill="#e2e8f0"/>
+                        <rect x="17" y="18" width="7" height="2" fill="#cbd5e1"/>
+                        <rect x="8" y="20" width="16" height="1" fill="#18122b"/>
+
+                        <!-- Écouteur gauche -->
+                        <rect x="3" y="9" width="3" height="1" fill="#6d28d9"/>
+                        <rect x="2" y="10" width="1" height="6" fill="#6d28d9"/>
+                        <rect x="3" y="16" width="3" height="1" fill="#6d28d9"/>
+                        <rect x="3" y="10" width="3" height="1" fill="#38bdf8"/>
+                        <rect x="3" y="15" width="3" height="1" fill="#38bdf8"/>
+                        <rect x="3" y="11" width="1" height="4" fill="#38bdf8"/>
+                        <rect x="4" y="11" width="3" height="4" fill="#1e1b4b"/>
+
+                        <!-- Écouteur droit -->
+                        <rect x="26" y="9" width="3" height="1" fill="#6d28d9"/>
+                        <rect x="29" y="10" width="1" height="6" fill="#6d28d9"/>
+                        <rect x="26" y="16" width="3" height="1" fill="#6d28d9"/>
+                        <rect x="26" y="10" width="3" height="6" fill="#38bdf8"/>
+                        <rect x="27" y="11" width="1" height="4" fill="#7dd3fc"/>
+
+                        <!-- Cou et Épaules -->
+                        <rect x="12" y="21" width="8" height="1" fill="#1e1b4b"/>
+                        <rect x="9" y="21" width="3" height="3" fill="#312e81"/>
+                        <rect x="20" y="21" width="3" height="3" fill="#312e81"/>
+
+                        <!-- Torse & Cœur énergétique -->
+                        <rect x="10" y="24" width="12" height="4" fill="#e2e8f0"/>
+                        <rect x="16" y="24" width="6" height="4" fill="#cbd5e1"/>
+                        <rect x="12" y="28" width="8" height="1" fill="#94a3b8"/>
+                        
+                        <!-- Cœur violet lumineux -->
+                        <rect x="14" y="22" width="4" height="4" fill="#5b21b6"/>
+                        <rect class="core-pulse" x="15" y="23" width="2" height="2" fill="#c084fc"/>
+                        <rect x="15" y="23" width="1" height="1" fill="#ffffff"/>
+
+                        <!-- Bras gauche & Main -->
+                        <rect x="7" y="23" width="2" height="4" fill="#e2e8f0"/>
+                        <rect x="6" y="27" width="3" height="2" fill="#4c1d95"/>
+                        <rect x="6" y="29" width="1" height="1" fill="#7c3aed"/>
+                        <rect x="8" y="29" width="1" height="1" fill="#7c3aed"/>
+
+                        <!-- Bras droit & Main -->
+                        <rect x="23" y="23" width="2" height="4" fill="#cbd5e1"/>
+                        <rect x="23" y="27" width="3" height="2" fill="#4c1d95"/>
+                        <rect x="23" y="29" width="1" height="1" fill="#7c3aed"/>
+                        <rect x="25" y="29" width="1" height="1" fill="#7c3aed"/>
+
+                        <!-- Bas du corps & Propulseur bleu -->
+                        <rect x="13" y="29" width="6" height="1" fill="#1e1b4b"/>
+                        <g class="thruster-flame">
+                            <rect x="12" y="30" width="8" height="1" fill="#3b82f6"/>
+                            <rect x="13" y="31" width="6" height="1" fill="#38bdf8"/>
+                            <rect x="15" y="32" width="2" height="1" fill="#7dd3fc"/>
+                            <rect x="15" y="33" width="2" height="1" fill="#2563eb"/>
+                        </g>
+
+                        <!-- Petites particules magiques autour -->
+                        <rect x="8" y="32" width="1" height="1" fill="#64748b"/>
+                        <rect x="21" y="32" width="1" height="1" fill="#a855f7"/>
+                        <rect x="24" y="33" width="1" height="1" fill="#2dd4bf"/>
+                    </svg>
+                    <div class="mascot-shadow"></div>
+                    <span class="mascot-label">UNIT-46 • GUIDE</span>
+                </div>
 
                 <!-- Zone de jeu Casse-Brique -->
                 <div class="game-column">
@@ -600,45 +616,34 @@
     </div>
 
     <script>
-        /* --- LOGIQUE DU CHAT UNIT-46 --- */
-        const chatForm = document.getElementById("unitChatForm");
-        const chatInput = document.getElementById("unitChatInput");
-        const chatMessages = document.getElementById("unitMessages");
+        /* --- ANIMATION DES YEUX DU ROBOT UNIT-46 --- */
+        const eyesOpen = document.getElementById("eyesOpen");
+        const eyesHappy = document.getElementById("eyesHappy");
+        const eyesBlink = document.getElementById("eyesBlink");
 
-        const unitReplies = [
-            "Analyse en cours... Concentre-toi sur la balle !",
-            "Erreur 404 détectée. Seule ta raquette peut nettoyer ce secteur.",
-            "Mes capteurs indiquent que cette page n'existe pas encore en 2046.",
-            "Continue comme ça, le système se stabilise !"
-        ];
-
-        function appendUnitMessage(sender, text, isUser = false) {
-            const now = new Date();
-            const time = String(now.getHours()).padStart(2, '0') + ":" + String(now.getMinutes()).padStart(2, '0');
-            
-            const group = document.createElement("div");
-            group.className = "msg-group";
-            group.innerHTML = `
-                <span class="msg-meta">${sender} • ${time}</span>
-                <div class="msg-bubble ${isUser ? 'user-msg' : ''}">${text}</div>
-            `;
-            chatMessages.appendChild(group);
-            chatMessages.scrollTop = chatMessages.scrollHeight;
+        function setRobotEyes(state) {
+            eyesOpen.style.display = state === "open" ? "inline" : "none";
+            eyesHappy.style.display = state === "happy" ? "inline" : "none";
+            eyesBlink.style.display = state === "blink" ? "inline" : "none";
         }
 
-        chatForm.addEventListener("submit", (e) => {
-            e.preventDefault();
-            const text = chatInput.value.trim();
-            if (!text) return;
-
-            appendUnitMessage("Visiteur", text, true);
-            chatInput.value = "";
-
-            setTimeout(() => {
-                const reply = unitReplies[Math.floor(Math.random() * unitReplies.length)];
-                appendUnitMessage("Unit-46", reply, false);
-            }, 500);
-        });
+        // Cycle d'animation naturel des yeux (clignement rapide + expression joyeuse ^ ^)
+        setInterval(() => {
+            if (gameState === "WON") {
+                setRobotEyes("happy");
+                return;
+            }
+            const rand = Math.random();
+            if (rand < 0.45) {
+                // Clignement rapide de 150ms
+                setRobotEyes("blink");
+                setTimeout(() => setRobotEyes("open"), 150);
+            } else if (rand < 0.8) {
+                // Expression joyeuse ^ ^ pendant 1.2s
+                setRobotEyes("happy");
+                setTimeout(() => setRobotEyes("open"), 1200);
+            }
+        }, 2600);
 
         /* --- LOGIQUE DU JEU CASSE-BRIQUE --- */
         const canvas = document.getElementById("breakoutCanvas");
@@ -771,13 +776,13 @@
                 ball.speed = 5.0;
                 initBricks();
                 resetBall();
+                setRobotEyes("open");
                 gameState = "WAITING";
                 updateHUD();
             }
         }
 
         document.addEventListener("keydown", (e) => {
-            if (document.activeElement === chatInput) return;
             if (e.key === "ArrowRight" || e.key === "Right") rightPressed = true;
             if (e.key === "ArrowLeft" || e.key === "Left") leftPressed = true;
             if (e.key === " " || e.key === "Enter") launchBall();
@@ -849,11 +854,17 @@
                             createExplosion(b.x + brickConfig.width / 2, b.y + brickConfig.height / 2, b.color, 12);
                             updateHUD();
 
+                            // Petit clin d'œil ^ ^ du robot quand on casse une brique
+                            setRobotEyes("happy");
+                            setTimeout(() => {
+                                if (gameState === "PLAYING") setRobotEyes("open");
+                            }, 450);
+
                             ball.speed = Math.min(7.5, ball.speed + 0.04);
 
                             if (remainingBricks === 0) {
                                 gameState = "WON";
-                                appendUnitMessage("Unit-46", "Secteur nettoyé à 100 % ! Bravo, l'erreur 404 est éliminée.", false);
+                                setRobotEyes("happy");
                             }
                             return;
                         }
@@ -1026,12 +1037,13 @@
                 if (ball.y - ball.radius > logicalHeight) {
                     lives--;
                     updateHUD();
+                    setRobotEyes("blink");
                     if (lives <= 0) {
                         gameState = "LOST";
-                        appendUnitMessage("Unit-46", "Alerte : plus aucune vie disponible. Clique sur l'écran pour relancer.", false);
                     } else {
                         gameState = "WAITING";
                         resetBall();
+                        setTimeout(() => setRobotEyes("open"), 400);
                     }
                 }
 

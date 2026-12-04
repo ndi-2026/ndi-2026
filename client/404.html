@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>404 - Page introuvable | MUSÉE-OS 20.06</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=VT323&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bezel-bg: #d5cfc2;
+            --bezel-border: #1c1c1c;
+            --screen-bg: #0b0c0e;
+            --term-cream: #e8e4d9;
+            --term-muted: #8b8880;
+            --term-red: #d93829;
+            --term-purple: #7c5295;
+            --term-teal: #2a9d8f;
+            --power-green: #4ade80;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: #121212;
+            color: var(--term-cream);
+            font-family: 'Space Mono', monospace;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 12px;
+            overflow-x: hidden;
+        }
+
+        /* Coque du moniteur rétro */
+        .crt-monitor {
+            width: 100%;
+            max-width: 960px;
+            background-color: var(--bezel-bg);
+            border: 4px solid var(--bezel-border);
+            border-radius: 24px;
+            padding: 20px 24px 14px 24px;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.85), inset 0 2px 4px rgba(255, 255, 255, 0.6);
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Écran noir cathodique */
+        .crt-screen {
+            position: relative;
+            background-color: var(--screen-bg);
+            border: 8px solid #18181b;
+            border-radius: 16px;
+            padding: 18px 24px;
+            box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.95);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* Effet scanlines CRT */
+        .crt-screen::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: repeating-linear-gradient(
+                to bottom,
+                rgba(255, 255, 255, 0) 0px,
+                rgba(255, 255, 255, 0) 2px,
+                rgba(0, 0, 0, 0.25) 3px,
+                rgba(0, 0, 0, 0.25) 4px
+            );
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        /* Barre supérieure OS */
+        .os-topbar {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-family: 'VT323', monospace;
+            font-size: 1.15rem;
+            letter-spacing: 1px;
+            color: var(--term-muted);
+            margin-bottom: 10px;
+        }
+
+        .os-topbar .status-err {
+            color: var(--term-red);
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 12px;
+            z-index: 2;
+        }
+
+        .badge-404 {
+            display: inline-block;
+            color: var(--term-red);
+            border: 1px solid var(--term-red);
+            background: rgba(217, 56, 41, 0.12);
+            padding: 2px 10px;
+            font-family: 'VT323', monospace;
+            font-size: 1.1rem;
+            letter-spacing: 2px;
+            margin-bottom: 6px;
+        }
+
+        h1 {
+            font-family: 'VT323', monospace;
+            font-size: clamp(1.7rem, 3.8vw, 2.5rem);
+            font-weight: 400;
+            letter-spacing: 2px;
+            color: var(--term-cream);
+            text-transform: uppercase;
+            line-height: 1.1;
+            margin-bottom: 4px;
+            text-shadow: 0 0 8px rgba(232, 228, 217, 0.25);
+        }
+
+        p.subtitle {
+            color: var(--term-muted);
+            font-size: 0.85rem;
+            max-width: 560px;
+            margin: 0 auto;
+        }
+
+        /* Barre HUD du jeu */
+        .hud {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            max-width: 680px;
+            background: #1a1c23;
+            border: 3px solid var(--term-cream);
+            border-bottom: none;
+            padding: 6px 16px;
+            font-family: 'VT323', monospace;
+            font-size: 1.25rem;
+            letter-spacing: 1px;
+            z-index: 2;
+        }
+
+        .hud span strong {
+            color: var(--term-cream);
+        }
+
+        .game-wrapper {
+            position: relative;
+            width: 100%;
+            max-width: 680px;
+            border: 3px solid var(--term-cream);
+            border-bottom: 3px dashed rgba(217, 56, 41, 0.65); /* Ligne rouge pointillée en bas */
+            background-color: #12141a;
+            box-shadow: 0 0 25px rgba(232, 228, 217, 0.08);
+            margin-bottom: 14px;
+            z-index: 2;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: auto;
+            max-height: 52vh;
+            object-fit: contain;
+            touch-action: none;
+            cursor: crosshair;
+            image-rendering: pixelated;
+        }
+
+        .actions {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            z-index: 2;
+        }
+
+        .controls-hint {
+            font-size: 0.78rem;
+            color: var(--term-muted);
+        }
+
+        .btn-home {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background-color: var(--term-cream);
+            color: #0b0c0e;
+            text-decoration: none;
+            font-family: 'VT323', monospace;
+            font-size: 1.3rem;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            padding: 6px 22px;
+            border: 2px solid var(--term-cream);
+            transition: background-color 0.15s, color 0.15s;
+        }
+
+        .btn-home:hover {
+            background-color: transparent;
+            color: var(--term-cream);
+        }
+
+        .os-bottombar {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-family: 'VT323', monospace;
+            font-size: 1rem;
+            color: var(--term-muted);
+            margin-top: 14px;
+            z-index: 2;
+        }
+
+        .monitor-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 8px 2px 8px;
+            font-family: 'Space Mono', monospace;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            color: #57534e;
+        }
+
+        .power-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .power-led {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background-color: var(--power-green);
+            box-shadow: 0 0 8px var(--power-green);
+        }
+
+        @media (max-width: 600px) {
+            .crt-monitor {
+                padding: 10px;
+                border-radius: 14px;
+            }
+            .crt-screen {
+                padding: 12px;
+                border-width: 4px;
+            }
+            .os-bottombar {
+                flex-direction: column;
+                gap: 4px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="crt-monitor">
+        <div class="crt-screen">
+            <div class="os-topbar">
+                <span>MUSÉE-OS 20.06</span>
+                <span class="status-err">SECTEUR INTROUVABLE</span>
+            </div>
+
+            <header>
+                <div class="badge-404">ERREUR 404</div>
+                <h1>Vous vous êtes perdu dans le néant d'internet</h1>
+                <p class="subtitle">Venez vous occupez pendant ce temps avec un casse 404</p>
+            </header>
+
+            <div class="hud">
+                <span>SCORE : <strong id="scoreDisplay">0</strong></span>
+                <span>VIES : <strong id="livesDisplay">■ ■ ■</strong></span>
+            </div>
+
+            <div class="game-wrapper" id="gameWrapper">
+                <canvas id="breakoutCanvas" width="720" height="540"></canvas>
+            </div>
+
+            <div class="actions">
+                <div class="controls-hint">
+                    Souris, écran tactile ou flèches ◀ ▶ • Cliquez pour lancer la balle
+                </div>
+                <a href="/" class="btn-home">▶ Retourner à l'accueil</a>
+            </div>
+
+            <div class="os-bottombar">
+                <span>SOURIS / CLAVIER • CLIC LANCER</span>
+                <span>© 2026 ÉQUIPE USMB • NUIT DE L'INFO</span>
+            </div>
+        </div>
+
+        <div class="monitor-footer">
+            <span>UNIT-46 • MODÈLE 2006</span>
+            <div class="power-indicator">
+                <span>POWER</span>
+                <span class="power-led"></span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById("breakoutCanvas");
+        const ctx = canvas.getContext("2d");
+        const scoreEl = document.getElementById("scoreDisplay");
+        const livesEl = document.getElementById("livesDisplay");
+
+        const dpr = window.devicePixelRatio || 1;
+        const logicalWidth = 720;
+        const logicalHeight = 540;
+        canvas.width = logicalWidth * dpr;
+        canvas.height = logicalHeight * dpr;
+        ctx.scale(dpr, dpr);
+
+        // Épaisseur des murs visibles dans le canvas
+        const wallSize = 14;
+
+        // État global
+        let score = 0;
+        let lives = 3;
+        let gameState = "WAITING";
+        let shakeTime = 0;
+
+        // Raquette (bornée entre les murs visibles)
+        const paddle = {
+            width: 130,
+            height: 14,
+            x: (logicalWidth - 130) / 2,
+            y: logicalHeight - 28,
+            speed: 8.5,
+            color: "#e8e4d9"
+        };
+
+        // Balle
+        const ball = {
+            radius: 7,
+            x: logicalWidth / 2,
+            y: paddle.y - 7,
+            speed: 5.2,
+            dx: 0,
+            dy: 0,
+            trail: []
+        };
+
+        let particles = [];
+        let rightPressed = false;
+        let leftPressed = false;
+
+        // Dessin du "4 0 4"
+        const brickLayout = [
+            [1, 0, 1, 0, 0, 1, 1, 1, 0, 0, 1, 0, 1],
+            [1, 0, 1, 0, 0, 1, 0, 1, 0, 0, 1, 0, 1],
+            [1, 1, 1, 0, 0, 1, 0, 1, 0, 0, 1, 1, 1],
+            [0, 0, 1, 0, 0, 1, 0, 1, 0, 0, 0, 0, 1],
+            [0, 0, 1, 0, 0, 1, 1, 1, 0, 0, 0, 0, 1]
+        ];
+
+        const brickConfig = {
+            rows: brickLayout.length,
+            cols: brickLayout[0].length,
+            padding: 7,
+            offsetTop: wallSize + 24,
+            offsetLeft: wallSize + 28,
+            height: 22
+        };
+        brickConfig.width = (logicalWidth - brickConfig.offsetLeft * 2 - brickConfig.padding * (brickConfig.cols - 1)) / brickConfig.cols;
+
+        let bricks = [];
+        let remainingBricks = 0;
+
+        function initBricks() {
+            bricks = [];
+            remainingBricks = 0;
+            for (let r = 0; r < brickConfig.rows; r++) {
+                bricks[r] = [];
+                for (let c = 0; c < brickConfig.cols; c++) {
+                    const active = brickLayout[r][c] === 1;
+                    if (active) remainingBricks++;
+                    
+                    let color = "#7c5295"; // Premier 4 (Violet musée)
+                    if (c >= 4 && c < 9) color = "#d93829"; // 0 central (Rouge terminal)
+                    else if (c >= 9) color = "#2a9d8f"; // Second 4 (Vert-bleu damier)
+
+                    bricks[r][c] = {
+                        x: c * (brickConfig.width + brickConfig.padding) + brickConfig.offsetLeft,
+                        y: r * (brickConfig.height + brickConfig.padding) + brickConfig.offsetTop,
+                        status: active ? 1 : 0,
+                        color: color
+                    };
+                }
+            }
+        }
+
+        function updateHUD() {
+            scoreEl.textContent = String(score).padStart(4, "0");
+            livesEl.textContent = lives > 0 ? "■ ".repeat(lives).trim() : "HORS LIGNE";
+            livesEl.style.color = lives > 1 ? "#4ade80" : "#d93829";
+        }
+
+        function createExplosion(x, y, color, count = 12) {
+            for (let i = 0; i < count; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const velocity = 1 + Math.random() * 3.5;
+                particles.push({
+                    x: x,
+                    y: y,
+                    dx: Math.cos(angle) * velocity,
+                    dy: Math.sin(angle) * velocity,
+                    size: 4,
+                    color: color,
+                    alpha: 1,
+                    decay: 0.03 + Math.random() * 0.02
+                });
+            }
+        }
+
+        function resetBall() {
+            ball.x = paddle.x + paddle.width / 2;
+            ball.y = paddle.y - ball.radius;
+            ball.dx = 0;
+            ball.dy = 0;
+            ball.trail = [];
+            updateHUD();
+        }
+
+        function launchBall() {
+            if (gameState === "WAITING") {
+                const angle = (Math.random() * 0.5 - 0.25);
+                ball.dx = Math.sin(angle) * ball.speed;
+                ball.dy = -Math.cos(angle) * ball.speed;
+                gameState = "PLAYING";
+            } else if (gameState === "WON" || gameState === "LOST") {
+                score = 0;
+                lives = 3;
+                ball.speed = 5.2;
+                initBricks();
+                resetBall();
+                gameState = "WAITING";
+                updateHUD();
+            }
+        }
+
+        // Événements
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "ArrowRight" || e.key === "Right") rightPressed = true;
+            if (e.key === "ArrowLeft" || e.key === "Left") leftPressed = true;
+            if (e.key === " " || e.key === "Enter") launchBall();
+        });
+
+        document.addEventListener("keyup", (e) => {
+            if (e.key === "ArrowRight" || e.key === "Right") rightPressed = false;
+            if (e.key === "ArrowLeft" || e.key === "Left") leftPressed = false;
+        });
+
+        function movePaddleTo(clientX) {
+            const rect = canvas.getBoundingClientRect();
+            const relativeX = ((clientX - rect.left) / rect.width) * logicalWidth;
+            // La raquette s'arrête exactement contre les murs visibles
+            paddle.x = Math.max(wallSize, Math.min(logicalWidth - wallSize - paddle.width, relativeX - paddle.width / 2));
+            if (gameState === "WAITING") {
+                ball.x = paddle.x + paddle.width / 2;
+            }
+        }
+
+        canvas.addEventListener("mousemove", (e) => movePaddleTo(e.clientX));
+        canvas.addEventListener("touchmove", (e) => {
+            e.preventDefault();
+            movePaddleTo(e.touches[0].clientX);
+        }, { passive: false });
+
+        canvas.addEventListener("click", launchBall);
+        canvas.addEventListener("touchstart", (e) => {
+            movePaddleTo(e.touches[0].clientX);
+            if (gameState !== "PLAYING") launchBall();
+        }, { passive: true });
+
+        // Collisions briques
+        function checkBrickCollisions() {
+            for (let r = 0; r < brickConfig.rows; r++) {
+                for (let c = 0; c < brickConfig.cols; c++) {
+                    const b = bricks[r][c];
+                    if (b.status === 1) {
+                        if (ball.x + ball.radius > b.x &&
+                            ball.x - ball.radius < b.x + brickConfig.width &&
+                            ball.y + ball.radius > b.y &&
+                            ball.y - ball.radius < b.y + brickConfig.height) {
+                            
+                            const overlapLeft = (ball.x + ball.radius) - b.x;
+                            const overlapRight = (b.x + brickConfig.width) - (ball.x - ball.radius);
+                            const overlapTop = (ball.y + ball.radius) - b.y;
+                            const overlapBottom = (b.y + brickConfig.height) - (ball.y - ball.radius);
+                            const minOverlap = Math.min(overlapLeft, overlapRight, overlapTop, overlapBottom);
+
+                            if (minOverlap === overlapLeft || minOverlap === overlapRight) {
+                                ball.dx = -ball.dx;
+                            } else {
+                                ball.dy = -ball.dy;
+                            }
+
+                            b.status = 0;
+                            remainingBricks--;
+                            score += 100;
+                            shakeTime = 4;
+                            createExplosion(b.x + brickConfig.width / 2, b.y + brickConfig.height / 2, b.color, 12);
+                            updateHUD();
+
+                            ball.speed = Math.min(6.8, ball.speed + 0.025);
+
+                            if (remainingBricks === 0) {
+                                gameState = "WON";
+                            }
+                            return;
+                        }
+                    }
+                }
+            }
+        }
+
+        // Rendu des murs visibles (style briques du musée)
+        function drawWalls() {
+            // Fond des murs gauche, haut, droit
+            ctx.fillStyle = "#3f2e4d";
+            ctx.fillRect(0, 0, wallSize, logicalHeight); // Mur gauche
+            ctx.fillRect(logicalWidth - wallSize, 0, wallSize, logicalHeight); // Mur droit
+            ctx.fillRect(0, 0, logicalWidth, wallSize); // Plafond
+
+            // Joints de briques sur les murs
+            ctx.fillStyle = "#22182b";
+            for (let y = 0; y < logicalHeight; y += 28) {
+                ctx.fillRect(0, y, wallSize, 2);
+                ctx.fillRect(logicalWidth - wallSize, y, wallSize, 2);
+            }
+            for (let x = 0; x < logicalWidth; x += 36) {
+                ctx.fillRect(x, 0, 2, wallSize);
+            }
+
+            // Ligne intérieure lumineuse crème pour bien voir la limite exacte du rebond
+            ctx.fillStyle = "#e8e4d9";
+            ctx.fillRect(wallSize - 2, wallSize - 2, 2, logicalHeight - wallSize + 2); // Bord intérieur gauche
+            ctx.fillRect(logicalWidth - wallSize, wallSize - 2, 2, logicalHeight - wallSize + 2); // Bord intérieur droit
+            ctx.fillRect(wallSize - 2, wallSize - 2, logicalWidth - wallSize * 2 + 4, 2); // Bord intérieur plafond
+        }
+
+        function drawGrid() {
+            ctx.strokeStyle = "rgba(232, 228, 217, 0.07)";
+            ctx.lineWidth = 1;
+            const step = 36;
+            for (let x = wallSize; x < logicalWidth - wallSize; x += step) {
+                ctx.beginPath(); ctx.moveTo(x, wallSize); ctx.lineTo(x, logicalHeight); ctx.stroke();
+            }
+            for (let y = wallSize; y < logicalHeight; y += step) {
+                ctx.beginPath(); ctx.moveTo(wallSize, y); ctx.lineTo(logicalWidth - wallSize, y); ctx.stroke();
+            }
+        }
+
+        function drawBricks() {
+            for (let r = 0; r < brickConfig.rows; r++) {
+                for (let c = 0; c < brickConfig.cols; c++) {
+                    const b = bricks[r][c];
+                    if (b.status === 1) {
+                        ctx.fillStyle = b.color;
+                        ctx.fillRect(b.x, b.y, brickConfig.width, brickConfig.height);
+
+                        ctx.fillStyle = "rgba(255, 255, 255, 0.28)";
+                        ctx.fillRect(b.x, b.y, brickConfig.width, 3);
+                        ctx.fillRect(b.x, b.y, 3, brickConfig.height);
+
+                        ctx.fillStyle = "rgba(0, 0, 0, 0.4)";
+                        ctx.fillRect(b.x, b.y + brickConfig.height - 3, brickConfig.width, 3);
+                    }
+                }
+            }
+        }
+
+        function drawPaddle() {
+            ctx.fillStyle = "#e8e4d9";
+            ctx.fillRect(paddle.x, paddle.y, paddle.width, paddle.height);
+
+            ctx.fillStyle = "#d93829";
+            ctx.fillRect(paddle.x + 6, paddle.y + 4, 10, paddle.height - 8);
+            ctx.fillRect(paddle.x + paddle.width - 16, paddle.y + 4, 10, paddle.height - 8);
+        }
+
+        function drawBall() {
+            for (let i = 0; i < ball.trail.length; i++) {
+                const t = ball.trail[i];
+                const ratio = (i + 1) / ball.trail.length;
+                const size = ball.radius * 2 * ratio * 0.7;
+                ctx.fillStyle = `rgba(232, 228, 217, ${ratio * 0.25})`;
+                ctx.fillRect(t.x - size / 2, t.y - size / 2, size, size);
+            }
+
+            ctx.fillStyle = "#e8e4d9";
+            ctx.fillRect(ball.x - ball.radius, ball.y - ball.radius, ball.radius * 2, ball.radius * 2);
+        }
+
+        function drawParticles() {
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.dx;
+                p.y += p.dy;
+                p.alpha -= p.decay;
+                if (p.alpha <= 0) {
+                    particles.splice(i, 1);
+                    continue;
+                }
+                ctx.save();
+                ctx.globalAlpha = p.alpha;
+                ctx.fillStyle = p.color;
+                ctx.fillRect(p.x, p.y, p.size, p.size);
+                ctx.restore();
+            }
+        }
+
+        function drawOverlay(title, subtitle, accentColor = "#e8e4d9") {
+            ctx.fillStyle = "rgba(11, 12, 14, 0.9)";
+            ctx.fillRect(wallSize, wallSize, logicalWidth - wallSize * 2, logicalHeight - wallSize);
+
+            ctx.font = "36px 'VT323', monospace";
+            ctx.fillStyle = accentColor;
+            ctx.textAlign = "center";
+            ctx.fillText(title, logicalWidth / 2, logicalHeight / 2 - 14);
+
+            ctx.font = "20px 'VT323', monospace";
+            ctx.fillStyle = "#e8e4d9";
+            ctx.fillText(subtitle, logicalWidth / 2, logicalHeight / 2 + 22);
+        }
+
+        function loop() {
+            ctx.save();
+            if (shakeTime > 0) {
+                const dx = (Math.random() - 0.5) * 5;
+                const dy = (Math.random() - 0.5) * 5;
+                ctx.translate(dx, dy);
+                shakeTime--;
+            }
+
+            ctx.clearRect(0, 0, logicalWidth, logicalHeight);
+            drawGrid();
+            drawWalls();
+            drawBricks();
+            drawParticles();
+            drawPaddle();
+            drawBall();
+
+            // Déplacement clavier borné contre les murs visibles
+            if (rightPressed) paddle.x = Math.min(logicalWidth - wallSize - paddle.width, paddle.x + paddle.speed);
+            if (leftPressed) paddle.x = Math.max(wallSize, paddle.x - paddle.speed);
+            if (gameState === "WAITING") ball.x = paddle.x + paddle.width / 2;
+
+            if (gameState === "PLAYING") {
+                ball.trail.push({ x: ball.x, y: ball.y });
+                if (ball.trail.length > 6) ball.trail.shift();
+
+                checkBrickCollisions();
+
+                // Rebonds exactement sur la face intérieure des murs visibles
+                if (ball.x + ball.dx > logicalWidth - wallSize - ball.radius) {
+                    ball.x = logicalWidth - wallSize - ball.radius;
+                    ball.dx = -ball.dx;
+                    createExplosion(logicalWidth - wallSize, ball.y, "#e8e4d9", 5);
+                } else if (ball.x + ball.dx < wallSize + ball.radius) {
+                    ball.x = wallSize + ball.radius;
+                    ball.dx = -ball.dx;
+                    createExplosion(wallSize, ball.y, "#e8e4d9", 5);
+                }
+
+                if (ball.y + ball.dy < wallSize + ball.radius) {
+                    ball.y = wallSize + ball.radius;
+                    ball.dy = -ball.dy;
+                    createExplosion(ball.x, wallSize, "#e8e4d9", 5);
+                }
+
+                // Rebond raquette
+                if (ball.y + ball.dy >= paddle.y - ball.radius &&
+                    ball.y - ball.dy <= paddle.y + paddle.height &&
+                    ball.x >= paddle.x - ball.radius &&
+                    ball.x <= paddle.x + paddle.width + ball.radius &&
+                    ball.dy > 0) {
+                    
+                    const hitOffset = (ball.x - (paddle.x + paddle.width / 2)) / (paddle.width / 2);
+                    const bounceAngle = hitOffset * (Math.PI / 3.2);
+                    ball.dx = ball.speed * Math.sin(bounceAngle);
+                    ball.dy = -ball.speed * Math.cos(bounceAngle);
+                }
+
+                // Perte d'une vie
+                if (ball.y - ball.radius > logicalHeight) {
+                    lives--;
+                    updateHUD();
+                    if (lives <= 0) {
+                        gameState = "LOST";
+                    } else {
+                        gameState = "WAITING";
+                        resetBall();
+                    }
+                }
+
+                ball.x += ball.dx;
+                ball.y += ball.dy;
+            } else if (gameState === "WAITING") {
+                ctx.font = "22px 'VT323', monospace";
+                ctx.fillStyle = "rgba(232, 228, 217, 0.9)";
+                ctx.textAlign = "center";
+                ctx.fillText("[ CLIQUEZ OU APPUYEZ SUR ESPACE POUR LANCER ]", logicalWidth / 2, logicalHeight - 90);
+            } else if (gameState === "WON") {
+                drawOverlay("ERREUR 404 PULVÉRISÉE !", `SCORE FINAL : ${score} PTS — CLIQUEZ POUR REJOUER`, "#4ade80");
+            } else if (gameState === "LOST") {
+                drawOverlay("GAME OVER", `SCORE : ${score} PTS — CLIQUEZ POUR RETENTER VOTRE CHANCE`, "#d93829");
+            }
+
+            ctx.restore();
+            requestAnimationFrame(loop);
+        }
+
+        initBricks();
+        updateHUD();
+        loop();
+    </script>
+</body>
+</html>

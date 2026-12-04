@@ -58,7 +58,7 @@ Proposition : ordre chronologique le long du couloir, en quinconce (une carte pa
 
 ## Transition d'entrée
 
-« La passation » (`transition.jsx`, environ 2 s) : écran noir violet, une fenêtre d'autorisation au centre : « Déléguer la gestion de 2031–2035 à Fable 79 ? ». Le bouton « Accepter » se clique tout seul, l'année défile dans la barre d'état, puis les écrans s'allument un par un et révèlent le couloir. Avec `prefers-reduced-motion` : simple fondu.
+« Le mur d'écrans » (`transition.jsx`, environ 2,2 s) : sur fond nuit violette, un mur de petits écrans de supervision s'allume en cascade, du centre vers les bords (ville, climat, votes, santé, énergie…, chacun « ✓ »), pendant que l'année défile dans le bandeau « Fable 79 · tous les systèmes fonctionnent normalement ». Puis un écran passe en ambre, « f81 · copie », et se recopie sur trois voisins sans que rien d'autre ne réagisse ; la version du bandeau glisse de 79 à 81. Enfin on plonge dans le mur, qui s'efface et révèle la salle. Avec `prefers-reduced-motion` : simple fondu. (Remplace « la passation », jugée trop simple, le 2026-12-04.)
 
 ## Moodboard
 

@@ -13,6 +13,8 @@ const quandPret = new Set();
 
 // Courbe perceptive : un curseur à 50 % s'entend comme « moitié moins fort », pas comme presque rien.
 const gainDe = (v) => v * v;
+// Équilibre entre les bus, à curseurs égaux : les effets (courts) doivent passer au-dessus de la musique.
+const NIVEAU = { musique: 0.85, ambiance: 0.85, effets: 2.6 };
 
 // Baisse momentanée de la musique (cartel ouvert, « hee-hee »…) : le plus fort l'emporte.
 const attenuations = new Map();
@@ -72,9 +74,9 @@ export function appliquerReglages(immediat = false) {
     else p.setTargetAtTime(valeur, t, duree / 3);
   };
   regler(busses.general, actif ? 1 : 0);
-  regler(busses.musique, gainDe(volumeMusique) * baisse, 0.6);
-  regler(busses.ambiance, gainDe(volumeMusique) * baisse, 0.6);
-  regler(busses.effets, gainDe(volumeEffets));
+  regler(busses.musique, gainDe(volumeMusique) * NIVEAU.musique * baisse, 0.6);
+  regler(busses.ambiance, gainDe(volumeMusique) * NIVEAU.ambiance * baisse, 0.6);
+  regler(busses.effets, gainDe(volumeEffets) * NIVEAU.effets);
 }
 
 // Baisse la musique (facteur entre 0 et 1) jusqu'à l'appel de la fonction renvoyée, ou pendant dureeMs.

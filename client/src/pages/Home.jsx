@@ -191,7 +191,7 @@ function Panneau({ titre, onRetour, children, className }) {
       </div>
       <button
         type="button"
-        data-son="retour"
+        data-son="menu-retour"
         onClick={onRetour}
         className="self-start font-pixel text-[3.6cqmin] uppercase hover:underline focus-visible:outline-1 focus-visible:outline-current"
       >
@@ -307,7 +307,7 @@ export default function Home({ initialPanel = null }) {
         // Échap qui vient de fermer une carte en plein écran (Radix fait preventDefault) : on reste ici.
         if (e.defaultPrevented || document.querySelector('[role="dialog"]')) return;
         if (e.key === 'Escape' || e.key === 'Backspace') {
-          jouer('retour');
+          jouer('menu-retour');
           if (initialPanel === 'histoire') navigate('/');
           else setPanneau(null);
         }
@@ -315,20 +315,26 @@ export default function Home({ initialPanel = null }) {
       }
       if (e.key === 'ArrowDown' || e.key === 's') {
         e.preventDefault();
-        jouer('survol');
         setChoix((c) => (c + 1) % entrees.length);
       } else if (e.key === 'ArrowUp' || e.key === 'z' || e.key === 'w') {
         e.preventDefault();
-        jouer('survol');
         setChoix((c) => (c - 1 + entrees.length) % entrees.length);
       } else if (e.key === 'Escape') {
-        jouer('retour');
+        jouer('menu-retour');
         setPhase('titre');
       }
     };
     window.addEventListener('keydown', touche);
     return () => window.removeEventListener('keydown', touche);
   }, [phase, panneau, entrees.length, initialPanel, navigate]);
+
+  // Un blip à chaque changement d'entrée, au clavier comme à la souris (pas à l'arrivée sur le menu).
+  const choixPrecedent = useRef(choix);
+  useEffect(() => {
+    if (choixPrecedent.current === choix) return;
+    choixPrecedent.current = choix;
+    jouer('menu');
+  }, [choix]);
 
   // Le focus suit l'entrée choisie (Entrée active alors le bouton nativement).
   useEffect(() => {
@@ -424,7 +430,7 @@ export default function Home({ initialPanel = null }) {
                                 onMouseEnter={() => setChoix(i)}
                                 onFocus={() => setChoix(i)}
                                 onClick={e.faire}
-                                data-son={e.son ?? 'valider'}
+                                data-son={e.son ?? 'menu-valider'}
                                 className="group flex items-baseline gap-[1.5cqmin] font-pixel text-[max(17px,4.4cqmin)] uppercase focus-visible:outline-none"
                               >
                                 <span
@@ -473,7 +479,7 @@ export default function Home({ initialPanel = null }) {
                             </span>
                             <button
                               type="button"
-                              data-son="retour"
+                              data-son="menu-retour"
                               onClick={() => setPanneau(null)}
                               className="font-pixel uppercase hover:underline focus-visible:outline-1 focus-visible:outline-current"
                             >

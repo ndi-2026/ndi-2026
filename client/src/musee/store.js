@@ -52,7 +52,7 @@ function etatInitial() {
     // Nouveau nom (l'ancien « son » ne faisait rien) : chacun repart avec le son actif.
     sonActif: true,
     volumeMusique: 0.6, // 0 → 1, courbe perceptive appliquée par le moteur
-    volumeEffets: 0.7,
+    volumeEffets: 0.8,
     reduireEffets: !!reduire,
     introVue: false,
     sectionMax: 0, // plus loin atteint dans le couloir (pour le plan)

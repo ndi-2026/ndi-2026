@@ -29,6 +29,9 @@ Spec complète : `plans/musee-3d-dystopique-spec.md` (pas dans le dépôt : la d
   - Effets (`effets.js`) : synthétisés (pas de fichier, pas de droits), `jouer('clic')`. Tout bouton fait un petit bruit ; `data-son="valider"` en choisit un autre, `data-son="aucun"` le coupe quand le code joue déjà le sien (roue, rouleaux, cartes, tablette).
   - Réglages : son actif par défaut mais rien avant le premier geste du visiteur (règle des navigateurs) ; volumes musique et effets dans les Options et le menu « Son » du jeu (`ReglagesSon.jsx`), enregistrés.
   - Clic sur Unit-46 (`<Robot cliquable />`) : bavardage de robot, ou une fois sur dix le « hee-hee » avec sa danse.
+  - Équilibre : `NIVEAU` dans `moteur.js` (effets au-dessus de la musique), volume propre d'une piste dans `VOLUMES` (`pistes.js` : l'accueil reste en fond).
+  - Salles (`salles.js`) : un bruit d'époque toutes les 10 à 22 s (SMS, notifications, calcul, grésillement, carillon, drone, bras robotisé, battements) ; pas, glissement de caméra et survol dans le couloir 3D. Salle finale : silence complet.
+  - Fin (`fin.js`) : machine à écrire pour la citation et nappe grave sous la fin en rouge, moteur temporel et choc au flash du portail, musique inquiétante de la ferme (et sa plongée au glitch), plantage de l'écran bleu (son bloqué, alerte, machine qui ronronne).
 - Événements : `'tirage'` et `'carte-gagnee'` `{ rarete, oeuvre }`, `'section-changee'` `{ section }`.
 - Le contenu de `musee.json` est un **brouillon** : l'équipe le remplace.
 

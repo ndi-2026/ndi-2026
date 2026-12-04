@@ -9,7 +9,7 @@
 import { useEffect } from 'react';
 import { getEtat, onChangement } from '../store.js';
 import { attenuer, bus, contexte, surDeverrouillage } from './moteur.js';
-import { AMBIANCES, PISTES } from './pistes.js';
+import { AMBIANCES, PISTES, VOLUMES } from './pistes.js';
 
 const FONDU = 1.8; // secondes
 
@@ -55,7 +55,7 @@ function canal(nomBus, sources) {
     const l = lecteur(voulue);
     clearTimeout(l.arret);
     l.audio.play().catch(() => {});
-    fondu(l, 1);
+    fondu(l, VOLUMES[voulue] ?? 1);
   }
 
   // Quand un composant part et qu'un autre arrive (changement de page), on attend un peu : la même musique continue.

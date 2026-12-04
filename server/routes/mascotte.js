@@ -11,7 +11,9 @@
 //     croupier : evenement 'arrivee' | 'tour' | 'chat' et l'état du joueur ; guide : la période de la salle
 //     enerve (croupier) : true au-delà de la moitié des cartes (regles.js) → modèle nova-croupier-enerve
 //   on relaie { message, contexte } avec les valeurs rédigées en français (« oui », « commune, rare »)
-//   réponse { reponse: "..." } d'un bloc (le front l'affiche au fil des mots)
+//   réponse : flux NDJSON d'Ollama (une ligne { message: { content } } par morceau, API depuis le 04/12)
+//     ou { reponse: "..." } d'un bloc (ancienne API) ; on renvoie au front { reponse } d'un bloc
+//     (le front l'affiche au fil des mots)
 // LLM absent ou en erreur : 503 (429 si trop de requêtes), et le front affiche une réplique écrite.
 import { Router } from 'express';
 import { construireContexte } from '../mascotte/contexte.js';
@@ -38,6 +40,29 @@ function tropDeRequetes(req, maintenant = Date.now()) {
   }
   c.n += 1;
   return c.n > LIMITE_PAR_MINUTE;
+}
+
+// Texte de la réponse du LLM : flux NDJSON d'Ollama (morceaux à recoller) ou JSON { reponse }.
+export function lireReponse(corps) {
+  let texte = '';
+  for (const ligne of corps.split('\n')) {
+    if (!ligne.trim()) continue;
+    const data = JSON.parse(ligne);
+    if (data.error) throw new Error(`LLM : ${data.error}`);
+    if (typeof data.reponse === 'string') return couper(data.reponse);
+    texte += data.message?.content ?? '';
+  }
+  return couper(texte);
+}
+
+// Le LLM peut déborder (ou être coupé net par sa limite de tokens) : on garde des phrases entières.
+const MAX_REPONSE = 600;
+function couper(texte) {
+  texte = texte.trim().replace(/^["«\s]+|["»\s]+$/g, '');
+  if (texte.length <= MAX_REPONSE) return texte;
+  const debut = texte.slice(0, MAX_REPONSE);
+  const fin = Math.max(...['.', '!', '?', '…'].map((c) => debut.lastIndexOf(c)));
+  return fin > 40 ? debut.slice(0, fin + 1) : `${debut.trimEnd()}…`;
 }
 
 router.post('/', async (req, res) => {
@@ -67,7 +92,7 @@ router.post('/', async (req, res) => {
     });
     if (r.status === 429) return res.status(429).json({ error: 'Trop de requêtes' });
     if (!r.ok) throw new Error(`LLM ${r.status}`);
-    const reponse = (await r.json())?.reponse;
+    const reponse = lireReponse(await r.text());
     if (typeof reponse !== 'string' || !reponse.trim()) throw new Error('Réponse vide');
     res.json({ reponse: reponse.trim() });
   } catch (e) {

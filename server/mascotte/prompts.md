@@ -1,10 +1,8 @@
-# Prompts système d'Unit-46 (modèles nova-*)
+# Prompts d'Unit-46 (texte de référence)
 
-À copier dans le `SYSTEM` des modèles du serveur du LLM (api.hujik.fr) : `nova-croupier`, `nova-croupier-enerve`, `nova-guide`.
-Le site envoie en plus, à chaque message du joueur, un contexte construit par `server/mascotte/contexte.js` :
-état du joueur, `personnage` (le secret d'Unit-46), `confidences` (jusqu'où il peut le laisser deviner) et `carteEvoquee`
-(fiche des cartes que le joueur cite). Une fois ces prompts installés, `MASCOT_PERSONNAGE=non` sur Railway arrête
-d'envoyer `personnage` (déjà dans le prompt), pour des requêtes plus courtes.
+Les prompts en service sont dans l'API, dépôt ndi-2026/llm : `chatbot/contextes.py` (un seul modèle qwen2.5:3b,
+trois personnages croupier, croupier énervé, guide). Le site envoie en plus `confidences` (jusqu'où Unit-46 se dévoile)
+et `carteEvoquee` (fiche des cartes citées), construits par `server/mascotte/contexte.js` et lus par `chatbot/app.py`.
 
 ---
 

@@ -2,10 +2,10 @@
 // demande au modèle : chaque champ est donc rédigé en français, prêt à lire par le modèle.
 //
 // En plus de l'état du joueur, on ajoute :
-//   - personnage : l'histoire secrète d'Unit-46 et jusqu'où il peut la laisser deviner (selon la progression) ;
+//   - confidences : jusqu'où Unit-46 peut laisser deviner son histoire secrète (selon la progression) ;
 //   - carteEvoquee : la fiche des cartes dont parle le joueur, avec la description seulement si elle est obtenue.
-// Les prompts complets (à installer dans les modèles nova-*) sont dans server/mascotte/prompts.md.
-// MASCOT_PERSONNAGE=non coupe l'envoi de « personnage » une fois ces prompts installés côté serveur du LLM.
+// L'histoire elle-même est dans les prompts de l'API (dépôt ndi-2026/llm, chatbot/contextes.py),
+// qui lit ces deux champs (chatbot/app.py, rediger). PERSONNAGE ci-dessous en garde le texte de référence.
 import { readFileSync } from 'node:fs';
 
 const musee = JSON.parse(readFileSync(new URL('../../client/src/musee/data/musee.json', import.meta.url), 'utf8'));
@@ -153,10 +153,7 @@ export function construireContexte(c, message = '') {
   // Histoire et cartes : seulement quand le joueur parle (l'accueil et le « Rien ne va plus » restent courts et rapides).
   if (!message) return ctx;
   const cartes = cartesValides(c.cartes) ?? [];
-  if (process.env.MASCOT_PERSONNAGE !== 'non') {
-    ctx.personnage = PERSONNAGE;
-    ctx.confidences = confidences(cartes.length, oeuvres.length, cartes);
-  }
+  ctx.confidences = confidences(cartes.length, oeuvres.length, cartes);
   const evoquees = cartesEvoquees(message);
   if (evoquees.length) ctx.carteEvoquee = evoquees.map((id) => fiche(id, cartes)).join(' ');
   return ctx;

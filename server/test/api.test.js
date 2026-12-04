@@ -202,8 +202,8 @@ test('POST /api/mascotte relaie au LLM un contexte rédigé en français', async
     });
     assert.equal(res.status, 200);
     assert.deepEqual(await res.json(), { reponse: 'Faites vos jeux.' });
-    const { personnage, confidences, ...etat } = llm.recus[0].contexte;
-    assert.ok(personnage && confidences); // histoire d'Unit-46 (server/mascotte/contexte.js)
+    const { confidences, ...etat } = llm.recus[0].contexte;
+    assert.ok(confidences); // jusqu'où Unit-46 se dévoile (server/mascotte/contexte.js)
     assert.deepEqual({ message: llm.recus[0].message, contexte: etat }, {
       message: 'Salut',
       contexte: {
@@ -232,10 +232,32 @@ test('POST /api/mascotte relaie au LLM un contexte rédigé en français', async
       raretes: 'aucune (collection complète)',
     });
     await demanderMascotte({ message: 'Et ici ?', contexte: { role: 'guide', periode: '2006-2010', jetons: 4 } });
-    const { personnage: _p, confidences: _c, ...guide } = llm.recus[2].contexte;
+    const { confidences: _c, ...guide } = llm.recus[2].contexte;
     assert.deepEqual(guide, { role: 'guide', periode: '2006-2010' });
   } finally {
     llm.fermer();
+  }
+});
+
+test('POST /api/mascotte lit le flux NDJSON de l\'API (Ollama) et renvoie la réponse d\'un bloc', async () => {
+  const http = await import('node:http');
+  const llm = http.createServer((req, res) => {
+    req.resume();
+    res.writeHead(200, { 'Content-Type': 'application/x-ndjson' });
+    res.write('{"message":{"role":"assistant","content":"Faites "},"done":false}\n');
+    res.write('{"message":{"role":"assistant","content":"vos jeux."},"done":false}\n');
+    res.end('{"message":{"role":"assistant","content":""},"done":true}\n');
+  });
+  llm.listen(0);
+  await new Promise((r) => llm.once('listening', r));
+  process.env.MASCOT_API_URL = `http://localhost:${llm.address().port}/mascotte`;
+  try {
+    const res = await demanderMascotte({ message: 'Salut', contexte: { role: 'guide' } }, '198.51.100.9');
+    assert.equal(res.status, 200);
+    assert.deepEqual(await res.json(), { reponse: 'Faites vos jeux.' });
+  } finally {
+    delete process.env.MASCOT_API_URL;
+    llm.close();
   }
 });
 
